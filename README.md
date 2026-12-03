@@ -154,7 +154,17 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 
 - Tests: `ObserveDashboardStatsUseCaseTest` (sin Firebase → Room, Firebase reemplaza a Room al llegar, nodo faltante, actualización en vivo), `DashboardViewModelTest` (sede, contadores, reclamo nuevo sin refrescar, navegación) y `FormatRelativeTest`.
 
+## Idiomas español / inglés (F09)
+
+- **Recursos de Compose Multiplatform:** `shared/src/commonMain/composeResources/values/strings.xml` (español, base) y `values-en/strings.xml` (inglés). En las pantallas: `stringResource(Res.string.clave)`.
+- **Idioma de la app** = el elegido en *Perfil → Apariencia e idioma* (S07), aunque el teléfono esté en otro. Se aplica al instante (`LocalAppLocale`, receta oficial de CMP).
+- **Localise.biz:** `./gradlew :shared:downloadTranslations` con `localize.api.key` en `local.properties` baja `es-BO` → `values` y `en-US` → `values-en` (idea de la rama `feature/proyecto-base-localise`). Sin clave se usan los archivos del repo.
+- **Fechas** en dd/mm/aaaa (ya desde L03).
+- Test: `StringsResourcesTest` (mismas claves en los dos idiomas, sin textos vacíos, toda clave usada existe).
+- **Cobertura:** 282 textos de 34 pantallas. Quedan en español los textos que llevan datos (`"Reclamo #$n"`), los mensajes de los ViewModels y casos de uso, y las etiquetas de los estados (enums).
+
 ## Logs remotos por gRPC (G01)
+
 
 - **Proto** `shared/src/commonMain/proto/ucb/logs/log_service.proto` (`ApiLog`, `LogBatch`, `LogService.SendLogs`); Wire genera los mensajes y el cliente (`GrpcLogServiceClient`).
 - **`AppLogger`** (común): nivel, tag, mensaje, stacktrace, usuario, versión, flavor y plataforma. Recibe los errores de `AppErrors` (F07) y los eventos que se le pasen con `event()`.

@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.dashboard.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -98,7 +101,7 @@ private fun ExportBody(state: ExportState, onEvent: (ExportEvent) -> Unit) {
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(spacing.screenPadding),
             verticalArrangement = Arrangement.spacedBy(spacing.medium)
         ) {
-            AppOverline("Qué exportar")
+            AppOverline(stringResource(Res.string.que_exportar))
             AppChipGroup(
                 options = ExportKind.entries.map { it.label },
                 selected = state.kind.label,
@@ -130,7 +133,7 @@ private fun ExportBody(state: ExportState, onEvent: (ExportEvent) -> Unit) {
             }
 
             if (state.kind == ExportKind.INVENTARIO) {
-                AppOverline("Estado", modifier = Modifier.padding(top = spacing.medium))
+                AppOverline(stringResource(Res.string.estado), modifier = Modifier.padding(top = spacing.medium))
                 AppChipGroup(
                     options = listOf(ALL) + ItemStatus.entries.map { it.label },
                     selected = state.status?.label ?: ALL,
@@ -141,13 +144,13 @@ private fun ExportBody(state: ExportState, onEvent: (ExportEvent) -> Unit) {
             AppCard(Modifier.fillMaxWidth().padding(top = spacing.medium)) {
                 Column(Modifier.padding(spacing.large), verticalArrangement = Arrangement.spacedBy(spacing.small)) {
                     AppTitle(if (state.rows == 1) "1 fila" else "${state.rows} filas")
-                    AppBody("Separado por punto y coma y con acentos en UTF-8: se abre directo en Excel. La exportación queda en la auditoría.")
+                    AppBody(stringResource(Res.string.separado_por_punto_y_coma_y))
                 }
             }
         }
         Box(Modifier.padding(spacing.screenPadding)) {
             PrimaryButton(
-                text = "Exportar y compartir",
+                text = stringResource(Res.string.exportar_y_compartir),
                 onClick = { onEvent(ExportEvent.OnExport) },
                 enabled = !state.working && state.rows > 0,
                 size = AppButtonSize.Large,

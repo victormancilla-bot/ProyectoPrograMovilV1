@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.profile.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import bo.edu.ucb.encuentra.core.util.AppEnvironment
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -92,7 +95,7 @@ private fun ProfileContent(
     val spacing = UcbEncuentraTheme.spacing
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            CurvedHeader(title = "Perfil", subtitle = "Datos y ajustes")
+            CurvedHeader(title = stringResource(Res.string.perfil), subtitle = stringResource(Res.string.datos_y_ajustes))
             Column(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(spacing.screenPadding),
                 verticalArrangement = Arrangement.spacedBy(spacing.large)
@@ -101,11 +104,11 @@ private fun ProfileContent(
                 ContactSection(state, onEvent)
                 AppearanceSection(state, onEvent)
                 NotificationsSection(state, onEvent)
-                Section("Permisos") { PermissionsPanel(state.permissions) }
+                Section(stringResource(Res.string.permisos)) { PermissionsPanel(state.permissions) }
                 if (state.canManageRoles) {
-                    Section("Administración") {
+                    Section(stringResource(Res.string.administracion)) {
                         PrimaryButton(
-                            text = "Roles y permisos",
+                            text = stringResource(Res.string.roles_y_permisos),
                             onClick = onOpenUserRoles,
                             leadingIcon = Icons.Outlined.AdminPanelSettings,
                             modifier = Modifier.fillMaxWidth()
@@ -113,7 +116,7 @@ private fun ProfileContent(
                     }
                 }
                 SecondaryButton(
-                    text = "Cerrar sesión",
+                    text = stringResource(Res.string.cerrar_sesion),
                     onClick = { onEvent(ProfileEvent.OnRequestLogout) },
                     enabled = !state.loggingOut,
                     color = UcbEncuentraTheme.colors.error,
@@ -123,7 +126,7 @@ private fun ProfileContent(
                 // F07: hub de desarrollo solo en el flavor dev (en prod no existe).
                 if (AppEnvironment.current.debugHub) {
                     TextButton(onClick = onOpenDevMenu, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                        AppLabel("Menú de desarrollo", color = UcbEncuentraTheme.colors.onSurfaceVariant)
+                        AppLabel(stringResource(Res.string.menu_de_desarrollo), color = UcbEncuentraTheme.colors.onSurfaceVariant)
                     }
                 }
 
@@ -133,16 +136,16 @@ private fun ProfileContent(
     if (state.confirmLogout) {
         AlertDialog(
             onDismissRequest = { onEvent(ProfileEvent.OnDismissLogout) },
-            title = { AppTitle("¿Cerrar sesión?") },
-            text = { AppBody("Dejarás de recibir los avisos de tu cuenta en este teléfono hasta que vuelvas a ingresar.") },
+            title = { AppTitle(stringResource(Res.string.cerrar_sesion_2)) },
+            text = { AppBody(stringResource(Res.string.dejaras_de_recibir_los_avisos_de)) },
             confirmButton = {
                 TextButton(onClick = { onEvent(ProfileEvent.OnLogout) }) {
-                    AppLabel("Cerrar sesión", color = UcbEncuentraTheme.colors.error)
+                    AppLabel(stringResource(Res.string.cerrar_sesion), color = UcbEncuentraTheme.colors.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { onEvent(ProfileEvent.OnDismissLogout) }) {
-                    AppLabel("Cancelar", color = UcbEncuentraTheme.colors.primary)
+                    AppLabel(stringResource(Res.string.cancelar), color = UcbEncuentraTheme.colors.primary)
                 }
             }
         )
@@ -193,18 +196,18 @@ private fun UserCard(user: UserModel) {
 
 @Composable
 private fun ContactSection(state: ProfileState, onEvent: (ProfileEvent) -> Unit) {
-    Section("Contacto") {
-        AppBody("Tu WhatsApp se prellena en tus reportes para que Objetos Perdidos te contacte más rápido. Es opcional.")
+    Section(stringResource(Res.string.contacto)) {
+        AppBody(stringResource(Res.string.tu_whatsapp_se_prellena_en_tus))
         AppTextField(
             value = state.phone,
             onValueChange = { onEvent(ProfileEvent.OnPhoneChanged(it)) },
-            placeholder = "WhatsApp, p. ej. 71234567",
+            placeholder = stringResource(Res.string.whatsapp_p_ej_71234567),
             leadingIcon = Icons.Outlined.Phone,
             errorMessage = state.phoneError,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
         )
         PrimaryButton(
-            text = "Guardar WhatsApp",
+            text = stringResource(Res.string.guardar_whatsapp),
             onClick = { onEvent(ProfileEvent.OnSavePhone) },
             enabled = state.phoneChanged,
             modifier = Modifier.fillMaxWidth()
@@ -214,29 +217,29 @@ private fun ContactSection(state: ProfileState, onEvent: (ProfileEvent) -> Unit)
 
 @Composable
 private fun AppearanceSection(state: ProfileState, onEvent: (ProfileEvent) -> Unit) {
-    Section("Apariencia e idioma") {
-        AppLabel("Tema")
+    Section(stringResource(Res.string.apariencia_e_idioma)) {
+        AppLabel(stringResource(Res.string.tema))
         AppChipGroup(
             options = ThemeMode.entries.map { it.label },
             selected = state.device.theme.label,
             onSelect = { label -> ThemeMode.entries.firstOrNull { it.label == label }?.let { onEvent(ProfileEvent.OnThemeSelected(it)) } }
         )
-        AppLabel("Idioma")
+        AppLabel(stringResource(Res.string.idioma))
         AppChipGroup(
             options = AppLanguage.entries.map { it.label },
             selected = state.device.language.label,
             onSelect = { label -> AppLanguage.entries.firstOrNull { it.label == label }?.let { onEvent(ProfileEvent.OnLanguageSelected(it)) } }
         )
         if (state.device.language != AppLanguage.ES) {
-            AppLabel("La traducción al inglés está en preparación: por ahora los textos siguen en español.", color = UcbEncuentraTheme.colors.onSurfaceVariant)
+            AppLabel(stringResource(Res.string.la_traduccion_al_ingles_esta_en), color = UcbEncuentraTheme.colors.onSurfaceVariant)
         }
     }
 }
 
 @Composable
 private fun NotificationsSection(state: ProfileState, onEvent: (ProfileEvent) -> Unit) {
-    Section("Notificaciones") {
-        AppBody("Elige qué avisos ver en la barra del teléfono. Igual quedan en tu bandeja de Alertas.")
+    Section(stringResource(Res.string.notificaciones)) {
+        AppBody(stringResource(Res.string.elige_que_avisos_ver_en_la))
         state.notificationTypes.forEach { type ->
             CheckRow(
                 text = type.description(),

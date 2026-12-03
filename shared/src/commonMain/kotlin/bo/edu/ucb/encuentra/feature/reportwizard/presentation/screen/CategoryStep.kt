@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.reportwizard.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,9 +33,9 @@ internal fun CategoryStep(state: ReportDraftState, onEvent: (ReportWizardEvent) 
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(spacing.medium)
         ) {
-            AppHeading("¿Qué perdiste?", textAlign = TextAlign.Center)
+            AppHeading(stringResource(Res.string.que_perdiste), textAlign = TextAlign.Center)
             AppBody(
-                "Selecciona la categoría que mejor describe el objeto que estás reportando.",
+                stringResource(Res.string.selecciona_la_categoria_que_mejor_describe),
                 textAlign = TextAlign.Center
             )
         }

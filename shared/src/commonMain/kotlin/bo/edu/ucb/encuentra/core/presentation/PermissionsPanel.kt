@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.core.presentation
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,9 +58,9 @@ private fun PermissionRow(permission: AppPermission, refresh: Int, onChanged: ()
             AppLabel(permission.why, color = colors.onSurfaceVariant)
         }
         if (granted) {
-            StatusChip(text = "Activado", tone = StatusTone.Success)
+            StatusChip(text = stringResource(Res.string.activado), tone = StatusTone.Success)
         } else {
-            TextButton(onClick = { showRationale = true }) { AppLabel("Activar", color = colors.primary) }
+            TextButton(onClick = { showRationale = true }) { AppLabel(stringResource(Res.string.activar), color = colors.primary) }
         }
     }
 

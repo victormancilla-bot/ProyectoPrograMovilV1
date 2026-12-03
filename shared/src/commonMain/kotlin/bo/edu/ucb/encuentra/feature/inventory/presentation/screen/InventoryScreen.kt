@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.inventory.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -81,13 +84,13 @@ private fun InventoryList(state: InventoryState, onEvent: (InventoryEvent) -> Un
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             CurvedHeader(
-                title = "Inventario de objetos",
+                title = stringResource(Res.string.inventario_de_objetos),
                 subtitle = state.campus.takeIf { it.isNotEmpty() }?.let { "UCB $it" },
                 centerTitle = true
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
-                    state.loading -> LoadingState(message = "Cargando inventario...")
+                    state.loading -> LoadingState(message = stringResource(Res.string.cargando_inventario))
                     state.error != null -> ErrorState(message = state.error, onRetry = { onEvent(InventoryEvent.OnRetry) })
                     else -> LazyColumn(
                         contentPadding = PaddingValues(spacing.screenPadding),
@@ -97,7 +100,7 @@ private fun InventoryList(state: InventoryState, onEvent: (InventoryEvent) -> Un
                             AppTextField(
                                 value = state.query,
                                 onValueChange = { onEvent(InventoryEvent.OnQueryChanged(it)) },
-                                placeholder = "Buscar objetos, códigos...",
+                                placeholder = stringResource(Res.string.buscar_objetos_codigos),
                                 leadingIcon = Icons.Outlined.Search,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -113,7 +116,7 @@ private fun InventoryList(state: InventoryState, onEvent: (InventoryEvent) -> Un
                         }
                         item {
                             SecondaryButton(
-                                text = "Registrar objeto encontrado",
+                                text = stringResource(Res.string.registrar_objeto_encontrado),
                                 onClick = { onEvent(InventoryEvent.OnRegisterFound) },
                                 leadingIcon = DsIcons.Add,
                                 modifier = Modifier.fillMaxWidth()
@@ -124,7 +127,7 @@ private fun InventoryList(state: InventoryState, onEvent: (InventoryEvent) -> Un
                         if (visible.isEmpty()) {
                             item {
                                 EmptyState(
-                                    title = "Sin resultados",
+                                    title = stringResource(Res.string.sin_resultados),
                                     message = if (state.query.isBlank()) "No hay objetos en \"${state.filter.label}\"." else "Ningún objeto coincide con \"${state.query}\"."
                                 )
                             }

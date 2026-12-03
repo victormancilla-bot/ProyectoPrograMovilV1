@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.foundcatalog.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -107,18 +110,18 @@ private fun CatalogList(state: FoundCatalogState, onEvent: (FoundCatalogEvent) -
         when {
             state.items.isEmpty() -> item {
                 EmptyState(
-                    title = "No hay objetos por ahora",
-                    message = "Cuando Objetos Perdidos registre algo, aparecerá aquí. Si perdiste algo, repórtalo y te avisamos.",
-                    actionText = "Reportar objeto",
+                    title = stringResource(Res.string.no_hay_objetos_por_ahora),
+                    message = stringResource(Res.string.cuando_objetos_perdidos_registre_algo_aparecera),
+                    actionText = stringResource(Res.string.reportar_objeto),
                     onAction = { onEvent(FoundCatalogEvent.OnReport) }
                 )
             }
             state.visible.isEmpty() -> item {
                 EmptyState(
-                    title = "Sin resultados",
-                    message = "No hay objetos con esos filtros.",
+                    title = stringResource(Res.string.sin_resultados),
+                    message = stringResource(Res.string.no_hay_objetos_con_esos_filtros),
                     icon = Icons.Outlined.SearchOff,
-                    actionText = "Quitar filtros",
+                    actionText = stringResource(Res.string.quitar_filtros),
                     onAction = { onEvent(FoundCatalogEvent.OnClearFilters) }
                 )
             }
@@ -138,7 +141,7 @@ private fun PrivacyNote() {
         ) {
             Icon(Icons.Outlined.Lock, contentDescription = null, tint = UcbEncuentraTheme.colors.primary)
             AppBody(
-                "Para proteger a los dueños solo mostramos el tipo, la zona y la fecha. " +
+                stringResource(Res.string.para_proteger_a_los_duenos_solo) +
                     "Si algo es tuyo, repórtalo: te avisamos con la coincidencia y lo verificas con preguntas de control."
             )
         }
@@ -150,10 +153,10 @@ private fun Filters(state: FoundCatalogState, onEvent: (FoundCatalogEvent) -> Un
     val spacing = UcbEncuentraTheme.spacing
     Column(verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            AppOverline("Categoría", modifier = Modifier.weight(1f))
+            AppOverline(stringResource(Res.string.categoria), modifier = Modifier.weight(1f))
             if (state.hasFilters) {
                 TextButton(onClick = { onEvent(FoundCatalogEvent.OnClearFilters) }) {
-                    AppLabel("Quitar filtros", color = UcbEncuentraTheme.colors.primary)
+                    AppLabel(stringResource(Res.string.quitar_filtros), color = UcbEncuentraTheme.colors.primary)
                 }
             }
         }
@@ -162,7 +165,7 @@ private fun Filters(state: FoundCatalogState, onEvent: (FoundCatalogEvent) -> Un
             selected = state.filter.category?.label ?: ALL,
             onSelect = { label -> onEvent(FoundCatalogEvent.OnCategorySelected(state.categories.firstOrNull { it.label == label })) }
         )
-        AppOverline("Zona")
+        AppOverline(stringResource(Res.string.zona))
         AppChipGroup(
             options = listOf(ALL) + state.zones.map { it.label },
             selected = state.filter.zone?.label ?: ALL,
@@ -179,7 +182,7 @@ private fun CatalogCard(item: CatalogItem, onEvent: (FoundCatalogEvent) -> Unit)
         date = "Encontrado: ${item.foundAt.toLocalDate().formatShort()}",
         location = item.zone.label,
         image = { BlurredPhoto(item) },
-        actionText = "¿Es tuyo? Repórtalo",
+        actionText = stringResource(Res.string.es_tuyo_reportalo),
         onAction = { onEvent(FoundCatalogEvent.OnReport) },
         variant = AppCardVariant.Filled
     )

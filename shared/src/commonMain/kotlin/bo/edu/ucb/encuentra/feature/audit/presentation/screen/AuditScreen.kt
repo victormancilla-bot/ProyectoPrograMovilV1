@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.audit.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -121,7 +124,7 @@ private fun AuditList(state: AuditState, onEvent: (AuditEvent) -> Unit) {
         if (visible.isEmpty()) {
             item {
                 EmptyState(
-                    title = "Sin eventos",
+                    title = stringResource(Res.string.sin_eventos),
                     message = if (state.hasFilters) "No hay eventos con esos filtros." else "Todavía no hay acciones registradas.",
                     icon = Icons.Outlined.History,
                     actionText = if (state.hasFilters) "Quitar filtros" else null,
@@ -143,14 +146,14 @@ private fun Filters(state: AuditState, onEvent: (AuditEvent) -> Unit) {
         AppTextField(
             value = state.filter.query,
             onValueChange = { onEvent(AuditEvent.OnQueryChanged(it)) },
-            placeholder = "Objeto, código o n.º de reclamo",
+            placeholder = stringResource(Res.string.objeto_codigo_o_n_o_de),
             leadingIcon = Icons.Outlined.Search
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            AppOverline("Persona", modifier = Modifier.weight(1f))
+            AppOverline(stringResource(Res.string.persona), modifier = Modifier.weight(1f))
             if (state.hasFilters) {
                 TextButton(onClick = { onEvent(AuditEvent.OnClearFilters) }) {
-                    AppLabel("Quitar filtros", color = UcbEncuentraTheme.colors.primary)
+                    AppLabel(stringResource(Res.string.quitar_filtros), color = UcbEncuentraTheme.colors.primary)
                 }
             }
         }
@@ -159,7 +162,7 @@ private fun Filters(state: AuditState, onEvent: (AuditEvent) -> Unit) {
             selected = state.people.firstOrNull { it.id == state.filter.actorId }?.name ?: ALL,
             onSelect = { name -> onEvent(AuditEvent.OnPersonSelected(state.people.firstOrNull { it.name == name }?.id)) }
         )
-        AppOverline("Fecha")
+        AppOverline(stringResource(Res.string.fecha))
         AppChipGroup(
             options = AuditPeriod.entries.map { it.label },
             selected = state.filter.period.label,

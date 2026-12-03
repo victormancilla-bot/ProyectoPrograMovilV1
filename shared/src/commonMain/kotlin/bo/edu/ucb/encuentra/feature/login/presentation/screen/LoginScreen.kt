@@ -1,5 +1,7 @@
 package bo.edu.ucb.encuentra.feature.login.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -115,11 +117,11 @@ private fun InstitutionalHeader() {
         ) {
             Image(
                 painter = painterResource(Res.drawable.ucb_escudo),
-                contentDescription = "Escudo de la Universidad Católica Boliviana",
+                contentDescription = stringResource(Res.string.escudo_de_la_universidad_catolica_boliviana),
                 modifier = Modifier.size(width = 82.dp, height = 110.dp)
             )
             AppHeading(
-                text = "UCB Encuentra",
+                text = stringResource(Res.string.ucb_encuentra),
                 color = UcbEncuentraTheme.colors.onPrimary,
                 textAlign = TextAlign.Center
             )
@@ -198,13 +200,13 @@ private fun PasswordStep(state: LoginState, onEvent: (LoginEvent) -> Unit) {
                 modifier = Modifier.weight(1f)
             )
             TextButton(onClick = { onEvent(LoginEvent.OnChangeEmail) }, enabled = !state.loading) {
-                Text("Cambiar", style = UcbEncuentraTheme.typography.label, color = UcbEncuentraTheme.colors.tertiary)
+                Text(stringResource(Res.string.cambiar), style = UcbEncuentraTheme.typography.label, color = UcbEncuentraTheme.colors.tertiary)
             }
         }
         AppTextField(
             value = state.password,
             onValueChange = { onEvent(LoginEvent.OnPasswordChanged(it)) },
-            placeholder = "Contraseña",
+            placeholder = stringResource(Res.string.contrasena),
             leadingIcon = Icons.Outlined.Lock,
             errorMessage = state.passwordError,
             enabled = !state.loading,
@@ -222,9 +224,9 @@ private fun SupportFooter(onContactSupport: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(Modifier.height(UcbEncuentraTheme.spacing.large))
-        AppBody("¿Problemas para ingresar?", textAlign = TextAlign.Center)
+        AppBody(stringResource(Res.string.problemas_para_ingresar), textAlign = TextAlign.Center)
         Text(
-            text = "Contacta a Sistemas UCB",
+            text = stringResource(Res.string.contacta_a_sistemas_ucb),
             style = UcbEncuentraTheme.typography.body.copy(fontWeight = UcbEncuentraTheme.typography.label.fontWeight),
             color = UcbEncuentraTheme.colors.tertiary,
             modifier = Modifier

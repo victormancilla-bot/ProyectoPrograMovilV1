@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.inventory.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -79,12 +82,12 @@ internal fun InventoryDetail(state: InventoryState, onEvent: (InventoryEvent) ->
                 title = detail?.entry?.item?.title ?: "Detalle del objeto",
                 subtitle = detail?.entry?.item?.code,
                 navigationIcon = DsIcons.ArrowBack,
-                navigationContentDescription = "Volver al inventario",
+                navigationContentDescription = stringResource(Res.string.volver_al_inventario),
                 onNavigationClick = { onEvent(InventoryEvent.OnCloseDetail) },
                 centerTitle = true
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                if (detail == null) LoadingState(message = "Cargando objeto...") else DetailBody(detail, state, onEvent)
+                if (detail == null) LoadingState(message = stringResource(Res.string.cargando_objeto)) else DetailBody(detail, state, onEvent)
             }
         }
     }
@@ -145,11 +148,11 @@ private fun RetentionBanner(detail: InventoryItemDetail) {
 @Composable
 private fun PhotosCard(detail: InventoryItemDetail) {
     val item = detail.entry.item
-    Section("Fotos", Icons.Outlined.PhotoLibrary) {
+    Section(stringResource(Res.string.fotos), Icons.Outlined.PhotoLibrary) {
         if (item.photoUrls.isEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.itemGap), verticalAlignment = Alignment.CenterVertically) {
                 ItemPhoto(item, Modifier.size(72.dp))
-                AppBody("Sin fotos registradas (objeto cargado antes de la captura de fotos).", modifier = Modifier.weight(1f))
+                AppBody(stringResource(Res.string.sin_fotos_registradas_objeto_cargado_antes), modifier = Modifier.weight(1f))
             }
         } else {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.itemGap)) {
@@ -177,16 +180,16 @@ private fun DataCard(detail: InventoryItemDetail) {
                 EntryChip(detail.entry)
             }
             AppTitle(item.title)
-            Field("Código", item.code)
+            Field(stringResource(Res.string.codigo), item.code)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 swatchFor(item.color)?.let { Box(Modifier.size(12.dp).background(it.color, CircleShape)) }
-                Field("Color", item.color ?: "No indicado")
+                Field(stringResource(Res.string.color), item.color ?: "No indicado")
             }
-            Field("Marca", item.brand ?: "No indicada")
-            Field("Descripción", item.description.ifBlank { "Sin descripción" })
-            Field("Encontrado", "${found.date.formatShort()}, ${found.time.formatHm()} · ${item.foundZone.label}" + (item.foundDetail?.let { " · $it" } ?: ""))
-            Field("Registrado por", detail.registeredByName ?: item.registeredBy)
-            Field("Retención hasta", item.retentionUntil.toLocalDate().formatShort())
+            Field(stringResource(Res.string.marca), item.brand ?: "No indicada")
+            Field(stringResource(Res.string.descripcion), item.description.ifBlank { "Sin descripción" })
+            Field(stringResource(Res.string.encontrado), "${found.date.formatShort()}, ${found.time.formatHm()} · ${item.foundZone.label}" + (item.foundDetail?.let { " · $it" } ?: ""))
+            Field(stringResource(Res.string.registrado_por), detail.registeredByName ?: item.registeredBy)
+            Field(stringResource(Res.string.retencion_hasta), item.retentionUntil.toLocalDate().formatShort())
         }
     }
 }
@@ -202,14 +205,14 @@ private fun Field(label: String, value: String) {
 @Composable
 private fun CustodyCard(detail: InventoryItemDetail, state: InventoryState, onEvent: (InventoryEvent) -> Unit) {
     val item = detail.entry.item
-    Section("Custodia actual", Icons.Outlined.Inventory2) {
+    Section(stringResource(Res.string.custodia_actual), Icons.Outlined.Inventory2) {
         AppBody(
             item.custodyPlace.label + item.custodyDetail.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
             color = UcbEncuentraTheme.colors.onSurface
         )
         if (detail.canEditCustody) {
             PrimaryButton(
-                text = "Editar custodia",
+                text = stringResource(Res.string.editar_custodia),
                 onClick = { onEvent(InventoryEvent.OnEditCustody) },
                 enabled = !state.working,
                 modifier = Modifier.fillMaxWidth()
@@ -224,8 +227,8 @@ private fun CustodyCard(detail: InventoryItemDetail, state: InventoryState, onEv
 @Composable
 private fun HistoryCard(history: List<CustodyEntry>) {
     val zone = TimeZone.currentSystemDefault()
-    Section("Historial de custodia", Icons.Outlined.History) {
-        if (history.isEmpty()) AppBody("Sin movimientos.")
+    Section(stringResource(Res.string.historial_de_custodia), Icons.Outlined.History) {
+        if (history.isEmpty()) AppBody(stringResource(Res.string.sin_movimientos))
         history.forEachIndexed { index, entry ->
             val at = entry.event.at.toLocalDateTime(zone)
             Column(
@@ -251,10 +254,10 @@ private fun CustodyDialog(draft: CustodyDraft, state: InventoryState, onEvent: (
     val colors = UcbEncuentraTheme.colors
     AlertDialog(
         onDismissRequest = { onEvent(InventoryEvent.OnDismissCustody) },
-        title = { AppTitle("Editar custodia") },
+        title = { AppTitle(stringResource(Res.string.editar_custodia)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.medium)) {
-                AppLabel("¿Dónde queda guardado?")
+                AppLabel(stringResource(Res.string.donde_queda_guardado))
                 AppChipGroup(
                     options = CustodyPlace.entries.map { it.label },
                     selected = draft.place.label,
@@ -265,15 +268,15 @@ private fun CustodyDialog(draft: CustodyDraft, state: InventoryState, onEvent: (
                 AppTextField(
                     value = draft.detail,
                     onValueChange = { onEvent(InventoryEvent.OnCustodyDetailChanged(it)) },
-                    label = "Detalle",
-                    placeholder = "Ej. Locker 12, estante B",
+                    label = stringResource(Res.string.detalle),
+                    placeholder = stringResource(Res.string.ej_locker_12_estante_b),
                     modifier = Modifier.fillMaxWidth()
                 )
                 AppTextField(
                     value = draft.note,
                     onValueChange = { onEvent(InventoryEvent.OnCustodyNoteChanged(it)) },
-                    label = "Nota (opcional)",
-                    placeholder = "Ej. Se movió por limpieza",
+                    label = stringResource(Res.string.nota_opcional),
+                    placeholder = stringResource(Res.string.ej_se_movio_por_limpieza),
                     modifier = Modifier.fillMaxWidth()
                 )
                 state.actionError?.let { AppLabel(it, color = colors.error) }
@@ -286,7 +289,7 @@ private fun CustodyDialog(draft: CustodyDraft, state: InventoryState, onEvent: (
         },
         dismissButton = {
             TextButton(onClick = { onEvent(InventoryEvent.OnDismissCustody) }) {
-                AppLabel("Cancelar", color = colors.primary)
+                AppLabel(stringResource(Res.string.cancelar), color = colors.primary)
             }
         }
     )

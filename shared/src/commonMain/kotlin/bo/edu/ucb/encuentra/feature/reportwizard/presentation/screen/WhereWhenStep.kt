@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.reportwizard.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -57,7 +60,7 @@ import edu.ucb.ds.theme.UcbEncuentraTheme
 internal fun WhereWhenStep(state: ReportDraftState, onEvent: (ReportWizardEvent) -> Unit) {
     val spacing = UcbEncuentraTheme.spacing
     Column(verticalArrangement = Arrangement.spacedBy(spacing.large)) {
-        AppHeading("¿Dónde y cuándo?")
+        AppHeading(stringResource(Res.string.donde_y_cuando))
         WhereWhenCard(state, onEvent)
         ReferencePhoto(state.draft.photoUri, onEvent)
         ContactCard(state, onEvent)
@@ -76,30 +79,30 @@ private fun WhereWhenCard(state: ReportDraftState, onEvent: (ReportWizardEvent) 
             onSelect = { label ->
                 CampusZone.entries.firstOrNull { it.label == label }?.let { onEvent(ReportWizardEvent.OnZoneSelected(it)) }
             },
-            label = "¿Dónde lo perdiste?",
-            placeholder = "Selecciona una ubicación"
+            label = stringResource(Res.string.donde_lo_perdiste),
+            placeholder = stringResource(Res.string.selecciona_una_ubicacion)
         )
         AppTextField(
             value = draft.locationDetail,
             onValueChange = { onEvent(ReportWizardEvent.OnLocationDetailChanged(it)) },
-            label = "Detalle adicional (aula, piso, etc.)",
-            placeholder = "Ej. Aula A-203, cerca de la ventana",
+            label = stringResource(Res.string.detalle_adicional_aula_piso_etc),
+            placeholder = stringResource(Res.string.ej_aula_a_203_cerca_de),
             errorMessage = state.errorIfAny(ReportFieldError.DETAIL_TOO_LONG)
         )
 
-        AppOverline("¿Cuándo?", color = UcbEncuentraTheme.colors.onSurface)
-        AppBody("Si no estás seguro del día, marca un rango.")
+        AppOverline(stringResource(Res.string.cuando_2), color = UcbEncuentraTheme.colors.onSurface)
+        AppBody(stringResource(Res.string.si_no_estas_seguro_del_dia))
         Row(horizontalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.itemGap)) {
             ClickableField(
                 value = draft.lostFrom?.formatDmy().orEmpty(),
-                label = "Desde",
+                label = stringResource(Res.string.desde),
                 icon = DsIcons.Calendar,
                 onClick = { picker = "from" },
                 modifier = Modifier.weight(1f)
             )
             ClickableField(
                 value = draft.lostTo?.formatDmy().orEmpty(),
-                label = "Hasta",
+                label = stringResource(Res.string.hasta),
                 icon = DsIcons.Calendar,
                 onClick = { picker = "to" },
                 modifier = Modifier.weight(1f)
@@ -111,7 +114,7 @@ private fun WhereWhenCard(state: ReportDraftState, onEvent: (ReportWizardEvent) 
             ReportFieldError.DATE_RANGE_TOO_WIDE
         )?.let { AppLabel(it, color = UcbEncuentraTheme.colors.error) }
 
-        AppLabel("Franja horaria")
+        AppLabel(stringResource(Res.string.franja_horaria))
         AppChipGroup(
             options = TimeSlot.entries.map { it.label },
             selected = draft.timeSlot?.label.orEmpty(),
@@ -159,16 +162,16 @@ private fun ReferencePhoto(photoUri: String?, onEvent: (ReportWizardEvent) -> Un
         if (photoUri != null) {
             AsyncImage(
                 model = photoUri,
-                contentDescription = "Foto de referencia",
+                contentDescription = stringResource(Res.string.foto_de_referencia),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxWidth().height(180.dp).clip(shape)
             )
             Row(horizontalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.itemGap)) {
                 if (picker.isAvailable) {
-                    SecondaryButton(text = "Cambiar", onClick = picker::launch, modifier = Modifier.weight(1f))
+                    SecondaryButton(text = stringResource(Res.string.cambiar), onClick = picker::launch, modifier = Modifier.weight(1f))
                 }
                 SecondaryButton(
-                    text = "Quitar",
+                    text = stringResource(Res.string.quitar),
                     onClick = { onEvent(ReportWizardEvent.OnPhotoRemoved) },
                     color = colors.error,
                     modifier = Modifier.weight(1f)
@@ -176,17 +179,17 @@ private fun ReferencePhoto(photoUri: String?, onEvent: (ReportWizardEvent) -> Un
             }
         } else if (picker.isAvailable) {
             SecondaryButton(
-                text = "Agregar foto de referencia (opcional)",
+                text = stringResource(Res.string.agregar_foto_de_referencia_opcional),
                 onClick = picker::launch,
                 leadingIcon = Icons.Filled.AddAPhoto,
                 modifier = Modifier.fillMaxWidth()
             )
             AppBody(
-                "Sube una foto similar al objeto que perdiste para ayudar a identificarlo.",
+                stringResource(Res.string.sube_una_foto_similar_al_objeto),
                 textAlign = TextAlign.Center
             )
         } else {
-            AppBody("La foto de referencia todavía no está disponible en este dispositivo.", textAlign = TextAlign.Center)
+            AppBody(stringResource(Res.string.la_foto_de_referencia_todavia_no), textAlign = TextAlign.Center)
         }
     }
 }
@@ -196,20 +199,20 @@ private fun ReferencePhoto(photoUri: String?, onEvent: (ReportWizardEvent) -> Un
 private fun ContactCard(state: ReportDraftState, onEvent: (ReportWizardEvent) -> Unit) {
     val draft = state.draft
     AppCard {
-        AppOverline("Contacto", color = UcbEncuentraTheme.colors.onSurface)
-        AppBody("Te avisaremos por aquí si aparece una coincidencia.")
+        AppOverline(stringResource(Res.string.contacto), color = UcbEncuentraTheme.colors.onSurface)
+        AppBody(stringResource(Res.string.te_avisaremos_por_aqui_si_aparece))
         AppTextField(
             value = draft.contactEmail,
             onValueChange = {},
-            label = "Correo (de tu perfil)",
+            label = stringResource(Res.string.correo_de_tu_perfil),
             leadingIcon = Icons.Filled.Email,
             enabled = false
         )
         AppTextField(
             value = draft.contactPhone,
             onValueChange = { onEvent(ReportWizardEvent.OnPhoneChanged(it)) },
-            label = "Teléfono / WhatsApp (opcional)",
-            placeholder = "Ej. 71234567",
+            label = stringResource(Res.string.telefono_whatsapp_opcional),
+            placeholder = stringResource(Res.string.ej_71234567),
             leadingIcon = Icons.Filled.Phone,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
             errorMessage = state.errorIfAny(ReportFieldError.PHONE_INVALID)

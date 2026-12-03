@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.reportwizard.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -48,22 +51,22 @@ internal fun ConfirmationStep(state: ReportDraftState, onEvent: (ReportWizardEve
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.large)) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
-            AppHeading("Revisa tu reporte")
-            AppBody("Confirma que los detalles de tu objeto perdido sean correctos antes de enviarlos a la red del campus.")
+            AppHeading(stringResource(Res.string.revisa_tu_reporte))
+            AppBody(stringResource(Res.string.confirma_que_los_detalles_de_tu))
         }
 
         AppCard(variant = AppCardVariant.Filled) {
-            Section("Detalles del objeto", onEdit = { edit(ValidateReportStepUseCase.STEP_CATEGORY) }) {
+            Section(stringResource(Res.string.detalles_del_objeto), onEdit = { edit(ValidateReportStepUseCase.STEP_CATEGORY) }) {
                 SummaryRow(
                     icon = draft.category?.icon() ?: Icons.Filled.Description,
-                    label = "Categoría",
+                    label = stringResource(Res.string.categoria),
                     value = listOfNotNull(draft.category?.label, draft.subcategory?.label).joinToString(" / ")
                 )
             }
-            Section("Atributos", onEdit = { edit(ValidateReportStepUseCase.STEP_ATTRIBUTES) }) {
+            Section(stringResource(Res.string.atributos), onEdit = { edit(ValidateReportStepUseCase.STEP_ATTRIBUTES) }) {
                 SummaryRow(
                     icon = Icons.Filled.Palette,
-                    label = "Objeto",
+                    label = stringResource(Res.string.objeto),
                     value = listOfNotNull(
                         draft.title.trim(),
                         draft.color,
@@ -71,10 +74,10 @@ internal fun ConfirmationStep(state: ReportDraftState, onEvent: (ReportWizardEve
                     ).joinToString(" · ")
                 )
                 if (draft.features.isNotBlank()) {
-                    SummaryRow(icon = Icons.Filled.Description, label = "Descripción", value = draft.features.trim())
+                    SummaryRow(icon = Icons.Filled.Description, label = stringResource(Res.string.descripcion), value = draft.features.trim())
                 }
             }
-            Section("Cuándo y dónde", onEdit = { edit(ValidateReportStepUseCase.STEP_WHERE_WHEN) }) {
+            Section(stringResource(Res.string.cuando_y_donde), onEdit = { edit(ValidateReportStepUseCase.STEP_WHERE_WHEN) }) {
                 val from = draft.lostFrom
                 val to = draft.lostTo
                 if (from != null && to != null) {
@@ -86,19 +89,19 @@ internal fun ConfirmationStep(state: ReportDraftState, onEvent: (ReportWizardEve
                 }
                 SummaryRow(
                     icon = DsIcons.Location,
-                    label = "Última ubicación conocida",
+                    label = stringResource(Res.string.ultima_ubicacion_conocida),
                     value = listOfNotNull(draft.zone?.label, draft.locationDetail.trim().ifEmpty { null }).joinToString(", ")
                 )
                 draft.photoUri?.let { uri ->
                     AsyncImage(
                         model = uri,
-                        contentDescription = "Foto de referencia",
+                        contentDescription = stringResource(Res.string.foto_de_referencia),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.size(96.dp).clip(UcbEncuentraTheme.shapes.small)
                     )
                 }
             }
-            Section("Contacto", onEdit = { edit(ValidateReportStepUseCase.STEP_WHERE_WHEN) }, divider = false) {
+            Section(stringResource(Res.string.contacto), onEdit = { edit(ValidateReportStepUseCase.STEP_WHERE_WHEN) }, divider = false) {
                 SummaryRow(icon = Icons.Filled.Email, label = null, value = draft.contactEmail)
                 SummaryRow(
                     icon = Icons.Filled.Phone,

@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.core.presentation
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.AlertDialog
@@ -76,9 +79,9 @@ private fun RestrictedDatePickerDialog(
                     onPick(Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.UTC).date)
                 }
                 onDismiss()
-            }) { DialogAction("Aceptar") }
+            }) { DialogAction(stringResource(Res.string.aceptar)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { DialogAction("Cancelar") } }
+        dismissButton = { TextButton(onClick = onDismiss) { DialogAction(stringResource(Res.string.cancelar)) } }
     ) {
         DatePicker(state = state)
     }
@@ -95,9 +98,9 @@ fun TimePickerDialog(initial: LocalTime?, onPick: (LocalTime) -> Unit, onDismiss
             TextButton(onClick = {
                 onPick(LocalTime(state.hour, state.minute))
                 onDismiss()
-            }) { DialogAction("Aceptar") }
+            }) { DialogAction(stringResource(Res.string.aceptar)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { DialogAction("Cancelar") } },
+        dismissButton = { TextButton(onClick = onDismiss) { DialogAction(stringResource(Res.string.cancelar)) } },
         text = { TimePicker(state = state) }
     )
 }

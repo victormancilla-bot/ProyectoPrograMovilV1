@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.delivery.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -94,17 +97,17 @@ private fun DeliveryContent(state: DeliveryState, onEvent: (DeliveryEvent) -> Un
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             CurvedHeader(
-                title = "Confirmación de Entrega",
+                title = stringResource(Res.string.confirmacion_de_entrega),
                 navigationIcon = DsIcons.ArrowBack,
-                navigationContentDescription = "Volver",
+                navigationContentDescription = stringResource(Res.string.volver),
                 onNavigationClick = { onEvent(DeliveryEvent.OnBack) }
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     review != null -> DeliveryBody(review, state, onEvent)
-                    state.loading -> LoadingState(message = "Cargando entrega...")
+                    state.loading -> LoadingState(message = stringResource(Res.string.cargando_entrega))
                     state.error != null -> ErrorState(message = state.error, onRetry = { onEvent(DeliveryEvent.OnRetry) })
-                    else -> EmptyState(title = "Reclamo no disponible", message = "No existe o no tienes permiso para verlo.")
+                    else -> EmptyState(title = stringResource(Res.string.reclamo_no_disponible), message = stringResource(Res.string.no_existe_o_no_tienes_permiso))
                 }
             }
         }
@@ -132,7 +135,7 @@ private fun DeliveryBody(review: ClaimReview, state: DeliveryState, onEvent: (De
         Box(Modifier.padding(spacing.screenPadding)) {
             if (state.readyForDelivery) {
                 PrimaryButton(
-                    text = "Confirmar entrega",
+                    text = stringResource(Res.string.confirmar_entrega),
                     onClick = { onEvent(DeliveryEvent.OnConfirm) },
                     enabled = state.canConfirm,
                     size = AppButtonSize.Large,
@@ -141,7 +144,7 @@ private fun DeliveryBody(review: ClaimReview, state: DeliveryState, onEvent: (De
                 )
             } else {
                 SecondaryButton(
-                    text = "Volver",
+                    text = stringResource(Res.string.volver),
                     onClick = { onEvent(DeliveryEvent.OnBack) },
                     size = AppButtonSize.Large,
                     modifier = Modifier.fillMaxWidth()
@@ -181,7 +184,7 @@ private fun SummaryCard(review: ClaimReview, state: DeliveryState) {
             Person("Aprobado por", review.reviewerName ?: "—", "Staff", Modifier.weight(1f))
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            AppOverline("Fecha y hora programada")
+            AppOverline(stringResource(Res.string.fecha_y_hora_programada))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(DsIcons.Calendar, contentDescription = null, tint = UcbEncuentraTheme.colors.onSurfaceVariant, modifier = Modifier.size(16.dp))
                 AppBody(scheduleText(review), color = UcbEncuentraTheme.colors.onSurface)
@@ -212,11 +215,11 @@ private fun scheduleText(review: ClaimReview): String {
 private fun ScheduleCard(state: DeliveryState, onEvent: (DeliveryEvent) -> Unit) {
     var picker by remember { mutableStateOf<String?>(null) }
     Card {
-        AppOverline("Programar entrega")
+        AppOverline(stringResource(Res.string.programar_entrega))
         Row(horizontalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.itemGap)) {
             ClickableField(
                 value = state.date?.formatShort().orEmpty(),
-                label = "Fecha",
+                label = stringResource(Res.string.fecha),
                 onClick = { picker = "date" },
                 icon = DsIcons.Calendar,
                 // Más ancho que la hora: "12 nov 2026" no entra en la mitad.
@@ -224,14 +227,14 @@ private fun ScheduleCard(state: DeliveryState, onEvent: (DeliveryEvent) -> Unit)
             )
             ClickableField(
                 value = state.time?.formatHm().orEmpty(),
-                label = "Hora",
+                label = stringResource(Res.string.hora),
                 onClick = { picker = "time" },
                 icon = Icons.Outlined.Schedule,
                 modifier = Modifier.weight(1f)
             )
         }
         SecondaryButton(
-            text = "Guardar fecha y avisar al estudiante",
+            text = stringResource(Res.string.guardar_fecha_y_avisar_al_estudiante),
             onClick = { onEvent(DeliveryEvent.OnSchedule) },
             enabled = state.canSchedule,
             modifier = Modifier.fillMaxWidth()
@@ -258,20 +261,20 @@ private const val DEFAULT_HOUR = 10
 @Composable
 private fun PhysicalCheckCard(state: DeliveryState, onEvent: (DeliveryEvent) -> Unit) {
     Card {
-        AppOverline("Verificación física")
+        AppOverline(stringResource(Res.string.verificacion_fisica))
         CheckRow(
-            text = "Confirmo que he verificado la identidad del estudiante usando su Carnet Universitario físico y coincide con los datos del sistema.",
+            text = stringResource(Res.string.confirmo_que_he_verificado_la_identidad),
             checked = state.checks.identityVerified,
             onCheckedChange = { onEvent(DeliveryEvent.OnIdentityVerified(it)) },
             enabled = !state.working
         )
         CheckRow(
-            text = "El estudiante ha recibido el objeto listado arriba en las condiciones descritas originalmente.",
+            text = stringResource(Res.string.el_estudiante_ha_recibido_el_objeto),
             checked = state.checks.itemReceived,
             onCheckedChange = { onEvent(DeliveryEvent.OnItemReceived(it)) },
             enabled = !state.working
         )
-        if (!state.checks.complete) AppLabel("Marca ambas casillas para confirmar la entrega.")
+        if (!state.checks.complete) AppLabel(stringResource(Res.string.marca_ambas_casillas_para_confirmar_la))
     }
 }
 

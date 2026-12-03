@@ -1,4 +1,6 @@
 import java.util.Properties
+import java.net.HttpURLConnection
+import java.net.URI
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -182,4 +184,31 @@ detekt {
     )
     // Solo reporta, no rompe el build. Quitar cuando el reporte esté limpio (F10).
     ignoreFailures = true
+}
+
+// F09 · Traducciones desde Localise.biz (idea de la rama feature/proyecto-base-localise, ahora hacia composeResources).
+// Uso: poner `localize.api.key=...` en local.properties y correr `./gradlew :shared:downloadTranslations`.
+// es-BO es la base (values) y en-US va a values-en. Sin clave no hace nada y se usan los archivos del repo.
+tasks.register("downloadTranslations") {
+    group = "localization"
+    description = "Descarga strings.xml de Localise.biz a src/commonMain/composeResources"
+    val apiKey = localProperties.getProperty("localize.api.key", "")
+    val resDir = layout.projectDirectory.dir("src/commonMain/composeResources").asFile
+    doLast {
+        if (apiKey.isBlank()) {
+            println("Falta localize.api.key en local.properties: se usan las traducciones del repo.")
+            return@doLast
+        }
+        mapOf("es-BO" to "values", "en-US" to "values-en").forEach { (locale, folder) ->
+            val url = URI("https://localise.biz/api/export/locale/$locale.xml?format=android&key=$apiKey").toURL()
+            val connection = url.openConnection() as HttpURLConnection
+            if (connection.responseCode == HttpURLConnection.HTTP_OK) {
+                val target = resDir.resolve("$folder/strings.xml").apply { parentFile.mkdirs() }
+                connection.inputStream.use { input -> target.outputStream().use { input.copyTo(it) } }
+                println("Traducciones $locale → $folder/strings.xml")
+            } else {
+                println("No se pudo descargar $locale (HTTP ${connection.responseCode})")
+            }
+        }
+    }
 }

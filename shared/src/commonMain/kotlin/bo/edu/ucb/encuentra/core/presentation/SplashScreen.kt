@@ -1,5 +1,7 @@
 package bo.edu.ucb.encuentra.core.presentation
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -30,15 +32,17 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 fun SplashScreen() {
     val colors = UcbEncuentraTheme.colors
+    val loading = stringResource(Res.string.cargando_ucb_encuentra)
     Box(
-        Modifier.fillMaxSize().background(colors.primary).semantics { contentDescription = "Cargando UCB Encuentra" },
+        Modifier.fillMaxSize().background(colors.primary).semantics { contentDescription = loading },
+
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.medium)) {
             Image(painter = painterResource(Res.drawable.ucb_escudo), contentDescription = null, modifier = Modifier.size(120.dp))
             Spacer(Modifier.height(UcbEncuentraTheme.spacing.medium))
-            AppHeading("UCB Encuentra", color = colors.onPrimary)
-            AppBody("Objetos perdidos y encontrados", color = colors.onPrimary)
+            AppHeading(stringResource(Res.string.ucb_encuentra), color = colors.onPrimary)
+            AppBody(stringResource(Res.string.objetos_perdidos_y_encontrados), color = colors.onPrimary)
             Spacer(Modifier.height(UcbEncuentraTheme.spacing.large))
             CircularProgressIndicator(color = colors.onPrimary, strokeWidth = 3.dp, modifier = Modifier.size(28.dp))
         }
