@@ -47,10 +47,16 @@ data class FoundItem(
     val retentionUntil: Instant,
     val createdAt: Instant,
     /** Respuesta esperada de cada pregunta (misma posición). PRIVADA: solo la ve el staff (V01). */
-    val expectedAnswers: List<String> = emptyList()
+    val expectedAnswers: List<String> = emptyList(),
+    /** H02: categoría/color sugeridos por la IA (siempre confirmados por el staff). */
+    val aiSuggested: Boolean = false,
+    val aiConfidence: Float? = null,
+    /** H02: el staff cambió algo de lo que sugirió la IA. */
+    val aiCorrected: Boolean = false
 )
 
-/** Un movimiento en el historial de custodia de un objeto encontrado (H05). */
+/** Un movimiento en el historial de custodia
+ de un objeto encontrado (H05). */
 data class CustodyEvent(
     val id: ItemId,
     val foundItemId: ItemId,

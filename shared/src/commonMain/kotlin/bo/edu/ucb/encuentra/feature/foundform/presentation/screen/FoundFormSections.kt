@@ -78,8 +78,12 @@ internal fun DetectedDataCard(state: FoundFormState, onEvent: (FoundFormEvent) -
             verticalAlignment = Alignment.CenterVertically
         ) {
             AppOverline(stringResource(Res.string.datos_detectados), color = UcbEncuentraTheme.colors.onSurface)
-            if (draft.suggestedByAi) {
-                StatusChip("Sugerido por IA", StatusTone.Warning)
+            if (draft.suggestedByAi && draft.aiCorrected) {
+                StatusChip("Corregido por el staff", StatusTone.Neutral)
+            } else if (draft.suggestedByAi) {
+                val confidence = draft.aiSuggestion?.confidence?.takeIf { it > 0f }?.let { " · ${(it * 100).toInt()} %" }.orEmpty()
+                StatusChip("Sugerido por IA$confidence", StatusTone.Warning)
+
             } else {
                 StatusChip("Ingreso manual", StatusTone.Neutral)
             }

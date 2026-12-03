@@ -1,5 +1,6 @@
 package bo.edu.ucb.encuentra.feature.foundform.presentation.viewmodel
 
+import bo.edu.ucb.encuentra.feature.foundform.domain.ai.SuggestAttributesUseCase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import bo.edu.ucb.encuentra.feature.foundform.domain.model.FoundItemDraft
@@ -25,7 +26,9 @@ class FoundFormViewModel(
     clock: Clock,
     timeZone: TimeZone,
     /** Fotos del paso 1, Captura (H01): se guardan con el objeto y se limpian al registrar. */
-    private val photos: CapturedPhotosStore
+    private val photos: CapturedPhotosStore,
+    /** H02: sugerencia de categoría y color a partir de la primera foto (la IA sugiere, el staff confirma). */
+    private val suggestAttributes: SuggestAttributesUseCase? = null
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -39,6 +42,27 @@ class FoundFormViewModel(
         }
     )
     val state: StateFlow<FoundFormState> = _state.asStateFlow()
+
+    init {
+        suggestAttributes?.let { suggest ->
+            viewModelScope.launch {
+                val suggestion = suggest(state.value.draft.photos) ?: return@launch
+                val draft = state.value.draft
+                // Si el staff ya eligió algo a mano mientras la IA pensaba, se respeta lo suyo.
+                if (draft.category != null || draft.color != null) return@launch
+                updateDraft(
+                    draft.copy(
+                        category = suggestion.category,
+                        subcategory = suggestion.subcategory,
+                        color = suggestion.color,
+                        suggestedByAi = true,
+                        aiSuggestion = suggestion
+                    )
+                )
+            }
+        }
+    }
+
 
     private val _effects = MutableSharedFlow<FoundFormEffect>()
     val effects: SharedFlow<FoundFormEffect> = _effects.asSharedFlow()

@@ -20,6 +20,9 @@ import bo.edu.ucb.encuentra.core.logs.LogUploadScheduler
 import bo.edu.ucb.encuentra.core.logs.NoLogSender
 import bo.edu.ucb.encuentra.core.scheduler.WorkManagerLogScheduler
 import bo.edu.ucb.encuentra.core.util.AppEnvironment
+import bo.edu.ucb.encuentra.core.vision.MlKitImageAnalyzer
+import bo.edu.ucb.encuentra.feature.foundform.domain.ai.ImageAnalyzer
+
 
 
 import bo.edu.ucb.encuentra.core.data.AndroidPhotoCodec
@@ -45,4 +48,6 @@ actual fun platformModule(): Module = module {
     // G01: logs por gRPC (URL del flavor, F07). Sin URL no se envían.
     single<LogSender> { AppEnvironment.current.logsUrl.takeIf { it.isNotBlank() }?.let(::GrpcLogSender) ?: NoLogSender }
     single<LogUploadScheduler> { WorkManagerLogScheduler(get()) }
+    // H02: ML Kit Image Labeling.
+    single<ImageAnalyzer> { MlKitImageAnalyzer(get()) }
 }

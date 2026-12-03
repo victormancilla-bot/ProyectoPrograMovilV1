@@ -85,8 +85,13 @@ data class FoundItemEntity(
     @ColumnInfo(name = "retention_until") val retentionUntil: Long,
     @ColumnInfo(name = "created_at") val createdAt: Long,
     // v2 (V01): respuestas esperadas de las preguntas de control, privadas del staff.
-    @ColumnInfo(name = "expected_answers", defaultValue = "[]") val expectedAnswers: List<String> = emptyList()
+    @ColumnInfo(name = "expected_answers", defaultValue = "[]") val expectedAnswers: List<String> = emptyList(),
+    // v5 (H02): la IA sugirió categoría/color, con qué confianza, y si el staff lo corrigió.
+    @ColumnInfo(name = "ai_suggested", defaultValue = "0") val aiSuggested: Boolean = false,
+    @ColumnInfo(name = "ai_confidence") val aiConfidence: Float? = null,
+    @ColumnInfo(name = "ai_corrected", defaultValue = "0") val aiCorrected: Boolean = false
 )
+
 
 @Entity(
     tableName = "custody_events",

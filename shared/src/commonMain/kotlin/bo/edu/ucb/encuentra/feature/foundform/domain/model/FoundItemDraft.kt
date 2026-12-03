@@ -1,5 +1,6 @@
 package bo.edu.ucb.encuentra.feature.foundform.domain.model
 
+import bo.edu.ucb.encuentra.feature.foundform.domain.ai.AiSuggestion
 import bo.edu.ucb.encuentra.core.domain.model.CampusZone
 import bo.edu.ucb.encuentra.core.domain.model.Category
 import bo.edu.ucb.encuentra.core.domain.model.CustodyPlace
@@ -9,7 +10,7 @@ import kotlinx.datetime.LocalTime
 
 /**
  * Borrador del formulario "Registrar Objeto" (H03), lo llena el staff.
- * [suggestedByAi] marca que categoría y color vinieron de la IA (H02); en R3 se eligen a mano.
+ * [suggestedByAi] marca que categoría y color vinieron de la IA (H02): la IA sugiere, el staff confirma o corrige.
  */
 data class FoundItemDraft(
     /** Fotos ya comprimidas (`file://...`) del paso 1, Captura (H01). Mínimo una. */
@@ -19,6 +20,8 @@ data class FoundItemDraft(
     val subcategory: Subcategory? = null,
     val color: String? = null,
     val suggestedByAi: Boolean = false,
+    /** H02: lo que sugirió la IA tal cual (para saber si el staff lo corrigió al registrar). */
+    val aiSuggestion: AiSuggestion? = null,
     // Detalle
     val title: String = "",
     val brand: String = "",
@@ -34,7 +37,15 @@ data class FoundItemDraft(
     /** Respuesta esperada de cada pregunta, en la misma posición. Privada: solo la ve el staff (V01). */
     val expectedAnswers: List<String> = listOf("")
 ) {
+    /** H02: el staff cambió la categoría, la subcategoría o el color que sugirió la IA. */
+    val aiCorrected: Boolean
+        get() = aiSuggestion != null &&
+            ((aiSuggestion.category != null && aiSuggestion.category != category) ||
+                (aiSuggestion.subcategory != null && aiSuggestion.subcategory != subcategory) ||
+                (aiSuggestion.color != null && aiSuggestion.color != color))
+
     /** Preguntas escritas con su respuesta esperada (las vacías se ignoran). */
+
     val questionsWithAnswers: List<Pair<String, String>>
         get() = controlQuestions.mapIndexed { i, q -> q.trim() to expectedAnswers.getOrElse(i) { "" }.trim() }
             .filter { it.first.isNotEmpty() }

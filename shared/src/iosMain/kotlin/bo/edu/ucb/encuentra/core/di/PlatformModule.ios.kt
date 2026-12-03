@@ -19,6 +19,9 @@ import bo.edu.ucb.encuentra.core.domain.repository.PushMessaging
 import bo.edu.ucb.encuentra.core.logs.LogSender
 import bo.edu.ucb.encuentra.core.logs.LogUploadScheduler
 import bo.edu.ucb.encuentra.core.logs.NoLogSender
+import bo.edu.ucb.encuentra.feature.foundform.domain.ai.ImageAnalyzer
+import bo.edu.ucb.encuentra.feature.foundform.domain.ai.NoImageAnalyzer
+
 
 
 
@@ -38,4 +41,6 @@ actual fun platformModule(): Module = module {
     // G01: el cliente gRPC de Wire usa OkHttp (solo JVM); en iOS los logs se guardan pero no se envían.
     single<LogSender> { NoLogSender }
     single<LogUploadScheduler> { LogUploadScheduler {} }
+    // H02: sin ML Kit en iOS: categoría y color se eligen a mano (fallback manual).
+    single<ImageAnalyzer> { NoImageAnalyzer }
 }

@@ -45,7 +45,7 @@ import bo.edu.ucb.encuentra.core.data.local.entity.UserEntity
         PendingWriteEntity::class,
         AppLogEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
     autoMigrations = [
         // v2 (V01): found_items.expected_answers y claims.failed_attempts, columnas nuevas con valor por defecto.
@@ -53,7 +53,10 @@ import bo.edu.ucb.encuentra.core.data.local.entity.UserEntity
         // v3 (W01): tabla nueva pending_writes (cola de escrituras pendientes de subir).
         AutoMigration(from = 2, to = 3),
         // v4 (G01): tabla nueva app_logs (buffer de logs para enviar por gRPC).
-        AutoMigration(from = 3, to = 4)
+        AutoMigration(from = 3, to = 4),
+        // v5 (H02): found_items.ai_suggested, ai_confidence y ai_corrected (columnas nuevas con valor por defecto).
+        AutoMigration(from = 4, to = 5)
+
     ]
 )
 @ColumnTypeConverters(ListConverters::class)
