@@ -23,8 +23,13 @@ interface MatchDao {
     fun observeActiveByOwner(ownerId: String): Flow<List<MatchEntity>>
 
     /** Todas las de un reporte, en cualquier estado (el re-matching respeta las descartadas y confirmadas). */
+    /** L06b: todas las coincidencias, para sincronizarlas con Firestore. */
+    @Query("SELECT * FROM matches")
+    fun observeAll(): Flow<List<MatchEntity>>
+
     @Query("SELECT * FROM matches WHERE lost_report_id = :lostReportId")
-    suspend fun getByLostReport(lostReportId: String): List<MatchEntity>
+    suspend fun getByLostReport
+(lostReportId: String): List<MatchEntity>
 
     @Query("SELECT * FROM matches WHERE id = :id LIMIT 1")
     suspend fun getById(id: String): MatchEntity?

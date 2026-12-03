@@ -51,10 +51,13 @@ service cloud.firestore {
       // Solo el staff la consulta (visor de auditoría).
       allow read: if isStaff();
 
-      // Cada quien registra SUS acciones: el actor es quien está autenticado y la hora la pone el servidor.
+      // Cada quien registra SUS acciones: el actor es quien está autenticado. L06b: la hora es la del teléfono
+      // (epoch millis, para reconocer la misma acción en Room); se rechaza una hora en el futuro. Una acción hecha
+      // sin conexión se sube más tarde con su hora real.
       allow create: if signedIn()
                     && request.resource.data.actorId == request.auth.uid
-                    && request.resource.data.at == request.time
+                    && request.resource.data.at is int
+                    && request.resource.data.at <= request.time.toMillis() + 300000
                     && request.resource.data.keys().hasOnly(['action', 'actorId', 'targetId', 'detail', 'at']);
 
       allow update, delete: if false;
@@ -86,5 +89,33 @@ service cloud.firestore {
                         || (resource.data.status == 'RECLAMADO' && request.resource.data.status == 'DISPONIBLE'));
       allow delete: if false;
     }
+
+    // L06b · Reclamos: los ve el reclamante y el staff. El estudiante crea los suyos en PENDIENTE y solo cambia sus
+    // respuestas (V01); aprobar, rechazar, programar y entregar es del staff. El reclamante no se cambia nunca.
+    match /claims/{claimId} {
+      allow read: if isUcb() && (resource.data.claimantId == request.auth.uid || isStaff());
+      allow create: if isUcb() && request.resource.data.claimantId == request.auth.uid
+                    && request.resource.data.status == 'PENDIENTE';
+      allow update: if isStaff() && request.resource.data.claimantId == resource.data.claimantId;
+      allow update: if isUcb() && resource.data.claimantId == request.auth.uid
+                    && onlyChanges(['status', 'controlAnswers', 'failedAttempts', 'reviewedAt'])
+                    && request.resource.data.status in ['PENDIENTE', 'EN_VERIFICACION', 'RECHAZADO'];
+      allow delete: if false;
+    }
+
+    // L06b · Coincidencias: llevan el dueño del reporte. Las ve y calcula su dueño o el staff.
+    match /matches/{matchId} {
+      allow read: if isUcb() && (resource.data.ownerId == request.auth.uid || isStaff());
+      allow create: if isUcb() && (request.resource.data.ownerId == request.auth.uid || isStaff());
+      allow update: if isUcb() && request.resource.data.ownerId == resource.data.ownerId
+                    && (resource.data.ownerId == request.auth.uid || isStaff());
+      allow delete: if false;
+    }
+
+    // L06b · Respuestas esperadas de las preguntas de control: solo el staff (el estudiante nunca las ve).
+    match /found_item_secrets/{itemId} {
+      allow read, write: if isStaff();
+    }
   }
 }
+

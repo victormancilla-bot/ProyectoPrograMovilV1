@@ -154,6 +154,17 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 
 - Tests: `ObserveDashboardStatsUseCaseTest` (sin Firebase → Room, Firebase reemplaza a Room al llegar, nodo faltante, actualización en vivo), `DashboardViewModelTest` (sede, contadores, reclamo nuevo sin refrescar, navegación) y `FormatRelativeTest`.
 
+## Reclamos, coincidencias y auditoría en Firestore (L06b)
+
+- Mismo motor offline-first de L06 (`OfflineFirstSync`) para **`claims`** y **`matches`**, más dos sincronizaciones propias: **`audit_logs`** (append-only) y **`found_item_secrets`** (respuestas esperadas). Todo en `core/data/sync/FirestoreActivitySync.kt`; L06 y L06b corren juntos con `CompositeRemoteSync`.
+- **Reclamos en tiempo real:** el estudiante escucha sus reclamos (`claimantId`) y el staff todos; cuando el staff aprueba, programa o entrega desde otro teléfono, el cambio llega a Room y la pantalla se actualiza sola.
+- **Coincidencias:** el documento lleva el `ownerId` del reporte (Room no lo guarda) para que el estudiante escuche solo las suyas. Se suben cuando el dueño del reporte ya es conocido.
+- **Auditoría:** cada teléfono sube las acciones de su usuario; solo el staff baja las de todos (visor de S05). La clave del documento sale del contenido (`auditKey`), así la misma acción no se duplica en ningún lado.
+- **Respuestas esperadas** (`found_item_secrets/{itemId}`): solo staff. El estudiante nunca las recibe: su reclamo pasa a "En verificación" y el staff compara las respuestas en el panel (V03).
+- **Números de reclamo:** desde #10000 con un salto al azar, para que dos teléfonos no repitan el número; si igual chocan, esa fila se salta sin detener la sincronización.
+- **Reglas** (`firebase/firestore.rules`, publicadas): reclamos (reclamante o staff; el estudiante solo crea en PENDIENTE y cambia sus respuestas), coincidencias (dueño o staff), respuestas esperadas (solo staff) y auditoría con hora del teléfono (no en el futuro).
+- Tests: `FirestoreActivitySyncTest` (12, con fakes de Room y Firestore).
+
 ## Reportes y objetos en Firestore, offline-first (L06)
 
 - **Room es la verdad local:** las pantallas leen y escriben solo Room; la app funciona igual sin internet.
@@ -162,7 +173,8 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 - **Mappers DTO ↔ Entity** en `core/data/remote/dto/SyncDtos.kt`. Las respuestas esperadas de las preguntas de control **no** se suben (el estudiante puede leer `found_items`).
 - **Quién ve qué:** el estudiante sincroniza solo sus reportes; el staff, todos. Todos leen los objetos encontrados; solo el staff los registra. Las reglas están en `firebase/firestore.rules`.
 - Solo con **cuenta de Google**: las cuentas de prueba y los datos del seed (`u-...`) se quedan en el teléfono.
-- Tests: `OfflineFirstSyncTest` (repositorios fake de Room y Firestore). Reclamos, matches y auditoría: L06b.
+- Tests: `OfflineFirstSyncTest` (repositorios fake de Room y Firestore). Reclamos, matches y auditoría: ver L06b.
+
 
 ## Firebase e inicio de sesión con Google (S02)
 

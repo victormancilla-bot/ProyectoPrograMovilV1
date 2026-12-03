@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlin.random.Random
 
 class ClaimRepositoryImpl(
     private val claimDao: ClaimDao,
@@ -36,7 +37,13 @@ class ClaimRepositoryImpl(
 
     override suspend fun getByClaimant(claimantId: String): List<Claim> = claimDao.getByClaimant(claimantId).map { it.toModel() }
 
-    override suspend fun nextNumber(): Int = claimDao.nextNumber()
+    /**
+     * L06b: cada teléfono numera sus reclamos y el estudiante solo ve los suyos, así que el siguiente número local
+     * puede repetirse entre dos estudiantes. Se salta un tramo al azar para que choquen muy poco al juntarse en el
+     * teléfono del staff (y si chocan, la sincronización salta esa fila en vez de detenerse).
+     */
+    override suspend fun nextNumber(): Int = maxOf(claimDao.nextNumber(), MIN_SYNCED_NUMBER) + Random.nextInt(NUMBER_GAP)
+
 
     override suspend fun insert(claim: Claim) = claimDao.insert(claim.toEntity())
 
@@ -84,4 +91,9 @@ class ClaimRepositoryImpl(
                 }
             }
         }
+
+    private companion object {
+        const val MIN_SYNCED_NUMBER = 10_000
+        const val NUMBER_GAP = 500
+    }
 }
