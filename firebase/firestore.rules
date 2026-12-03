@@ -60,8 +60,11 @@ service cloud.firestore {
                     && request.resource.data.at <= request.time.toMillis() + 300000
                     && request.resource.data.keys().hasOnly(['action', 'actorId', 'targetId', 'detail', 'at']);
 
-      allow update, delete: if false;
+      // W01: volver a subir la MISMA acción (reintento del worker) no cambia nada y se acepta.
+      allow update: if signedIn() && request.resource.data == resource.data;
+      allow delete: if false;
     }
+
 
     function isUcb() {
       return signedIn() && request.auth.token.email.matches('.*@ucb[.]edu[.]bo$');

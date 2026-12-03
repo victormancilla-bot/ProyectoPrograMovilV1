@@ -10,6 +10,9 @@ import bo.edu.ucb.encuentra.core.data.IosLocalNotifier
 import bo.edu.ucb.encuentra.core.domain.repository.AlwaysOnline
 import bo.edu.ucb.encuentra.core.domain.repository.ConnectivityMonitor
 import bo.edu.ucb.encuentra.core.domain.repository.LocalNotifier
+import bo.edu.ucb.encuentra.core.domain.repository.NoUploadScheduler
+import bo.edu.ucb.encuentra.core.domain.repository.UploadScheduler
+
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
@@ -18,4 +21,6 @@ actual fun platformModule(): Module = module {
     single { createSessionDataStore { documentDirectory() + "/" + SESSION_DATASTORE_FILE } }
     single<LocalNotifier> { IosLocalNotifier() }
     single<ConnectivityMonitor> { AlwaysOnline() }
+    // W01: sin WorkManager en iOS; lo pendiente se sube al volver a abrir la app (la sincronización arranca sola).
+    single<UploadScheduler> { NoUploadScheduler }
 }

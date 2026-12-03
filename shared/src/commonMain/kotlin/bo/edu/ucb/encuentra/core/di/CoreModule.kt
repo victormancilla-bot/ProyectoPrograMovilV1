@@ -12,6 +12,11 @@ import bo.edu.ucb.encuentra.core.data.local.dao.LostReportDao
 import bo.edu.ucb.encuentra.core.data.sync.FirestoreRemoteSync
 import bo.edu.ucb.encuentra.core.data.sync.FirestoreActivitySync
 import bo.edu.ucb.encuentra.core.data.sync.CompositeRemoteSync
+import bo.edu.ucb.encuentra.core.data.sync.FirestoreUploaders
+import bo.edu.ucb.encuentra.core.data.sync.PendingStore
+import bo.edu.ucb.encuentra.core.data.sync.RoomPendingQueue
+import bo.edu.ucb.encuentra.core.data.sync.UploadPendingWritesUseCase
+
 import bo.edu.ucb.encuentra.core.data.local.dao.AuditLogDao
 import bo.edu.ucb.encuentra.core.data.local.dao.ClaimDao
 import bo.edu.ucb.encuentra.core.data.local.dao.MatchDao
@@ -115,7 +120,8 @@ val coreModule = module {
                     publicFoundItems = FirestoreCollection(
                         FirestoreCollection.FOUND_ITEMS_PUBLIC,
                         PublicFoundItemDto.serializer()
-                    )
+                    ),
+                    pending = get<PendingStore>()
                 ),
                 FirestoreActivitySync(
                     claimTable = get<ClaimDao>().let { LocalTable(it.observeAll(), it::upsertAll) },
@@ -127,7 +133,8 @@ val coreModule = module {
                     claims = FirestoreCollection(FirestoreCollection.CLAIMS, ClaimDto.serializer()),
                     matches = FirestoreCollection(FirestoreCollection.MATCHES, MatchDto.serializer()),
                     auditLogs = FirestoreCollection(FirestoreCollection.AUDIT_LOGS, AuditLogDto.serializer()),
-                    secrets = FirestoreCollection(FirestoreCollection.FOUND_ITEM_SECRETS, FoundItemSecretDto.serializer())
+                    secrets = FirestoreCollection(FirestoreCollection.FOUND_ITEM_SECRETS, FoundItemSecretDto.serializer()),
+                    pending = get<PendingStore>()
                 )
             )
         )
@@ -159,6 +166,18 @@ val coreModule = module {
     single { get<AppDatabase>().claimDao() }
     single { get<AppDatabase>().auditLogDao() }
     single { get<AppDatabase>().appNotificationDao() }
+    single { get<AppDatabase>().pendingWriteDao() }
+
+    // W01: cola de escrituras pendientes + subida con WorkManager (UploadScheduler viene de platformModule).
+    single<PendingStore> { RoomPendingQueue(get(), get(), get()) }
+    single {
+        UploadPendingWritesUseCase(
+            store = get(),
+            uploaders = FirestoreUploaders(get(), get(), get(), get(), get()).all(),
+            session = get(),
+            remoteAuth = get()
+        )
+    }
     singleOf(::DatabaseSeeder)
 
     // Ciclo de vida del objeto encontrado (H05): máquina de estados, custodia y hook de auditoría (S05).

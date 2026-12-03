@@ -10,6 +10,9 @@ import bo.edu.ucb.encuentra.core.data.local.getDatabaseBuilder
 import bo.edu.ucb.encuentra.core.data.local.getRoomDatabase
 import bo.edu.ucb.encuentra.core.domain.repository.ConnectivityMonitor
 import bo.edu.ucb.encuentra.core.domain.repository.LocalNotifier
+import bo.edu.ucb.encuentra.core.domain.repository.UploadScheduler
+import bo.edu.ucb.encuentra.core.scheduler.WorkManagerUploadScheduler
+
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
@@ -20,4 +23,6 @@ actual fun platformModule(): Module = module {
     single<LocalNotifier> { AndroidLocalNotifier(get()) }
     // F11: banner sin conexión.
     single<ConnectivityMonitor> { AndroidConnectivityMonitor(get()) }
+    // W01: subida diferida con WorkManager.
+    single<UploadScheduler> { WorkManagerUploadScheduler(get()) }
 }
