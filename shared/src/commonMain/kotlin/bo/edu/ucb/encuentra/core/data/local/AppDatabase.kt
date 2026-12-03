@@ -23,6 +23,8 @@ import bo.edu.ucb.encuentra.core.data.local.entity.FoundItemEntity
 import bo.edu.ucb.encuentra.core.data.local.entity.LostReportEntity
 import bo.edu.ucb.encuentra.core.data.local.entity.MatchEntity
 import bo.edu.ucb.encuentra.core.data.local.entity.PendingWriteEntity
+import bo.edu.ucb.encuentra.core.data.local.entity.AppLogEntity
+import bo.edu.ucb.encuentra.core.data.local.dao.AppLogDao
 import bo.edu.ucb.encuentra.core.data.local.dao.PendingWriteDao
 import bo.edu.ucb.encuentra.core.data.local.entity.UserEntity
 
@@ -40,15 +42,18 @@ import bo.edu.ucb.encuentra.core.data.local.entity.UserEntity
         ClaimEntity::class,
         AuditLogEntity::class,
         AppNotificationEntity::class,
-        PendingWriteEntity::class
+        PendingWriteEntity::class,
+        AppLogEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         // v2 (V01): found_items.expected_answers y claims.failed_attempts, columnas nuevas con valor por defecto.
         AutoMigration(from = 1, to = 2),
         // v3 (W01): tabla nueva pending_writes (cola de escrituras pendientes de subir).
-        AutoMigration(from = 2, to = 3)
+        AutoMigration(from = 2, to = 3),
+        // v4 (G01): tabla nueva app_logs (buffer de logs para enviar por gRPC).
+        AutoMigration(from = 3, to = 4)
     ]
 )
 @ColumnTypeConverters(ListConverters::class)
@@ -63,6 +68,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun auditLogDao(): AuditLogDao
     abstract fun appNotificationDao(): AppNotificationDao
     abstract fun pendingWriteDao(): PendingWriteDao
+    abstract fun appLogDao(): AppLogDao
+
 
 
     companion object {
