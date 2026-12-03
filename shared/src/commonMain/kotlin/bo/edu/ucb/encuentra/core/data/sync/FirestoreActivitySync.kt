@@ -5,6 +5,8 @@ import bo.edu.ucb.encuentra.core.data.local.entity.ClaimEntity
 import bo.edu.ucb.encuentra.core.data.local.entity.FoundItemEntity
 import bo.edu.ucb.encuentra.core.data.local.entity.LostReportEntity
 import bo.edu.ucb.encuentra.core.data.local.entity.MatchEntity
+import bo.edu.ucb.encuentra.core.data.remote.FirestoreCollection
+
 import bo.edu.ucb.encuentra.core.data.remote.dto.AuditLogDto
 import bo.edu.ucb.encuentra.core.data.remote.dto.ClaimDto
 import bo.edu.ucb.encuentra.core.data.remote.dto.FoundItemSecretDto
@@ -47,7 +49,8 @@ class FirestoreActivitySync(
     private val claims: RemoteCollection<ClaimDto>,
     private val matches: RemoteCollection<MatchDto>,
     private val auditLogs: RemoteCollection<AuditLogDto>,
-    private val secrets: RemoteCollection<FoundItemSecretDto>
+    private val secrets: RemoteCollection<FoundItemSecretDto>,
+    private val pending: PendingQueue = NoPendingQueue
 ) : RemoteSync {
 
     override suspend fun syncWhileSignedIn(user: UserModel?) {
@@ -74,7 +77,7 @@ class FirestoreActivitySync(
         shouldPush = { !it.claimantId.startsWith(DEMO_ID_PREFIX) && (user.role.isStaff || it.claimantId == user.id) },
         filter = if (user.role.isStaff) null else RemoteFilter(CLAIMANT_FIELD, user.id),
         onPushFailed = ::logPushFailed
-    )
+    ).withPendingQueue(pending, FirestoreCollection.CLAIMS)
 
     /** Un número de reclamo repetido (dos teléfonos sin conexión) no frena el resto: esa fila se salta. */
     private suspend fun saveClaim(row: ClaimEntity) {
@@ -101,7 +104,7 @@ class FirestoreActivitySync(
             },
             filter = if (user.role.isStaff) null else RemoteFilter(OWNER_FIELD, user.id),
             onPushFailed = ::logPushFailed
-        )
+        ).withPendingQueue(pending, FirestoreCollection.MATCHES)
     }
 
     /**
@@ -120,7 +123,12 @@ class FirestoreActivitySync(
             rows.filter { it.actorId == user.id && !it.actorId.startsWith(DEMO_ID_PREFIX) }.forEach { row ->
                 val key = row.auditKey()
                 if (key !in docs && pushed.add(key)) {
-                    launch { safeCall { auditLogs.push(key, row.toDto()) }.onFailure { logPushFailed(key, it) } }
+                    launch {
+                        pending.add(FirestoreCollection.AUDIT_LOGS, key)
+                        safeCall { auditLogs.push(key, row.toDto()) }
+                            .onSuccess { pending.remove(FirestoreCollection.AUDIT_LOGS, key) }
+                            .onFailure { logPushFailed(key, it) }
+                    }
                 }
             }
         }

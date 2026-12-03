@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
+import bo.edu.ucb.encuentra.core.util.safeCall
+
 
 /** Filtro de igualdad sobre un campo del documento (por ejemplo, los reportes de un dueño). */
 data class RemoteFilter(val field: String, val value: String)
@@ -53,6 +55,15 @@ class OfflineFirstSync<E, D>(
     private val filter: RemoteFilter? = null,
     private val onPushFailed: (id: String, error: Throwable) -> Unit = { _, _ -> }
 ) {
+    /** W01: cada subida entra a la cola de pendientes hasta que el servidor la confirme. */
+    private var pending: PendingQueue = NoPendingQueue
+    private var collection: String = ""
+
+    fun withPendingQueue(queue: PendingQueue, collectionName: String) = apply {
+        pending = queue
+        collection = collectionName
+    }
+
     private val known = mutableMapOf<String, D>()
     private val awaitingEcho = mutableMapOf<String, D>()
     private var localRows = emptyMap<String, E>()
@@ -99,7 +110,10 @@ class OfflineFirstSync<E, D>(
             if (known[id] == dto) return@forEach
             known[id] = dto
             launch {
-                runCatching { remote.push(id, dto) }.onFailure { onPushFailed(id, it) }
+                pending.add(collection, id)
+                safeCall { remote.push(id, dto) }
+                    .onSuccess { pending.remove(collection, id) }
+                    .onFailure { onPushFailed(id, it) }
             }
         }
     }

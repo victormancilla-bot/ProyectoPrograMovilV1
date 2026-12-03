@@ -2,7 +2,9 @@ package bo.edu.ucb.encuentra.core.data.sync
 
 import bo.edu.ucb.encuentra.core.data.local.entity.FoundItemEntity
 import bo.edu.ucb.encuentra.core.data.local.entity.LostReportEntity
+import bo.edu.ucb.encuentra.core.data.remote.FirestoreCollection
 import bo.edu.ucb.encuentra.core.data.remote.dto.FoundItemDto
+
 import bo.edu.ucb.encuentra.core.data.remote.dto.LostReportDto
 import bo.edu.ucb.encuentra.core.data.remote.dto.PublicFoundItemDto
 import bo.edu.ucb.encuentra.core.data.remote.dto.toPublicDto
@@ -32,7 +34,8 @@ class FirestoreRemoteSync(
     private val remoteAuth: RemoteAuth,
     private val lostReports: RemoteCollection<LostReportDto>,
     private val foundItems: RemoteCollection<FoundItemDto>,
-    private val publicFoundItems: RemoteCollection<PublicFoundItemDto>
+    private val publicFoundItems: RemoteCollection<PublicFoundItemDto>,
+    private val pending: PendingQueue = NoPendingQueue
 ) : RemoteSync {
 
     override suspend fun syncWhileSignedIn(user: UserModel?) {
@@ -60,7 +63,7 @@ class FirestoreRemoteSync(
         shouldPush = { !it.ownerId.startsWith(DEMO_ID_PREFIX) && (user.role.isStaff || it.ownerId == user.id) },
         filter = if (user.role.isStaff) null else RemoteFilter(OWNER_FIELD, user.id),
         onPushFailed = ::logPushFailed
-    )
+    ).withPendingQueue(pending, FirestoreCollection.LOST_REPORTS)
 
     internal fun foundItemsSync() = OfflineFirstSync<FoundItemEntity, FoundItemDto>(
         local = foundItemTable.rows,
@@ -71,7 +74,7 @@ class FirestoreRemoteSync(
         toEntity = { id, dto, local -> dto.toEntity(id, local) },
         shouldPush = { !it.registeredBy.startsWith(DEMO_ID_PREFIX) },
         onPushFailed = ::logPushFailed
-    )
+    ).withPendingQueue(pending, FirestoreCollection.FOUND_ITEMS)
 
     /** S04 · Estudiante: baja la copia pública. No sube nada (los objetos los edita solo el staff). */
     internal fun publicFoundItemsSync() = OfflineFirstSync<FoundItemEntity, PublicFoundItemDto>(
@@ -94,7 +97,7 @@ class FirestoreRemoteSync(
         toEntity = { _, _, _ -> null },
         shouldPush = { !it.registeredBy.startsWith(DEMO_ID_PREFIX) },
         onPushFailed = ::logPushFailed
-    )
+    ).withPendingQueue(pending, FirestoreCollection.FOUND_ITEMS_PUBLIC)
 
     /** Si Firebase no está configurado o el listener falla, la app sigue con Room (offline). */
 
