@@ -154,7 +154,16 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 
 - Tests: `ObserveDashboardStatsUseCaseTest` (sin Firebase → Room, Firebase reemplaza a Room al llegar, nodo faltante, actualización en vivo), `DashboardViewModelTest` (sede, contadores, reclamo nuevo sin refrescar, navegación) y `FormatRelativeTest`.
 
+## Flavors dev/prod y Sentry (F07)
+
+- **`buildConfigField` por flavor** (`androidApp/build.gradle.kts`): `SENTRY_DSN`, `LOGS_URL` (servidor gRPC de G01) y `DEBUG_HUB`. Los valores secretos salen de `local.properties` (`SENTRY_DSN`, o `SENTRY_DSN_DEV`/`SENTRY_DSN_PROD`; `GRPC_LOGS_URL`), nunca de git. Ver `local.properties.example`.
+- **Sentry Android** (`io.sentry:sentry-android`): se inicia en `MainApplication` solo si hay DSN, con `environment` = flavor y `release` = paquete@versión. Sin datos personales (`sendDefaultPii = false`).
+- **Errores en un solo lugar:** `AppErrors.report(error, dónde)` (commonMain). Lo usan la sincronización y los workers; en Android lo manda a Sentry, y G01 lo manda además al log remoto. Las caídas las captura Sentry solo.
+- **Hub de debug solo en dev:** el "Menú de desarrollo" del Perfil y sus rutas (`DevMenu`, demo del DS) solo existen con `DEBUG_HUB = true` (flavor dev).
+- Tests: `AppErrorsTest` (3).
+
 ## Push con Firebase Cloud Messaging (N02)
+
 
 - **Token por usuario:** al iniciar sesión con cuenta UCB se guarda en `push_tokens/{token}` (con su `userId`); al cerrar sesión se borra (`deleteToken`) y el teléfono sale de los tópicos.
 - **Tópicos:** `estudiante` para los estudiantes; `staff` y `staff-<sede>` (por ejemplo `staff-la_paz`) para el staff y el admin.
