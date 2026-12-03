@@ -35,6 +35,9 @@ work = "2.12.0"
 wire = "7.1.2"
 # F07: monitoreo de errores
 sentry = "8.67.0"
+# H02/S06: visión por computadora en el teléfono (modelos incluidos en el APK, sin internet)
+mlkitLabeling = "17.0.9"
+mlkitText = "16.0.1"
 detekt = "2.0.0-alpha.6"
 # Design System (proyecto design-system, publicado en ds-repo/)
 ucbDesignSystem = "1.0.0-SNAPSHOT"
@@ -43,6 +46,9 @@ ucbDesignSystem = "1.0.0-SNAPSHOT"
 # Design System
 ucb-designsystem = { module = "edu.ucb.ds:shared", version.ref = "ucbDesignSystem" }
 sentry-android = { module = "io.sentry:sentry-android", version.ref = "sentry" }
+mlkit-image-labeling = { module = "com.google.mlkit:image-labeling", version.ref = "mlkitLabeling" }
+mlkit-text-recognition = { module = "com.google.mlkit:text-recognition", version.ref = "mlkitText" }
+
 
 
 # Test

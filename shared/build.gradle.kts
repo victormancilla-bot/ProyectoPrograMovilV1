@@ -86,7 +86,11 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.androidx.work.runtime)
+            // H02: etiquetas de la foto · S06: texto sensible en la foto (ML Kit, en el teléfono)
+            implementation(libs.mlkit.image.labeling)
+            implementation(libs.mlkit.text.recognition)
             // S02: Google Sign-In (Credential Manager)
+
             implementation(libs.androidx.credentials)
             implementation(libs.androidx.credentials.play.services)
             implementation(libs.googleid)
