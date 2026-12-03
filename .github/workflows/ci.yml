@@ -1,0 +1,62 @@
+# F10 · Integración continua: en cada PR y push a develop/main se compila la app, se corren los tests,
+# detekt (análisis estático) y las pruebas de reglas de Firestore en el emulador de Firebase.
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main, qa]
+  push:
+    branches: [develop, main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Build + tests + detekt
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Permiso de ejecución para gradlew
+        run: chmod +x gradlew
+      - uses: gradle/actions/setup-gradle@v4
+      # Sin google-services.json ni local.properties: la app compila igual (Firebase y claves quedan apagados).
+      - name: Compilar (dev y prod) y correr los tests
+        run: ./gradlew :androidApp:assembleDevDebug :androidApp:assembleProdDebug :shared:testAndroidHostTest --continue
+      - name: detekt (solo reporta, no bloquea)
+        continue-on-error: true
+        run: ./gradlew :shared:detekt
+      - name: Reportes de tests y detekt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reportes
+          path: |
+            shared/build/reports/tests/
+            shared/build/reports/detekt/
+          if-no-files-found: ignore
+
+  firestore-rules:
+    name: Reglas de Firestore (emulador)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Dependencias de las pruebas
+        working-directory: firebase/rules-test
+        run: npm ci
+      - name: Pruebas de reglas
+        run: npx --yes firebase-tools@latest emulators:exec --only firestore --project demo-ucb-encuentra "node --test firebase/rules-test/rules.test.mjs"
