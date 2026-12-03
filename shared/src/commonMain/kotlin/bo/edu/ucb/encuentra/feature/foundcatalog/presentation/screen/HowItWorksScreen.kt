@@ -1,5 +1,6 @@
 package bo.edu.ucb.encuentra.feature.foundcatalog.presentation.screen
 
+import bo.edu.ucb.encuentra.core.presentation.PlatformHowItWorks
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -79,12 +80,16 @@ fun HowItWorksScreen(
                 navigationContentDescription = "Volver",
                 onNavigationClick = { viewModel.handleEvent(HowItWorksEvent.OnBack) }
             )
-            Column(
-                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(spacing.screenPadding),
-                verticalArrangement = Arrangement.spacedBy(spacing.itemGap)
-            ) {
-                state.steps.forEachIndexed { index, step -> StepCard(index + 1, step, STEP_ICONS.getOrElse(index) { STEP_ICONS.last() }) }
+            // Q07: en iOS esta parte es una pantalla nativa SwiftUI embebida (si la app iOS la registró).
+            PlatformHowItWorks(Modifier.weight(1f).fillMaxWidth()) {
+                Column(
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(spacing.screenPadding),
+                    verticalArrangement = Arrangement.spacedBy(spacing.itemGap)
+                ) {
+                    state.steps.forEachIndexed { index, step -> StepCard(index + 1, step, STEP_ICONS.getOrElse(index) { STEP_ICONS.last() }) }
+                }
             }
+
             Box(Modifier.padding(spacing.screenPadding)) {
                 PrimaryButton(
                     text = "Reportar objeto",
