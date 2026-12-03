@@ -10,6 +10,15 @@ import bo.edu.ucb.encuentra.core.data.remote.dto.LostReportDto
 import bo.edu.ucb.encuentra.core.data.local.dao.FoundItemDao
 import bo.edu.ucb.encuentra.core.data.local.dao.LostReportDao
 import bo.edu.ucb.encuentra.core.data.sync.FirestoreRemoteSync
+import bo.edu.ucb.encuentra.core.data.sync.FirestoreActivitySync
+import bo.edu.ucb.encuentra.core.data.sync.CompositeRemoteSync
+import bo.edu.ucb.encuentra.core.data.local.dao.AuditLogDao
+import bo.edu.ucb.encuentra.core.data.local.dao.ClaimDao
+import bo.edu.ucb.encuentra.core.data.local.dao.MatchDao
+import bo.edu.ucb.encuentra.core.data.remote.dto.AuditLogDto
+import bo.edu.ucb.encuentra.core.data.remote.dto.ClaimDto
+import bo.edu.ucb.encuentra.core.data.remote.dto.FoundItemSecretDto
+import bo.edu.ucb.encuentra.core.data.remote.dto.MatchDto
 import bo.edu.ucb.encuentra.core.data.sync.LocalTable
 import bo.edu.ucb.encuentra.core.domain.repository.RemoteSync
 import bo.edu.ucb.encuentra.core.data.remote.FirestoreUserStore
@@ -90,15 +99,34 @@ val coreModule = module {
     single<RemoteUserStore> { FirestoreUserStore() }
 
     // L06: reportes y objetos encontrados offline-first (Room + listeners de Firestore).
+    // L06b: reclamos, coincidencias, auditoría y respuestas esperadas (staff).
     single<RemoteSync> {
-        FirestoreRemoteSync(
-            lostReportTable = get<LostReportDao>().let { LocalTable(it.observeAll(), it::upsertAll) },
-            foundItemTable = get<FoundItemDao>().let { LocalTable(it.observeAll(), it::upsertAll) },
-            remoteAuth = get(),
-            lostReports = FirestoreCollection(FirestoreCollection.LOST_REPORTS, LostReportDto.serializer()),
-            foundItems = FirestoreCollection(FirestoreCollection.FOUND_ITEMS, FoundItemDto.serializer())
+        val foundItemTable = get<FoundItemDao>().let { LocalTable(it.observeAll(), it::upsertAll) }
+        CompositeRemoteSync(
+            listOf(
+                FirestoreRemoteSync(
+                    lostReportTable = get<LostReportDao>().let { LocalTable(it.observeAll(), it::upsertAll) },
+                    foundItemTable = foundItemTable,
+                    remoteAuth = get(),
+                    lostReports = FirestoreCollection(FirestoreCollection.LOST_REPORTS, LostReportDto.serializer()),
+                    foundItems = FirestoreCollection(FirestoreCollection.FOUND_ITEMS, FoundItemDto.serializer())
+                ),
+                FirestoreActivitySync(
+                    claimTable = get<ClaimDao>().let { LocalTable(it.observeAll(), it::upsertAll) },
+                    matchTable = get<MatchDao>().let { LocalTable(it.observeAll(), it::upsertAll) },
+                    lostReports = get<LostReportDao>().observeAll(),
+                    foundItemTable = foundItemTable,
+                    auditTable = get<AuditLogDao>().let { LocalTable(it.observeAll(), it::insertAll) },
+                    remoteAuth = get(),
+                    claims = FirestoreCollection(FirestoreCollection.CLAIMS, ClaimDto.serializer()),
+                    matches = FirestoreCollection(FirestoreCollection.MATCHES, MatchDto.serializer()),
+                    auditLogs = FirestoreCollection(FirestoreCollection.AUDIT_LOGS, AuditLogDto.serializer()),
+                    secrets = FirestoreCollection(FirestoreCollection.FOUND_ITEM_SECRETS, FoundItemSecretDto.serializer())
+                )
+            )
         )
     }
+
 
     // F11: mensajes unificados (snackbar).
     single<UserMessages> { UserMessenger() }
