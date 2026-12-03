@@ -154,7 +154,21 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 
 - Tests: `ObserveDashboardStatsUseCaseTest` (sin Firebase → Room, Firebase reemplaza a Room al llegar, nodo faltante, actualización en vivo), `DashboardViewModelTest` (sede, contadores, reclamo nuevo sin refrescar, navegación) y `FormatRelativeTest`.
 
+## Avisos entre teléfonos, Plan B del push (N03)
+
+- **Sin Cloud Functions** (plan Spark): los avisos para otra persona se guardan en `notifications/{id}` de Firestore (`FirestoreNotificationOutbox`, desde el `NotificationCenter` de N01). El teléfono del destinatario escucha **sus** avisos (`NotificationSync`), los guarda en Room y los muestra como notificación local (respeta las preferencias de S07).
+- **Disparadores cubiertos:**
+  - Nuevo hallazgo → coincidencia → aviso al estudiante (lo calcula el teléfono del staff al registrar; id fijo por coincidencia, así no llega dos veces).
+  - Reclamo aprobado / rechazado / entrega programada / entregado → aviso al estudiante.
+  - Objeto X días sin reclamar → aviso al staff (chequeo diario de D04).
+  - Proxy de embeddings (M03): sin servidor; M03 usa el cálculo local.
+- **Con la app cerrada:** `RemoteEventsWorker` (WorkManager, cada 15 min con red) abre la sincronización 25 s, baja lo nuevo y muestra los avisos.
+- Los avisos leídos y borrados con "Limpiar" (N04) no vuelven a bajar.
+- Reglas: solo el destinatario los lee; cualquiera con cuenta UCB crea avisos nuevos sin leer; el destinatario solo cambia "leída".
+- Tests: `NotificationSyncTest` (6) y la prueba de reglas en el emulador.
+
 ## Fotos en Firestore + Coil (H06)
+
 
 - **Plan B de Storage** (plan Spark): cada foto es un documento de Firestore con el JPEG reducido en base64. En Room y en los documentos queda una referencia `fsphoto://colección/id`.
   - `found_item_photos/{itemId}-{n}`: originales a 1024 px, **solo staff**.
