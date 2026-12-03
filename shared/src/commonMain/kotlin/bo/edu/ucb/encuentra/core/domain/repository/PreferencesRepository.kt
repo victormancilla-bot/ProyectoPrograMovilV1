@@ -26,7 +26,8 @@ interface PreferencesRepository {
 
 /**
  * Hook del token push (N02/FCM): al cerrar sesión se borra para que el teléfono deje de recibir los avisos de
- * esa persona. Hasta N02 no hay token, así que no hace nada.
+ * esa persona. La implementación real es `FcmPushTokenRegistry`.
+
  */
 interface PushTokenRegistry {
     suspend fun unregister()

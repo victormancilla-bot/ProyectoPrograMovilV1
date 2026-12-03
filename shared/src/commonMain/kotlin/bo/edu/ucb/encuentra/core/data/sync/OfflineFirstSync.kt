@@ -26,6 +26,10 @@ interface RemoteCollection<D> {
     /** H06: lee un documento suelto (fotos). null si no existe o no se pudo leer. */
     suspend fun fetch(id: String): D? = null
 
+    /** N02: borra un documento (token push al cerrar sesión). */
+    suspend fun delete(id: String) = Unit
+
+
 }
 
 /**
