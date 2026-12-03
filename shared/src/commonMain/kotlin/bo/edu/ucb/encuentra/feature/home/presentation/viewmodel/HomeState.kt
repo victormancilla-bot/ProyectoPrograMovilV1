@@ -3,7 +3,7 @@ package bo.edu.ucb.encuentra.feature.home.presentation.viewmodel
 data class HomeState(
     /** "¡Hola, Mateo!" con el primer nombre del usuario. */
     val greeting: String = "",
-    /** "Ingeniería • Sede La Paz": carrera y sede del usuario (no fija). */
+    /** "Ingeniería • Sede Cochabamba": carrera y sede del usuario (no fija). */
     val subtitle: String = "",
     val activeReports: Int = 0,
     val newMatches: Int = 0,

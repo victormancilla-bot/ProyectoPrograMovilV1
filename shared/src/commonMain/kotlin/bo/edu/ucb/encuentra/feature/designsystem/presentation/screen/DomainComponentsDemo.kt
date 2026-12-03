@@ -65,7 +65,7 @@ internal fun DomainComponentsSection() {
         AppOverline("CurvedHeader")
         CurvedHeader(
             title = "¡Hola, Mateo!",
-            subtitle = "Ingeniería • Sede La Paz",
+            subtitle = "Ingeniería • Sede Cochabamba",
             navigationIcon = DsIcons.Menu,
             actions = { HeaderAction(DsIcons.DarkMode, "Modo oscuro", onClick = {}) },
             modifier = Modifier.clip(UcbEncuentraTheme.shapes.large)

@@ -43,4 +43,8 @@ interface LostReportDao {
 
     @Query("UPDATE lost_reports SET status = :status WHERE id = :id")
     suspend fun updateStatus(id: String, status: ReportStatus)
+
+    /** Cambio de sede del proyecto (La Paz → Cochabamba): corrige lo que ya estaba guardado en el teléfono. */
+    @Query("UPDATE lost_reports SET campus = :to WHERE campus = :from")
+    suspend fun moveCampus(from: String, to: String)
 }

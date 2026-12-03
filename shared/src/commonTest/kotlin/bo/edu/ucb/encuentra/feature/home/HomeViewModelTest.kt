@@ -64,7 +64,7 @@ class HomeViewModelTest {
     fun headerUsesFirstNameFacultyAndCampusOfTheUser() {
         val state = viewModelFor(mateo).state.value
         assertEquals("¡Hola, Mateo!", state.greeting)
-        assertEquals("Ingeniería • Sede La Paz", state.subtitle)
+        assertEquals("Ingeniería • Sede Cochabamba", state.subtitle)
 
         val cochabamba = mateo.copy(campus = Campus.COCHABAMBA, faculty = null)
         assertEquals("Sede Cochabamba", viewModelFor(cochabamba).state.value.subtitle)

@@ -7,27 +7,30 @@ import kotlin.math.sqrt
 data class GeoPoint(val latitude: Double, val longitude: Double)
 
 /**
- * H04 · Zonas del campus de la UCB La Paz (Obrajes) con un punto aproximado de cada una. Al marcar en el mapa se
+ * H04 · Zonas del Campus Tupuraya de la UCB Cochabamba (calle M. Márquez esq. Parque Jorge Trigo Andia) con un
+ * punto aproximado de cada una. Al marcar en el mapa se
  * guarda el punto y la zona más cercana (la zona es la que usa el matching de M01).
  * Los puntos son aproximados: se ajustan con el plano oficial del campus cuando la oficina lo entregue.
  */
 object CampusMap {
-    val CENTER = GeoPoint(-16.52280, -68.11205)
+    val CENTER = GeoPoint(-17.38030, -66.14170)
     const val ZOOM = 17.5f
 
+    // Puntos repartidos alrededor del centro del campus: ajustarlos con el plano real (README, H04).
     val ZONES: Map<CampusZone, GeoPoint> = mapOf(
-        CampusZone.BIBLIOTECA_CENTRAL to GeoPoint(-16.52250, -68.11230),
-        CampusZone.BLOQUE_A to GeoPoint(-16.52215, -68.11185),
-        CampusZone.BLOQUE_B to GeoPoint(-16.52235, -68.11150),
-        CampusZone.BLOQUE_C to GeoPoint(-16.52270, -68.11140),
-        CampusZone.BLOQUE_D to GeoPoint(-16.52305, -68.11165),
-        CampusZone.CAFETERIA to GeoPoint(-16.52290, -68.11215),
-        CampusZone.CANCHAS_DEPORTIVAS to GeoPoint(-16.52345, -68.11250),
-        CampusZone.AUDITORIO to GeoPoint(-16.52200, -68.11240),
-        CampusZone.LABORATORIOS to GeoPoint(-16.52325, -68.11195),
-        CampusZone.PARQUEO to GeoPoint(-16.52370, -68.11160),
-        CampusZone.ADMINISTRACION to GeoPoint(-16.52190, -68.11205)
+        CampusZone.BIBLIOTECA_CENTRAL to GeoPoint(-17.38000, -66.14195),
+        CampusZone.BLOQUE_A to GeoPoint(-17.37965, -66.14150),
+        CampusZone.BLOQUE_B to GeoPoint(-17.37985, -66.14115),
+        CampusZone.BLOQUE_C to GeoPoint(-17.38020, -66.14105),
+        CampusZone.BLOQUE_D to GeoPoint(-17.38055, -66.14130),
+        CampusZone.CAFETERIA to GeoPoint(-17.38040, -66.14180),
+        CampusZone.CANCHAS_DEPORTIVAS to GeoPoint(-17.38095, -66.14215),
+        CampusZone.AUDITORIO to GeoPoint(-17.37950, -66.14205),
+        CampusZone.LABORATORIOS to GeoPoint(-17.38075, -66.14160),
+        CampusZone.PARQUEO to GeoPoint(-17.38120, -66.14125),
+        CampusZone.ADMINISTRACION to GeoPoint(-17.37940, -66.14170)
     )
+
 
     /** Más lejos que esto de cualquier zona → "Otro lugar". */
     const val MAX_DISTANCE_METERS = 120.0

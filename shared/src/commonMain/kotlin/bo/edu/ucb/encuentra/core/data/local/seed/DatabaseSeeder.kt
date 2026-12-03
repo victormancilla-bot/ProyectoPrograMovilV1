@@ -1,5 +1,6 @@
 package bo.edu.ucb.encuentra.core.data.local.seed
 
+import bo.edu.ucb.encuentra.core.domain.model.Campus
 import bo.edu.ucb.encuentra.core.data.local.dao.AppNotificationDao
 import bo.edu.ucb.encuentra.core.data.local.dao.AuditLogDao
 import bo.edu.ucb.encuentra.core.data.local.dao.ClaimDao
@@ -23,7 +24,10 @@ class DatabaseSeeder(
     private val appNotificationDao: AppNotificationDao
 ) {
     suspend fun seedIfEmpty() {
-        if (userDao.count() > 0) return
+        if (userDao.count() > 0) {
+            moveToCochabamba()
+            return
+        }
         userDao.upsertAll(SeedData.users.map { it.toEntity() })
         lostReportDao.upsertAll(SeedData.lostReports.map { it.toEntity() })
         foundItemDao.upsertAll(SeedData.foundItems.map { it.toEntity() })
@@ -33,4 +37,17 @@ class DatabaseSeeder(
         auditLogDao.insertAll(SeedData.auditLogs.map { it.toEntity() })
         appNotificationDao.upsertAll(SeedData.notifications.map { it.toEntity() })
     }
+
+    /**
+     * El proyecto pasó de la sede La Paz a Cochabamba: los teléfonos que ya tenían datos los corrigen una vez
+     * (la sincronización de L06 sube el cambio de los reportes y objetos propios).
+     */
+    private suspend fun moveToCochabamba() {
+        val from = Campus.LA_PAZ.name
+        val to = Campus.DEFAULT.name
+        userDao.moveCampus(from, to)
+        lostReportDao.moveCampus(from, to)
+        foundItemDao.moveCampus(from, to)
+    }
+
 }
