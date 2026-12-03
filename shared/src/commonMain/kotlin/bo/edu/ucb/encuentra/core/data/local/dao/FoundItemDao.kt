@@ -53,4 +53,8 @@ interface FoundItemDao {
     /** Lugar actual; el historial queda en custody_events (H05). */
     @Query("UPDATE found_items SET custody_place = :place, custody_detail = :detail WHERE id = :id")
     suspend fun updateCustody(id: String, place: CustodyPlace, detail: String)
+
+    /** Cambio de sede del proyecto (La Paz → Cochabamba): corrige lo que ya estaba guardado en el teléfono. */
+    @Query("UPDATE found_items SET campus = :to WHERE campus = :from")
+    suspend fun moveCampus(from: String, to: String)
 }

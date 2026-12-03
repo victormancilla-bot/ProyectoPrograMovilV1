@@ -30,4 +30,8 @@ interface UserDao {
 
     @Upsert
     suspend fun upsertAll(users: List<UserEntity>)
+
+    /** Cambio de sede del proyecto (La Paz → Cochabamba): corrige lo que ya estaba guardado en el teléfono. */
+    @Query("UPDATE users SET campus = :to WHERE campus = :from")
+    suspend fun moveCampus(from: String, to: String)
 }
