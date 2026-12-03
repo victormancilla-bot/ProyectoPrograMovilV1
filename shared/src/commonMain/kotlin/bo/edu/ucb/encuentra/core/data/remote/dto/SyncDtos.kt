@@ -156,7 +156,69 @@ fun FoundItemDto.toEntity(id: String, local: FoundItemEntity? = null): FoundItem
     )
 }
 
+/**
+ * S04 · `found_items_public/{id}`: lo que un estudiante puede ver de un objeto encontrado. Sin descripción, color,
+ * marca, detalle del lugar ni custodia: así nadie arma un reclamo falso copiando la descripción. Las preguntas de
+ * control sí van (el estudiante las responde al reclamar); las respuestas nunca.
+ */
+@Serializable
+data class PublicFoundItemDto(
+    val title: String = "",
+    val category: String = "",
+    val subcategory: String = "",
+    val campus: String = "",
+    val foundZone: String = "",
+    val foundAt: Long = 0,
+    val status: String = "",
+    val controlQuestions: List<String> = emptyList(),
+    val retentionUntil: Long = 0,
+    val createdAt: Long = 0
+)
+
+fun FoundItemEntity.toPublicDto() = PublicFoundItemDto(
+    title = title,
+    category = category.name,
+    subcategory = subcategory.name,
+    campus = campus.name,
+    foundZone = foundZone.name,
+    foundAt = foundAt,
+    status = status.name,
+    controlQuestions = controlQuestions,
+    retentionUntil = retentionUntil,
+    createdAt = createdAt
+)
+
+/** Objeto visto por un estudiante: los campos privados quedan vacíos (o los que ya tenía la fila local). */
+fun PublicFoundItemDto.toEntity(id: String, local: FoundItemEntity? = null): FoundItemEntity? = parsing {
+    FoundItemEntity(
+        id = id,
+        title = title,
+        category = Category.valueOf(category),
+        subcategory = Subcategory.valueOf(subcategory),
+        color = local?.color,
+        brand = local?.brand,
+        description = local?.description.orEmpty(),
+        campus = Campus.valueOf(campus),
+        foundZone = CampusZone.valueOf(foundZone),
+        foundDetail = local?.foundDetail,
+        foundAt = foundAt,
+        custodyPlace = local?.custodyPlace ?: CustodyPlace.OFICINA,
+        custodyDetail = local?.custodyDetail.orEmpty(),
+        status = ItemStatus.valueOf(status),
+        photoUrls = local?.photoUrls.orEmpty(),
+        controlQuestions = controlQuestions,
+        registeredBy = local?.registeredBy ?: PUBLIC_REGISTRAR,
+        retentionUntil = retentionUntil,
+        createdAt = createdAt,
+        expectedAnswers = local?.expectedAnswers.orEmpty()
+    )
+}
+
+/** Quien registró un objeto no es público: el estudiante ve solo que lo registró el staff. */
+const val PUBLIC_REGISTRAR = "staff"
+
 /** `valueOf` lanza IllegalArgumentException con un nombre desconocido: ese documento se ignora. */
+
 private inline fun <T> parsing(block: () -> T): T? =
     try {
         block()

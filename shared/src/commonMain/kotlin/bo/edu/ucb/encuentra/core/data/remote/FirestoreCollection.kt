@@ -42,6 +42,8 @@ class FirestoreCollection<D : Any>(
     companion object {
         const val LOST_REPORTS = "lost_reports"
         const val FOUND_ITEMS = "found_items"
+        const val FOUND_ITEMS_PUBLIC = "found_items_public"
+
         const val CLAIMS = "claims"
         const val MATCHES = "matches"
         const val AUDIT_LOGS = "audit_logs"
