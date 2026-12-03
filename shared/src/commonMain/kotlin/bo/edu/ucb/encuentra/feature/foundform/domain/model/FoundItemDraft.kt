@@ -1,5 +1,6 @@
 package bo.edu.ucb.encuentra.feature.foundform.domain.model
 
+import bo.edu.ucb.encuentra.core.domain.model.GeoPoint
 import bo.edu.ucb.encuentra.feature.foundform.domain.ai.AiSuggestion
 import bo.edu.ucb.encuentra.core.domain.model.CampusZone
 import bo.edu.ucb.encuentra.core.domain.model.Category
@@ -28,6 +29,9 @@ data class FoundItemDraft(
     val features: String = "",
     // Dónde, cuándo y custodia
     val foundZone: CampusZone? = null,
+    /** H04: punto marcado en el mapa (opcional). */
+    val foundLocation: GeoPoint? = null,
+
     val custodyPlace: CustodyPlace? = null,
     val custodyDetail: String = "",
     val foundDate: LocalDate? = null,

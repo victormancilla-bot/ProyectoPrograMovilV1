@@ -1,5 +1,6 @@
 package bo.edu.ucb.encuentra.feature.reportwizard.presentation.viewmodel
 
+import bo.edu.ucb.encuentra.core.domain.model.CampusMap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import bo.edu.ucb.encuentra.core.domain.usecase.GetContactPhoneUseCase
@@ -69,6 +70,9 @@ class ReportWizardViewModel(
             is ReportWizardEvent.OnBrandChanged -> updateDraft(draft.copy(brand = event.brand))
             is ReportWizardEvent.OnFeaturesChanged -> updateDraft(draft.copy(features = event.features))
             is ReportWizardEvent.OnZoneSelected -> updateDraft(draft.copy(zone = event.zone))
+            is ReportWizardEvent.OnMapPointPicked ->
+                updateDraft(draft.copy(location = event.point, zone = CampusMap.nearestZone(event.point)))
+
             is ReportWizardEvent.OnLocationDetailChanged -> updateDraft(draft.copy(locationDetail = event.detail))
             // Si "Desde" pasa a "Hasta", "Hasta" lo sigue: el rango no queda invertido por elegir en otro orden.
             is ReportWizardEvent.OnLostFromSelected -> updateDraft(

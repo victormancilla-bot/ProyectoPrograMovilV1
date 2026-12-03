@@ -1,5 +1,6 @@
 package bo.edu.ucb.encuentra.feature.foundform.presentation.screen
 
+import bo.edu.ucb.encuentra.core.presentation.CampusMapSection
 import org.jetbrains.compose.resources.stringResource
 import bo.edu.ucb.encuentra.resources.Res
 import bo.edu.ucb.encuentra.resources.*
@@ -134,6 +135,9 @@ private fun FoundFormContent(
                     placeholder = stringResource(Res.string.selecciona_un_area_del_campus),
                     errorMessage = state.errorFor(FoundFieldError.FOUND_ZONE_REQUIRED)
                 )
+                // H04: o marcarlo en el mapa (elige la zona más cercana).
+                CampusMapSection(draft.foundLocation) { onEvent(FoundFormEvent.OnMapPointPicked(it)) }
+
                 SelectField(
                     options = CustodyPlace.entries.map { it.label },
                     selected = draft.custodyPlace?.label,

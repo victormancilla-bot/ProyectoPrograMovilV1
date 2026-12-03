@@ -1,5 +1,6 @@
 package bo.edu.ucb.encuentra.feature.reportwizard.domain.model
 
+import bo.edu.ucb.encuentra.core.domain.model.GeoPoint
 import bo.edu.ucb.encuentra.core.domain.model.CampusZone
 import bo.edu.ucb.encuentra.core.domain.model.Category
 import bo.edu.ucb.encuentra.core.domain.model.Subcategory
@@ -22,6 +23,9 @@ data class ReportDraft(
     // Paso 3 · Dónde y cuándo (L03: rango de fechas, no una sola fecha como el mockup)
     val zone: CampusZone? = null,
     val locationDetail: String = "",
+    /** H04: punto marcado en el mapa (opcional). */
+    val location: GeoPoint? = null,
+
     val lostFrom: LocalDate? = null,
     val lostTo: LocalDate? = null,
     val timeSlot: TimeSlot? = null,
