@@ -2,6 +2,9 @@ package bo.edu.ucb.encuentra.core.domain.usecase
 
 import bo.edu.ucb.encuentra.core.domain.model.AppNotification
 import bo.edu.ucb.encuentra.core.domain.repository.LocalNotifier
+import bo.edu.ucb.encuentra.core.domain.repository.NoNotificationOutbox
+import bo.edu.ucb.encuentra.core.domain.repository.NotificationOutbox
+
 import bo.edu.ucb.encuentra.core.domain.repository.NotificationRepository
 import bo.edu.ucb.encuentra.core.domain.repository.PreferencesRepository
 import kotlinx.coroutines.flow.first
@@ -19,7 +22,9 @@ class NotificationCenter(
     private val notifier: LocalNotifier,
     private val getCurrentUser: GetCurrentUserUseCase,
     /** S07: tipos de aviso que el usuario apagó en su Perfil (no salen en el sistema, sí en la bandeja). */
-    private val preferences: PreferencesRepository? = null
+    private val preferences: PreferencesRepository? = null,
+    /** N03: los avisos para otras personas viajan por Firestore a sus teléfonos. */
+    private val outbox: NotificationOutbox = NoNotificationOutbox
 ) {
     private suspend fun showable(userId: String, notifications: List<AppNotification>): List<AppNotification> {
         val prefs = preferences?.observeUser(userId)?.first() ?: return notifications
@@ -29,8 +34,11 @@ class NotificationCenter(
     suspend fun publish(notifications: List<AppNotification>) {
         if (notifications.isEmpty()) return
         repository.save(notifications)
-        val user = getCurrentUser() ?: return
+        val user = getCurrentUser()
+        outbox.send(notifications.filter { it.userId != user?.id })
+        if (user == null) return
         val mine = notifications.filter { it.userId == user.id }
+
         showable(user.id, mine).forEach(notifier::show)
         mine.maxOfOrNull { it.createdAt.toEpochMilliseconds() }?.let { latest ->
             if (latest > repository.shownUntil(user.id)) repository.setShownUntil(user.id, latest)

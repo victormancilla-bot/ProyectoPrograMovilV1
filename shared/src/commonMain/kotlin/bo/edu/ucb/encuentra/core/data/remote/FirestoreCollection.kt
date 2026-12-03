@@ -54,5 +54,7 @@ class FirestoreCollection<D : Any>(
         const val MATCHES = "matches"
         const val AUDIT_LOGS = "audit_logs"
         const val FOUND_ITEM_SECRETS = "found_item_secrets"
+        const val NOTIFICATIONS = "notifications"
+
     }
 }

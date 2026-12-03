@@ -1,11 +1,14 @@
 package bo.edu.ucb.encuentra.core.data.remote.dto
 
+import bo.edu.ucb.encuentra.core.data.local.entity.AppNotificationEntity
 import bo.edu.ucb.encuentra.core.data.local.entity.AuditLogEntity
 import bo.edu.ucb.encuentra.core.data.local.entity.ClaimEntity
 import bo.edu.ucb.encuentra.core.data.local.entity.MatchEntity
 import bo.edu.ucb.encuentra.core.domain.model.AuditAction
 import bo.edu.ucb.encuentra.core.domain.model.ClaimStatus
 import bo.edu.ucb.encuentra.core.domain.model.MatchStatus
+import bo.edu.ucb.encuentra.core.domain.model.NotificationType
+
 import kotlinx.serialization.Serializable
 
 // L06b · Documentos de Firestore de reclamos, coincidencias, auditoría y respuestas esperadas.
@@ -145,6 +148,55 @@ fun AuditLogEntity.auditKey(): String = toDto().auditKey()
 private const val HEX = 16
 
 private inline fun <T> parsingEnum(block: () -> T): T? =
+    try {
+        block()
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+
+/** N03 · `notifications/{id}`: avisos entre teléfonos (Plan B sin servidor de push). Solo los lee el destinatario. */
+@Serializable
+data class NotificationDto(
+    val userId: String = "",
+    val type: String = "",
+    val title: String = "",
+    val body: String = "",
+    val deepLink: String? = null,
+    val read: Boolean = false,
+    val createdAt: Long = 0
+)
+
+fun AppNotificationEntity.toDto() = NotificationDto(
+    userId = userId,
+    type = type.name,
+    title = title,
+    body = body,
+    deepLink = deepLink,
+    read = read,
+    createdAt = createdAt
+)
+
+/**
+ * null si es inválido, o si ya está leída y el teléfono no la tiene: "Limpiar" (N04) borra las leídas solo en Room y
+ * no deben volver.
+ */
+fun NotificationDto.toEntity(id: String, local: AppNotificationEntity?): AppNotificationEntity? {
+    if (read && local == null) return null
+    return parsingNotification {
+        AppNotificationEntity(
+            id = id,
+            userId = userId.ifBlank { return null },
+            type = NotificationType.valueOf(type),
+            title = title,
+            body = body,
+            deepLink = deepLink,
+            read = read || local?.read == true,
+            createdAt = createdAt
+        )
+    }
+}
+
+private inline fun <T> parsingNotification(block: () -> T): T? =
     try {
         block()
     } catch (_: IllegalArgumentException) {
