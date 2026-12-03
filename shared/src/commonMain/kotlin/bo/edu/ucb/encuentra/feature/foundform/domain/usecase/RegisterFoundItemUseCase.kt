@@ -47,6 +47,10 @@ class RegisterFoundItemUseCase(
             custodyDetail = draft.custodyDetail.trim(),
             status = ItemStatus.DISPONIBLE,
             photoUrls = draft.photos,
+            aiSuggested = draft.aiSuggestion != null,
+            aiConfidence = draft.aiSuggestion?.confidence,
+            aiCorrected = draft.aiCorrected,
+
             controlQuestions = draft.questionsWithAnswers.map { it.first },
             expectedAnswers = draft.questionsWithAnswers.map { it.second },
             registeredBy = user.id,
