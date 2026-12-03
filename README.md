@@ -154,7 +154,18 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 
 - Tests: `ObserveDashboardStatsUseCaseTest` (sin Firebase → Room, Firebase reemplaza a Room al llegar, nodo faltante, actualización en vivo), `DashboardViewModelTest` (sede, contadores, reclamo nuevo sin refrescar, navegación) y `FormatRelativeTest`.
 
+## Atributos con visión por computadora (H02)
+
+- **La IA sugiere, el staff confirma.** Al abrir "Registrar objeto" con fotos, la primera foto se analiza y se precargan **categoría, subcategoría y color** con el chip "Sugerido por IA · 87 %". El staff los cambia si hace falta ("Corregido por el staff"). Nada se guarda sin que el staff toque "Registrar".
+- **Android:** ML Kit Image Labeling (modelo dentro del APK, funciona sin internet) → `LabelMapper` traduce las etiquetas en inglés ("Mobile phone", "Backpack"…) a nuestras subcategorías.
+- **Color dominante en código común** (`DominantColor`): histograma sobre la foto reducida a 48×48 (solo el centro); cada píxel vota por el color más cercano de la paleta de la app.
+- **iOS:** `ImageAnalyzer` sin ML Kit → ingreso manual.
+- **Se guarda** en el objeto (`ai_suggested`, `ai_confidence`, `ai_corrected`; Room v5 con migración automática).
+- Flag `ai_suggestions_enabled` de Remote Config (F08): ahora viene **encendido** por defecto.
+- Tests: `AttributeExtractionTest` (6).
+
 ## Matching fase 3: similitud semántica (M03)
+
 
 - **Solo sobre los candidatos** que ya pasaron el filtro duro de M01 (pocos), nunca sobre todo el inventario.
 - `SemanticSimilarityProvider` con dos implementaciones:
