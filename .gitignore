@@ -31,3 +31,7 @@ CLAUDE.md
 # Firebase (S02): configuración del proyecto, fuera de git. Cada integrante la descarga de la consola.
 androidApp/google-services.json
 firebase-debug.log
+
+# Emulador de Firebase (S04)
+firestore-debug.log
+*-debug.log
