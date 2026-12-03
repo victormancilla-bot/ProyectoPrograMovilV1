@@ -1,8 +1,58 @@
 # UCB Encuentra
 
-App de objetos perdidos y encontrados de la UCB. Kotlin Multiplatform (Android + iOS) con Compose Multiplatform, Clean Architecture, MVI y Koin.
+App de objetos perdidos y encontrados de la **UCB Sede Cochabamba (Campus Tupuraya)**. El estudiante reporta lo que perdió, el staff de Objetos Perdidos registra lo que encuentra (con foto e IA), la app propone coincidencias y el dueño lo recupera respondiendo preguntas de control y mostrando su carnet.
 
-Paquete: `bo.edu.ucb.encuentra` · Flavors: `dev` (`bo.edu.ucb.encuentra.dev`) y `prod` (`bo.edu.ucb.encuentra.app`).
+Kotlin Multiplatform (Android + iOS) con Compose Multiplatform, Clean Architecture, MVI y Koin · Room 3 offline-first · Firebase (Auth, Firestore, Remote Config, Cloud Messaging) · WorkManager · gRPC (Wire) · ML Kit · Google Maps · Sentry.
+
+Paquete: `bo.edu.ucb.encuentra` · Flavors: `dev` (`bo.edu.ucb.encuentra.dev`) y `prod` (`bo.edu.ucb.encuentra.app`) · **376 tests** + reglas de Firestore probadas en el emulador.
+
+## Arquitectura
+
+```mermaid
+flowchart TB
+    subgraph App["App Kotlin Multiplatform (shared)"]
+        UI["Presentación<br/>Compose Multiplatform + Design System<br/>MVI: State / Event / Effect"]
+        DOM["Dominio<br/>Casos de uso + modelos<br/>(matching, reclamos, retención)"]
+        DATA["Datos<br/>Repositorios + Room 3 (verdad local)<br/>Sincronización offline-first"]
+        UI --> DOM --> DATA
+    end
+    KOIN(["Koin (DI)"]) -.-> App
+    subgraph FB["Firebase (plan Spark)"]
+        AUTH["Auth<br/>Google @ucb.edu.bo"]
+        FS["Firestore + reglas<br/>reportes, objetos, reclamos,<br/>fotos (Plan B), avisos"]
+        RC["Remote Config"]
+        FCM["Cloud Messaging"]
+    end
+    DATA -- "listeners en tiempo real" --> FS
+    DATA --> AUTH
+    DATA --> RC
+    FCM -- push --> UI
+    DATA <--> WM["WorkManager<br/>subida diferida, avisos,<br/>logs, retención"]
+    WM --> GRPC["LogService (gRPC, Wire)"]
+    UI --> ML["ML Kit<br/>etiquetas + texto sensible"]
+    UI --> MAPS["Google Maps + ubicación"]
+    UI -. errores .-> SENTRY["Sentry"]
+```
+
+- **Capas por feature:** `feature/<x>/{data, domain, presentation/{screen, viewmodel}, di}` + `core/`.
+- **Offline-first:** las pantallas solo leen Room; Firestore se sincroniza con listeners y lo pendiente lo sube WorkManager cuando vuelve la red.
+- **Plan Spark (gratis):** fotos comprimidas en Firestore (sin Storage) y avisos entre teléfonos sin Cloud Functions.
+- **Design System** propio en otro repo: https://github.com/MaiteAraucoPorrez/UcbEncuentraDesignSystem (publicado en `ds-repo/`).
+
+## Funcionalidades por rol
+
+| Estudiante | Staff (Objetos Perdidos) | Administrador |
+|---|---|---|
+| Ingreso con Google UCB | Todo lo del estudiante | Todo lo del staff |
+| Reportar objeto perdido (wizard + mapa) | Registrar objeto con fotos e IA | Asignar o quitar staff |
+| Posibles coincidencias con su % | Inventario, custodia y retención | Dashboard en tiempo real |
+| Catálogo de encontrados (datos limitados) | Verificación de reclamos | Estadísticas y exportación CSV |
+| Reclamar con preguntas de control | Programar y confirmar entregas | Registro de auditoría |
+| Alertas, notificaciones y push | | |
+| Perfil: tema, idioma (es/en), avisos | | |
+
+El detalle de cada tarjeta está en las secciones de abajo (de la más reciente a la más antigua).
+
 
 ## Requisitos
 
@@ -33,7 +83,7 @@ Paquete: `bo.edu.ucb.encuentra` · Flavors: `dev` (`bo.edu.ucb.encuentra.dev`) y
   ```
 - **iOS:** abre `iosApp/` en Xcode y ejecuta.
 
-Usuarios de prueba (están en el seed de Room). El login pide primero el correo y, al tocar **Continuar**, la contraseña `password` (S02 la reemplazará por Google UCB):
+Ingreso real: **Continuar con Google** con una cuenta `@ucb.edu.bo` (S02). Usuarios de prueba (están en el seed de Room, debajo del botón de Google): el login pide primero el correo y, al tocar **Continuar**, la contraseña `password`:
 
 | Correo | Rol | Entra a |
 |---|---|---|
@@ -42,7 +92,8 @@ Usuarios de prueba (están en el seed de Room). El login pide primero el correo 
 | `admin@ucb.edu.bo` | ADMIN | Igual que staff + **Perfil → Roles y permisos** (S03) |
 | `ana.gomez@ucb.edu.bo`, `luis.mendoza@ucb.edu.bo`, `carlos.mamani@ucb.edu.bo` | ESTUDIANTE | Inicio (reclamantes del seed) |
 
-Las pantallas que no están en la barra se abren desde **Perfil → Menú de desarrollo** (solo mientras son stubs).
+En el flavor **dev** hay un **Perfil → Menú de desarrollo** con accesos directos y la demo del Design System (en prod no existe, F07).
+
 
 ## Login y sesión (S01)
 
