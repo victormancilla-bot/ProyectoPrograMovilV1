@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.dashboard.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -95,7 +98,7 @@ private fun DashboardContent(state: DashboardState, onEvent: (DashboardEvent) ->
         Column(Modifier.fillMaxSize()) {
             CurvedHeader(
                 title = if (state.campus.isEmpty()) "Panel" else "Panel — ${state.campus}",
-                subtitle = "Administración",
+                subtitle = stringResource(Res.string.administracion),
                 centerTitle = true
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -103,7 +106,7 @@ private fun DashboardContent(state: DashboardState, onEvent: (DashboardEvent) ->
                 when {
                     stats != null -> DashboardBody(stats, state, onEvent)
                     state.error != null -> ErrorState(message = state.error, onRetry = { onEvent(DashboardEvent.OnRetry) })
-                    else -> LoadingState(message = "Cargando panel...")
+                    else -> LoadingState(message = stringResource(Res.string.cargando_panel))
                 }
             }
         }
@@ -121,31 +124,31 @@ private fun DashboardBody(stats: DashboardStats, state: DashboardState, onEvent:
         state.source?.let { LiveIndicator(it) }
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
             StatCard(
-                value = stats.inCustody.toString(), label = "Objetos en custodia", icon = Icons.Outlined.Inventory2,
+                value = stats.inCustody.toString(), label = stringResource(Res.string.objetos_en_custodia), icon = Icons.Outlined.Inventory2,
                 modifier = Modifier.weight(1f), onClick = { onEvent(DashboardEvent.OnStatClicked(StatTarget.INVENTORY)) }
             )
             StatCard(
-                value = stats.pendingDelivery.toString(), label = "Pendientes de entrega", icon = Icons.Outlined.AssignmentTurnedIn,
+                value = stats.pendingDelivery.toString(), label = stringResource(Res.string.pendientes_de_entrega), icon = Icons.Outlined.AssignmentTurnedIn,
                 modifier = Modifier.weight(1f), onClick = { onEvent(DashboardEvent.OnStatClicked(StatTarget.CLAIMS)) }
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
             StatCard(
-                value = stats.inVerification.toString(), label = "En verificación", icon = Icons.Outlined.FactCheck,
+                value = stats.inVerification.toString(), label = stringResource(Res.string.en_verificacion), icon = Icons.Outlined.FactCheck,
                 modifier = Modifier.weight(1f), onClick = { onEvent(DashboardEvent.OnStatClicked(StatTarget.CLAIMS)) }
             )
             // Mockup: "Por vencer" en rojo para llamar la atención.
             StatCard(
-                value = stats.expiringSoon.toString(), label = "Por vencer", icon = Icons.Outlined.EventBusy,
+                value = stats.expiringSoon.toString(), label = stringResource(Res.string.por_vencer), icon = Icons.Outlined.EventBusy,
                 valueColor = colors.error, modifier = Modifier.weight(1f),
                 // D04: abre la pantalla de Retención (vencidos y por vencer).
                 onClick = { onEvent(DashboardEvent.OnStatClicked(StatTarget.RETENTION)) }
             )
         }
 
-        AppOverline("Acciones")
+        AppOverline(stringResource(Res.string.acciones))
         PrimaryButton(
-            text = "Registrar objeto encontrado",
+            text = stringResource(Res.string.registrar_objeto_encontrado),
             onClick = { onEvent(DashboardEvent.OnRegisterFound) },
             size = AppButtonSize.Large,
             leadingIcon = DsIcons.Add,
@@ -153,27 +156,27 @@ private fun DashboardBody(stats: DashboardStats, state: DashboardState, onEvent:
         )
         // S05: quién hizo qué y cuándo (reclamos, entregas, donaciones, roles).
         SecondaryButton(
-            text = "Registro de auditoría",
+            text = stringResource(Res.string.registro_de_auditoria),
             onClick = { onEvent(DashboardEvent.OnOpenAudit) },
             leadingIcon = Icons.Outlined.History,
             modifier = Modifier.fillMaxWidth()
         )
         // D02: retención promedio y recuperación por categoría.
         SecondaryButton(
-            text = "Estadísticas",
+            text = stringResource(Res.string.estadisticas),
             onClick = { onEvent(DashboardEvent.OnOpenMetrics) },
             leadingIcon = Icons.Outlined.BarChart,
             modifier = Modifier.fillMaxWidth()
         )
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            AppOverline("Últimos reclamos pendientes", modifier = Modifier.weight(1f))
+            AppOverline(stringResource(Res.string.ultimos_reclamos_pendientes), modifier = Modifier.weight(1f))
             TextButton(onClick = { onEvent(DashboardEvent.OnSeeAllClaims) }) {
-                AppLabel("Ver todos", color = colors.tertiary)
+                AppLabel(stringResource(Res.string.ver_todos), color = colors.tertiary)
             }
         }
         if (state.latestClaims.isEmpty()) {
-            AppBody("No hay reclamos pendientes.")
+            AppBody(stringResource(Res.string.no_hay_reclamos_pendientes))
         } else {
             state.latestClaims.forEach { claim ->
                 ClaimRow(claim, state.now, onClick = { onEvent(DashboardEvent.OnClaimClicked(claim.claimId.value)) })

@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.matching.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -123,19 +126,19 @@ private fun MatchDetailContent(state: MatchDetailState, onEvent: (MatchDetailEve
             }
             else -> Column(Modifier.fillMaxSize()) {
                 CurvedHeader(
-                    title = "Detalle de hallazgo",
+                    title = stringResource(Res.string.detalle_de_hallazgo),
                     navigationIcon = DsIcons.ArrowBack,
-                    navigationContentDescription = "Volver",
+                    navigationContentDescription = stringResource(Res.string.volver),
                     onNavigationClick = back
                 )
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when {
-                        state.loading -> LoadingState(message = "Cargando coincidencia...")
+                        state.loading -> LoadingState(message = stringResource(Res.string.cargando_coincidencia))
                         state.error != null -> ErrorState(message = state.error, onRetry = { onEvent(MatchDetailEvent.OnRetry) })
                         else -> EmptyState(
-                            title = "Coincidencia no disponible",
-                            message = "Esta coincidencia ya no existe o no corresponde a tus reportes.",
-                            actionText = "Volver",
+                            title = stringResource(Res.string.coincidencia_no_disponible),
+                            message = stringResource(Res.string.esta_coincidencia_ya_no_existe_o),
+                            actionText = stringResource(Res.string.volver),
                             onAction = back
                         )
                     }
@@ -147,16 +150,16 @@ private fun MatchDetailContent(state: MatchDetailState, onEvent: (MatchDetailEve
     if (state.confirmingReject) {
         AlertDialog(
             onDismissRequest = { onEvent(MatchDetailEvent.OnDismissReject) },
-            title = { AppTitle("¿No es tuyo?") },
-            text = { AppBody("Este objeto no volverá a aparecer como coincidencia de tu reporte.") },
+            title = { AppTitle(stringResource(Res.string.no_es_tuyo)) },
+            text = { AppBody(stringResource(Res.string.este_objeto_no_volvera_a_aparecer)) },
             confirmButton = {
                 TextButton(onClick = { onEvent(MatchDetailEvent.OnConfirmReject) }) {
-                    AppLabel("No es mío", color = UcbEncuentraTheme.colors.error)
+                    AppLabel(stringResource(Res.string.no_es_mio), color = UcbEncuentraTheme.colors.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { onEvent(MatchDetailEvent.OnDismissReject) }) {
-                    AppLabel("Cancelar", color = UcbEncuentraTheme.colors.primary)
+                    AppLabel(stringResource(Res.string.cancelar), color = UcbEncuentraTheme.colors.primary)
                 }
             }
         )
@@ -195,14 +198,14 @@ private fun Hero(detail: MatchDetail, onBack: () -> Unit) {
         if (photo != null) {
             AsyncImage(
                 model = photo,
-                contentDescription = "Foto del objeto encontrado",
+                contentDescription = stringResource(Res.string.foto_del_objeto_encontrado),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize().alpha(0.6f)
             )
         } else {
             Icon(
                 detail.item.subcategory.category.icon(),
-                contentDescription = "Sin foto",
+                contentDescription = stringResource(Res.string.sin_foto),
                 tint = colors.onPrimary.copy(alpha = 0.25f),
                 modifier = Modifier.align(Alignment.Center).size(120.dp)
             )
@@ -217,16 +220,16 @@ private fun Hero(detail: MatchDetail, onBack: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(DsIcons.ArrowBack, contentDescription = "Volver", tint = colors.onPrimary)
+                Icon(DsIcons.ArrowBack, contentDescription = stringResource(Res.string.volver), tint = colors.onPrimary)
             }
-            AppTitle("Detalle de hallazgo", color = colors.onPrimary)
+            AppTitle(stringResource(Res.string.detalle_de_hallazgo), color = colors.onPrimary)
         }
         Column(
             Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 44.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             ScoreBadge(score = detail.score, size = 72.dp)
-            AppOverline("Parecido", color = colors.onPrimary)
+            AppOverline(stringResource(Res.string.parecido), color = colors.onPrimary)
         }
     }
 }
@@ -243,7 +246,7 @@ private fun TitleCard(detail: MatchDetail) {
                 AppBody("Encontrado: ${found.date.formatShort()}, ${found.time.formatHm()}")
             }
             if (detail.status == MatchStatus.CONFIRMADO) {
-                AppLabel("Coincidencia confirmada por el staff", color = UcbEncuentraTheme.colors.success)
+                AppLabel(stringResource(Res.string.coincidencia_confirmada_por_el_staff), color = UcbEncuentraTheme.colors.success)
             }
         }
     }
@@ -284,14 +287,14 @@ private fun ComparisonCard(detail: MatchDetail) {
             Modifier.padding(UcbEncuentraTheme.spacing.large),
             verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.itemGap)
         ) {
-            AppOverline("Análisis de coincidencia", color = UcbEncuentraTheme.colors.primary)
+            AppOverline(stringResource(Res.string.analisis_de_coincidencia), color = UcbEncuentraTheme.colors.primary)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                AppLabel("LO QUE REPORTASTE", Modifier.weight(1f))
+                AppLabel(stringResource(Res.string.lo_que_reportaste), Modifier.weight(1f))
                 Spacer(Modifier.width(32.dp))
-                AppLabel("LO QUE SE ENCONTRÓ", Modifier.weight(1f), textAlign = TextAlign.End)
+                AppLabel(stringResource(Res.string.lo_que_se_encontro), Modifier.weight(1f), textAlign = TextAlign.End)
             }
             rows.forEach { ComparisonRow(it) }
-            AppLabel("✔ coincide · ? por verificar: lo confirma el staff al revisar tu reclamo.")
+            AppLabel(stringResource(Res.string.coincide_por_verificar_lo_confirma_el))
         }
     }
 }
@@ -303,9 +306,9 @@ private fun ComparisonRow(row: Row3) {
         Field(row.reportedLabel, row.reported, row.reportedColor, Alignment.Start, Modifier.weight(1f))
         Box(Modifier.width(32.dp), contentAlignment = Alignment.Center) {
             if (row.verdict == ComparisonVerdict.COINCIDE) {
-                Icon(Icons.Filled.CheckCircle, contentDescription = "Coincide", tint = colors.success, modifier = Modifier.size(22.dp))
+                Icon(Icons.Filled.CheckCircle, contentDescription = stringResource(Res.string.coincide), tint = colors.success, modifier = Modifier.size(22.dp))
             } else {
-                Icon(Icons.Outlined.HelpOutline, contentDescription = "Por verificar", tint = colors.neutral, modifier = Modifier.size(22.dp))
+                Icon(Icons.Outlined.HelpOutline, contentDescription = stringResource(Res.string.por_verificar), tint = colors.neutral, modifier = Modifier.size(22.dp))
             }
         }
         Field(row.foundLabel, row.found, row.foundColor, Alignment.End, Modifier.weight(1f))
@@ -340,9 +343,9 @@ private fun ProtectedInfoNote() {
     ) {
         Icon(Icons.Outlined.Lock, contentDescription = null, tint = colors.primary, modifier = Modifier.size(20.dp))
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            AppLabel("Información protegida", color = colors.onSurface)
+            AppLabel(stringResource(Res.string.informacion_protegida), color = colors.onSurface)
             AppBody(
-                "Para proteger al dueño, la descripción, el lugar exacto y dónde está guardado el objeto solo se " +
+                stringResource(Res.string.para_proteger_al_dueno_la_descripcion) +
                     "muestran cuando el staff verifica tu reclamo."
             )
         }
@@ -360,7 +363,7 @@ private fun Actions(detail: MatchDetail, state: MatchDetailState, onEvent: (Matc
             state.claimNumber != null -> InfoBox("Reclamo #${state.claimNumber} enviado.")
             state.canAct -> {
                 PrimaryButton(
-                    text = "Esto es mío — verificar",
+                    text = stringResource(Res.string.esto_es_mio_verificar),
                     onClick = { onEvent(MatchDetailEvent.OnClaim) },
                     enabled = !state.working,
                     size = AppButtonSize.Large,
@@ -368,7 +371,7 @@ private fun Actions(detail: MatchDetail, state: MatchDetailState, onEvent: (Matc
                     modifier = Modifier.fillMaxWidth()
                 )
                 SecondaryButton(
-                    text = "No es lo mío, seguir buscando",
+                    text = stringResource(Res.string.no_es_lo_mio_seguir_buscando),
                     onClick = { onEvent(MatchDetailEvent.OnReject) },
                     enabled = !state.working,
                     size = AppButtonSize.Large,
@@ -415,7 +418,7 @@ private fun VerificationForm(claim: ExistingClaim, state: MatchDetailState, onEv
         Column(Modifier.padding(spacing.large), verticalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
             AppOverline("Verifica que es tuyo · Reclamo #${claim.number}", color = colors.primary)
             AppBody(
-                "Responde lo que solo el dueño sabría. Tus respuestas son privadas: solo las ve el staff. " +
+                stringResource(Res.string.responde_lo_que_solo_el_dueno) +
                     if (claim.attemptsLeft == 1) "Te queda 1 intento." else "Tienes ${claim.attemptsLeft} intentos."
             )
             claim.questions.forEachIndexed { index, question ->
@@ -423,14 +426,14 @@ private fun VerificationForm(claim: ExistingClaim, state: MatchDetailState, onEv
                     value = state.answers.getOrElse(index) { "" },
                     onValueChange = { onEvent(MatchDetailEvent.OnAnswerChanged(index, it)) },
                     label = question,
-                    placeholder = "Tu respuesta",
+                    placeholder = stringResource(Res.string.tu_respuesta),
                     enabled = !state.working,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
             state.answersFeedback?.let { AppLabel(it, color = colors.error) }
             PrimaryButton(
-                text = "Enviar respuestas",
+                text = stringResource(Res.string.enviar_respuestas),
                 onClick = { onEvent(MatchDetailEvent.OnSubmitAnswers) },
                 enabled = state.canSubmitAnswers,
                 size = AppButtonSize.Large,

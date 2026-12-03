@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.foundform.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -74,7 +77,7 @@ internal fun DetectedDataCard(state: FoundFormState, onEvent: (FoundFormEvent) -
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppOverline("Datos detectados", color = UcbEncuentraTheme.colors.onSurface)
+            AppOverline(stringResource(Res.string.datos_detectados), color = UcbEncuentraTheme.colors.onSurface)
             if (draft.suggestedByAi) {
                 StatusChip("Sugerido por IA", StatusTone.Warning)
             } else {
@@ -84,7 +87,7 @@ internal fun DetectedDataCard(state: FoundFormState, onEvent: (FoundFormEvent) -
 
         val category = draft.category
         DetectedRow(
-            label = "Categoría",
+            label = stringResource(Res.string.categoria),
             value = when {
                 category == null -> "Elegir categoría"
                 draft.subcategory == null -> category.label
@@ -120,7 +123,7 @@ internal fun DetectedDataCard(state: FoundFormState, onEvent: (FoundFormEvent) -
 
         val swatch = swatchFor(draft.color)
         DetectedRow(
-            label = "Color predominante",
+            label = stringResource(Res.string.color_predominante),
             value = draft.color ?: "Elegir color",
             icon = Icons.Filled.Palette,
             iconBackground = swatch?.color,
@@ -195,7 +198,7 @@ internal fun FoundDateTimeFields(state: FoundFormState, onEvent: (FoundFormEvent
     Row(horizontalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.itemGap)) {
         ClickableField(
             value = draft.foundDate?.formatDmy().orEmpty(),
-            label = "Fecha de hallazgo",
+            label = stringResource(Res.string.fecha_de_hallazgo),
             icon = DsIcons.Calendar,
             errorMessage = error,
             onClick = { picker = "date" },
@@ -203,7 +206,7 @@ internal fun FoundDateTimeFields(state: FoundFormState, onEvent: (FoundFormEvent
         )
         ClickableField(
             value = draft.foundTime?.formatHm().orEmpty(),
-            label = "Hora",
+            label = stringResource(Res.string.hora),
             errorMessage = if (error != null) " " else null,
             onClick = { picker = "time" },
             modifier = Modifier.weight(1f)
@@ -229,9 +232,9 @@ internal fun FoundDateTimeFields(state: FoundFormState, onEvent: (FoundFormEvent
 internal fun ControlQuestions(state: FoundFormState, onEvent: (FoundFormEvent) -> Unit) {
     val questions = state.draft.controlQuestions
     Column(verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.medium)) {
-        AppOverline("Preguntas de control", color = UcbEncuentraTheme.colors.onSurface)
+        AppOverline(stringResource(Res.string.preguntas_de_control), color = UcbEncuentraTheme.colors.onSurface)
         AppBody(
-            "Algo que solo el dueño sabría (no lo pongas en la descripción). Se le preguntará al reclamar y la app " +
+            stringResource(Res.string.algo_que_solo_el_dueno_sabria) +
                 "comparará su respuesta con la que escribas aquí. La respuesta esperada solo la ve el staff."
         )
         questions.forEachIndexed { index, question ->
@@ -252,7 +255,7 @@ internal fun ControlQuestions(state: FoundFormState, onEvent: (FoundFormEvent) -
                 AppTextField(
                     value = state.draft.expectedAnswers.getOrElse(index) { "" },
                     onValueChange = { onEvent(FoundFormEvent.OnExpectedAnswerChanged(index, it)) },
-                    placeholder = "Respuesta esperada (privada)",
+                    placeholder = stringResource(Res.string.respuesta_esperada_privada),
                     leadingIcon = Icons.Outlined.Lock,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -269,7 +272,7 @@ internal fun ControlQuestions(state: FoundFormState, onEvent: (FoundFormEvent) -
         )
         if (state.canAddQuestion) {
             SecondaryButton(
-                text = "Agregar pregunta",
+                text = stringResource(Res.string.agregar_pregunta),
                 onClick = { onEvent(FoundFormEvent.OnAddQuestion) },
                 leadingIcon = DsIcons.Add,
                 modifier = Modifier.fillMaxWidth()

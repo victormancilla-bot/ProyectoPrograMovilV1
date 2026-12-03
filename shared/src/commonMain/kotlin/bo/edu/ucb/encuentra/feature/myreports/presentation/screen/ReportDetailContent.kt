@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.myreports.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,9 +58,9 @@ internal fun ReportDetailContent(state: MyReportsState, onEvent: (MyReportsEvent
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             CurvedHeader(
-                title = "Detalle del reporte",
+                title = stringResource(Res.string.detalle_del_reporte),
                 navigationIcon = DsIcons.ArrowBack,
-                navigationContentDescription = "Volver a mis reportes",
+                navigationContentDescription = stringResource(Res.string.volver_a_mis_reportes),
                 onNavigationClick = { onEvent(MyReportsEvent.OnBackFromDetail) },
                 centerTitle = true
             )
@@ -106,13 +109,13 @@ private fun ReportSummary(detail: ReportDetail) {
         }
         DetailRow(
             icon = Icons.Filled.Palette,
-            label = "Color y marca",
+            label = stringResource(Res.string.color_y_marca),
             value = listOfNotNull(report.color, report.brand).joinToString(" · ").ifEmpty { "Sin datos" }
         )
         if (report.description.isNotBlank()) DetailRow(Icons.Filled.Description, "Características", report.description)
         DetailRow(
             icon = DsIcons.Calendar,
-            label = "Cuándo",
+            label = stringResource(Res.string.cuando),
             value = formatDateRange(report.lostFrom.toLocalDate(), report.lostTo.toLocalDate())
         )
         DetailRow(DsIcons.Location, "Dónde", report.locationText)
@@ -120,7 +123,7 @@ private fun ReportSummary(detail: ReportDetail) {
         report.photoUrl?.let { url ->
             AsyncImage(
                 model = url,
-                contentDescription = "Foto de referencia",
+                contentDescription = stringResource(Res.string.foto_de_referencia),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxWidth().height(160.dp).clip(UcbEncuentraTheme.shapes.medium)
             )
@@ -146,7 +149,7 @@ private fun ReportMatches(detail: ReportDetail, onEvent: (MyReportsEvent) -> Uni
     Column(verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.large)) {
         AppOverline("Coincidencias (${matches.size})", color = UcbEncuentraTheme.colors.onSurface)
         if (matches.isEmpty()) {
-            AppBody("Todavía no hay objetos parecidos. Te avisaremos en Alertas apenas aparezca uno.")
+            AppBody(stringResource(Res.string.todavia_no_hay_objetos_parecidos_te))
         }
         matches.forEachIndexed { index, match ->
             ItemCard(
@@ -161,7 +164,7 @@ private fun ReportMatches(detail: ReportDetail, onEvent: (MyReportsEvent) -> Uni
         }
         if (matches.isNotEmpty()) {
             SecondaryButton(
-                text = "Ver en Posibles coincidencias",
+                text = stringResource(Res.string.ver_en_posibles_coincidencias),
                 onClick = { onEvent(MyReportsEvent.OnSeeAllMatches) },
                 modifier = Modifier.fillMaxWidth()
             )
@@ -175,10 +178,10 @@ private fun CloseReportDialog(onEvent: (MyReportsEvent) -> Unit) {
     val colors = UcbEncuentraTheme.colors
     AlertDialog(
         onDismissRequest = { onEvent(MyReportsEvent.OnDismissClose) },
-        title = { AppTitle("¿Cerrar este reporte?") },
+        title = { AppTitle(stringResource(Res.string.cerrar_este_reporte)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.medium)) {
-                AppBody("Dejaremos de buscar coincidencias para este objeto. ¿Por qué lo cierras?")
+                AppBody(stringResource(Res.string.dejaremos_de_buscar_coincidencias_para_este))
                 CloseReason.entries.forEach { reason ->
                     Box(Modifier.fillMaxWidth()) {
                         TextButton(onClick = { onEvent(MyReportsEvent.OnConfirmClose(reason)) }) {
@@ -191,7 +194,7 @@ private fun CloseReportDialog(onEvent: (MyReportsEvent) -> Unit) {
         confirmButton = {},
         dismissButton = {
             TextButton(onClick = { onEvent(MyReportsEvent.OnDismissClose) }) {
-                AppLabel("Cancelar", color = colors.primary)
+                AppLabel(stringResource(Res.string.cancelar), color = colors.primary)
             }
         }
     )

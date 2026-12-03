@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.claims.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -81,10 +84,10 @@ private fun ClaimsContent(state: ClaimsState, onEvent: (ClaimsEvent) -> Unit) {
     val spacing = UcbEncuentraTheme.spacing
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            CurvedHeader(title = "UCB Encuentra", centerTitle = true)
+            CurvedHeader(title = stringResource(Res.string.ucb_encuentra), centerTitle = true)
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
-                    state.loading -> LoadingState(message = "Cargando reclamos...")
+                    state.loading -> LoadingState(message = stringResource(Res.string.cargando_reclamos))
                     state.error != null -> ErrorState(message = state.error, onRetry = { onEvent(ClaimsEvent.OnRetry) })
                     else -> LazyColumn(
                         contentPadding = PaddingValues(spacing.screenPadding),
@@ -92,15 +95,15 @@ private fun ClaimsContent(state: ClaimsState, onEvent: (ClaimsEvent) -> Unit) {
                     ) {
                         item {
                             Column(verticalArrangement = Arrangement.spacedBy(spacing.small)) {
-                                AppTitle("Verificación de Reclamos", color = UcbEncuentraTheme.colors.tertiary)
-                                AppBody("Revisa y gestiona las solicitudes de reclamo de objetos perdidos.")
+                                AppTitle(stringResource(Res.string.verificacion_de_reclamos), color = UcbEncuentraTheme.colors.tertiary)
+                                AppBody(stringResource(Res.string.revisa_y_gestiona_las_solicitudes_de))
                             }
                         }
                         if (state.claims.isEmpty()) {
                             item {
                                 EmptyState(
-                                    title = "Sin reclamos por revisar",
-                                    message = "Cuando un estudiante reclame un objeto, aparecerá aquí."
+                                    title = stringResource(Res.string.sin_reclamos_por_revisar),
+                                    message = stringResource(Res.string.cuando_un_estudiante_reclame_un_objeto)
                                 )
                             }
                         }
@@ -145,7 +148,7 @@ private fun ClaimCard(review: ClaimReview, now: Instant?, expanded: Boolean, onT
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
                     HorizontalDivider(color = UcbEncuentraTheme.colors.outlineVariant)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        AppLabel("Estado", modifier = Modifier.weight(1f))
+                        AppLabel(stringResource(Res.string.estado), modifier = Modifier.weight(1f))
                         StatusChip(review.claim.status.label, review.claim.status.tone())
                     }
                     AppBody(answersSummary(review))
@@ -154,7 +157,7 @@ private fun ClaimCard(review: ClaimReview, now: Instant?, expanded: Boolean, onT
                     }
                     review.matchScore?.let { AppBody("Parecido con su reporte: $it %") }
                     PrimaryButton(
-                        text = "Revisar reclamo",
+                        text = stringResource(Res.string.revisar_reclamo),
                         onClick = onReview,
                         size = AppButtonSize.Regular,
                         modifier = Modifier.fillMaxWidth()

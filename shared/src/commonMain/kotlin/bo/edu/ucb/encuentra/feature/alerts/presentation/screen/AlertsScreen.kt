@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.alerts.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -84,7 +87,7 @@ private fun AlertsContent(state: AlertsState, onEvent: (AlertsEvent) -> Unit) {
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             CurvedHeader(
-                title = "Alertas",
+                title = stringResource(Res.string.alertas),
                 subtitle = when (state.unreadCount) {
                     0 -> "Estás al día"
                     1 -> "1 sin leer"
@@ -101,11 +104,11 @@ private fun AlertsContent(state: AlertsState, onEvent: (AlertsEvent) -> Unit) {
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
-                    state.loading -> LoadingState(message = "Cargando alertas...")
+                    state.loading -> LoadingState(message = stringResource(Res.string.cargando_alertas))
                     state.error != null -> ErrorState(message = state.error)
                     state.alerts.isEmpty() -> EmptyState(
-                        title = "No tienes alertas",
-                        message = "Aquí te avisamos de coincidencias con tus reportes y de cambios en tus reclamos.",
+                        title = stringResource(Res.string.no_tienes_alertas),
+                        message = stringResource(Res.string.aqui_te_avisamos_de_coincidencias_con),
                         icon = Icons.Outlined.Notifications
                     )
                     else -> AlertsList(state, onEvent)
@@ -116,16 +119,16 @@ private fun AlertsContent(state: AlertsState, onEvent: (AlertsEvent) -> Unit) {
     if (state.confirmClear) {
         AlertDialog(
             onDismissRequest = { onEvent(AlertsEvent.OnDismissClear) },
-            title = { AppTitle("¿Limpiar alertas leídas?") },
+            title = { AppTitle(stringResource(Res.string.limpiar_alertas_leidas)) },
             text = { AppBody("Se borran las ${state.readCount} alertas que ya leíste. Las no leídas se quedan.") },
             confirmButton = {
                 TextButton(onClick = { onEvent(AlertsEvent.OnConfirmClear) }) {
-                    AppLabel("Limpiar", color = UcbEncuentraTheme.colors.error)
+                    AppLabel(stringResource(Res.string.limpiar), color = UcbEncuentraTheme.colors.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { onEvent(AlertsEvent.OnDismissClear) }) {
-                    AppLabel("Cancelar", color = UcbEncuentraTheme.colors.primary)
+                    AppLabel(stringResource(Res.string.cancelar), color = UcbEncuentraTheme.colors.primary)
                 }
             }
         )
@@ -151,14 +154,14 @@ private fun AlertsList(state: AlertsState, onEvent: (AlertsEvent) -> Unit) {
             )
         }
         if (state.unread.isEmpty() && state.filter == AlertsFilter.NO_LEIDAS) {
-            item { EmptyState(title = "Estás al día", message = "No tienes alertas sin leer.", icon = Icons.Outlined.DoneAll) }
+            item { EmptyState(title = stringResource(Res.string.estas_al_dia), message = stringResource(Res.string.no_tienes_alertas_sin_leer), icon = Icons.Outlined.DoneAll) }
         }
         if (state.unread.isNotEmpty()) {
-            item { AppOverline("Nuevas", modifier = Modifier.padding(top = spacing.medium)) }
+            item { AppOverline(stringResource(Res.string.nuevas), modifier = Modifier.padding(top = spacing.medium)) }
             items(state.unread, key = { it.id.value }) { AlertCard(it, state, onEvent) }
         }
         if (state.earlier.isNotEmpty()) {
-            item { AppOverline("Anteriores", modifier = Modifier.padding(top = spacing.medium)) }
+            item { AppOverline(stringResource(Res.string.anteriores), modifier = Modifier.padding(top = spacing.medium)) }
             items(state.earlier, key = { it.id.value }) { AlertCard(it, state, onEvent) }
         }
     }
@@ -201,7 +204,7 @@ private fun AlertCard(alert: AppNotification, state: AlertsState, onEvent: (Aler
                         onClick = { onEvent(AlertsEvent.OnMarkRead(alert)) },
                         contentPadding = PaddingValues(0.dp)
                     ) {
-                        AppLabel("Marcar como leída", color = colors.primary)
+                        AppLabel(stringResource(Res.string.marcar_como_leida), color = colors.primary)
                     }
                 }
             }

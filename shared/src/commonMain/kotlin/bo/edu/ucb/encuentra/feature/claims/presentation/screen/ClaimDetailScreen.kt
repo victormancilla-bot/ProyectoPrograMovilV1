@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.claims.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -104,16 +107,16 @@ private fun ClaimDetailContent(state: ClaimDetailState, onEvent: (ClaimDetailEve
                 title = review?.let { "Reclamo #${it.claim.number}" } ?: "Detalle de reclamo",
                 subtitle = review?.item?.title,
                 navigationIcon = DsIcons.ArrowBack,
-                navigationContentDescription = "Volver",
+                navigationContentDescription = stringResource(Res.string.volver),
                 onNavigationClick = { onEvent(ClaimDetailEvent.OnBack) },
                 centerTitle = true
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     review != null -> ReviewBody(review, state, onEvent)
-                    state.loading -> LoadingState(message = "Cargando reclamo...")
+                    state.loading -> LoadingState(message = stringResource(Res.string.cargando_reclamo))
                     state.error != null -> ErrorState(message = state.error, onRetry = { onEvent(ClaimDetailEvent.OnRetry) })
-                    else -> EmptyState(title = "Reclamo no disponible", message = "No existe o no tienes permiso para verlo.")
+                    else -> EmptyState(title = stringResource(Res.string.reclamo_no_disponible), message = stringResource(Res.string.no_existe_o_no_tienes_permiso))
                 }
             }
         }
@@ -162,7 +165,7 @@ private fun ClaimantCard(review: ClaimReview, state: ClaimDetailState) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                AppOverline("Reclamado por")
+                AppOverline(stringResource(Res.string.reclamado_por))
                 AppTitle(review.claimantName ?: review.claim.claimantId)
                 StatusChip(review.claim.status.label, review.claim.status.tone())
                 state.now?.let { ElapsedChip(formatRelative(review.claim.createdAt, it)) }
@@ -179,11 +182,11 @@ private fun ClaimantCard(review: ClaimReview, state: ClaimDetailState) {
 @Composable
 private fun PhotosCard(review: ClaimReview) {
     val photos = review.item.photoUrls.map { it to "Hallazgo" } + listOfNotNull(review.report?.photoUrl?.let { it to "Reporte" })
-    Section("Fotos", Icons.Outlined.PhotoLibrary) {
+    Section(stringResource(Res.string.fotos), Icons.Outlined.PhotoLibrary) {
         if (photos.isEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.itemGap), verticalAlignment = Alignment.CenterVertically) {
                 ItemThumbnail(review, size = 72)
-                AppBody("Sin fotos registradas: compara con la descripción y las preguntas de control.", modifier = Modifier.weight(1f))
+                AppBody(stringResource(Res.string.sin_fotos_registradas_compara_con_la), modifier = Modifier.weight(1f))
             }
         } else {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.itemGap)) {
@@ -206,15 +209,15 @@ private fun PhotosCard(review: ClaimReview) {
 @Composable
 private fun ComparisonCard(review: ClaimReview) {
     val report = review.report
-    Section("Reporte del estudiante vs Hallazgo") {
+    Section(stringResource(Res.string.reporte_del_estudiante_vs_hallazgo)) {
         if (report == null) {
-            AppBody("Este reclamo no viene de un reporte del estudiante: decide con las preguntas de control.")
+            AppBody(stringResource(Res.string.este_reclamo_no_viene_de_un))
             return@Section
         }
         Row {
-            AppLabel("REPORTÓ", Modifier.weight(1f))
+            AppLabel(stringResource(Res.string.reporto), Modifier.weight(1f))
             Spacer(Modifier.width(28.dp))
-            AppLabel("SE ENCONTRÓ", Modifier.weight(1f), textAlign = TextAlign.End)
+            AppLabel(stringResource(Res.string.se_encontro), Modifier.weight(1f), textAlign = TextAlign.End)
         }
         comparisonLines(report, review.item).forEach { line -> ComparisonRow(line) }
     }
@@ -229,8 +232,8 @@ private fun ComparisonRow(line: ComparisonLine) {
             AppBody(line.reported, Modifier.weight(1f), color = colors.onSurface)
             Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) {
                 when (line.matches) {
-                    true -> Icon(Icons.Filled.CheckCircle, contentDescription = "Coincide", tint = colors.success, modifier = Modifier.size(20.dp))
-                    false -> Icon(Icons.Filled.Cancel, contentDescription = "No coincide", tint = colors.error, modifier = Modifier.size(20.dp))
+                    true -> Icon(Icons.Filled.CheckCircle, contentDescription = stringResource(Res.string.coincide), tint = colors.success, modifier = Modifier.size(20.dp))
+                    false -> Icon(Icons.Filled.Cancel, contentDescription = stringResource(Res.string.no_coincide), tint = colors.error, modifier = Modifier.size(20.dp))
                     null -> Unit
                 }
             }
@@ -242,7 +245,7 @@ private fun ComparisonRow(line: ComparisonLine) {
 /** Datos privados del hallazgo que el estudiante no ve (M05): dónde está guardado. */
 @Composable
 private fun CustodyCard(review: ClaimReview) {
-    Section("Custodia (privado)", Icons.Outlined.Inventory2) {
+    Section(stringResource(Res.string.custodia_privado), Icons.Outlined.Inventory2) {
         AppBody(
             "Guardado en: ${review.item.custodyPlace.label}" + review.item.custodyDetail.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
             color = UcbEncuentraTheme.colors.onSurface
@@ -253,10 +256,10 @@ private fun CustodyCard(review: ClaimReview) {
 
 @Composable
 private fun AnswersCard(review: ClaimReview) {
-    Section("Preguntas de control (privado)", Icons.Outlined.Lock) {
+    Section(stringResource(Res.string.preguntas_de_control_privado), Icons.Outlined.Lock) {
         review.answers.forEachIndexed { index, answer -> AnswerRow(index + 1, answer) }
         AppLabel(
-            "La sugerencia compara palabras clave con la respuesta esperada. La decisión es tuya: " +
+            stringResource(Res.string.la_sugerencia_compara_palabras_clave_con) +
                 "si tienes dudas, pide al estudiante su carnet o más detalles al recoger."
         )
     }
@@ -283,7 +286,7 @@ private fun Decision(review: ClaimReview, state: ClaimDetailState, onEvent: (Cla
     if (review.claim.status == ClaimStatus.APROBADO) {
         // V04: verificación física con carnet y entrega programada.
         PrimaryButton(
-            text = "Confirmar entrega",
+            text = stringResource(Res.string.confirmar_entrega),
             onClick = { onEvent(ClaimDetailEvent.OnOpenDelivery) },
             size = AppButtonSize.Large,
             modifier = Modifier.fillMaxWidth()
@@ -296,17 +299,17 @@ private fun Decision(review: ClaimReview, state: ClaimDetailState, onEvent: (Cla
     }
     if (review.canApprove) {
         PrimaryButton(
-            text = "Aprobar reclamo",
+            text = stringResource(Res.string.aprobar_reclamo),
             onClick = { onEvent(ClaimDetailEvent.OnDecide(ClaimDecision.APPROVE)) },
             enabled = !state.working,
             size = AppButtonSize.Large,
             modifier = Modifier.fillMaxWidth()
         )
     } else {
-        AppLabel("Se podrá aprobar cuando el estudiante responda las preguntas de control.")
+        AppLabel(stringResource(Res.string.se_podra_aprobar_cuando_el_estudiante))
     }
     SecondaryButton(
-        text = "Rechazar reclamo",
+        text = stringResource(Res.string.rechazar_reclamo),
         onClick = { onEvent(ClaimDetailEvent.OnDecide(ClaimDecision.REJECT)) },
         enabled = !state.working,
         size = AppButtonSize.Large,
@@ -335,7 +338,7 @@ private fun DecisionDialog(decision: ClaimDecision, state: ClaimDetailState, onE
                 AppTextArea(
                     value = state.note,
                     onValueChange = { onEvent(ClaimDetailEvent.OnNoteChanged(it)) },
-                    label = "Motivo (obligatorio)",
+                    label = stringResource(Res.string.motivo_obligatorio),
                     placeholder = if (approve) "Ej. Describió el interior y mostró su carnet" else "Ej. No supo describir el colgante",
                     errorMessage = if (state.reasonMissing) "Escribe el motivo: queda en la auditoría." else null,
                     modifier = Modifier.fillMaxWidth()
@@ -356,7 +359,7 @@ private fun DecisionDialog(decision: ClaimDecision, state: ClaimDetailState, onE
         },
         dismissButton = {
             TextButton(onClick = { onEvent(ClaimDetailEvent.OnDismiss) }) {
-                AppLabel("Cancelar", color = colors.primary)
+                AppLabel(stringResource(Res.string.cancelar), color = colors.primary)
             }
         }
     )

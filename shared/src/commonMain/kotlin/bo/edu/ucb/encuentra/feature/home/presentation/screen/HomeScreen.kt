@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.home.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -94,18 +97,18 @@ private fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
             ) {
                 LostSomethingCard(onReport = { onEvent(HomeEvent.OnReportObject) })
 
-                AppOverline("Actividad", modifier = Modifier.padding(start = spacing.medium, top = spacing.large))
+                AppOverline(stringResource(Res.string.actividad), modifier = Modifier.padding(start = spacing.medium, top = spacing.large))
                 ActivityCard(state = state, onEvent = onEvent)
 
-                AppOverline("Accesos rápidos", modifier = Modifier.padding(start = spacing.medium, top = spacing.large))
+                AppOverline(stringResource(Res.string.accesos_rapidos), modifier = Modifier.padding(start = spacing.medium, top = spacing.large))
                 AppListGroup {
-                    AppListItem("Mis reportes", leadingIcon = Icons.Outlined.Assignment, onClick = {
+                    AppListItem(stringResource(Res.string.mis_reportes), leadingIcon = Icons.Outlined.Assignment, onClick = {
                         onEvent(HomeEvent.OnMyReportsClick)
                     })
-                    AppListItem("Objetos encontrados", leadingIcon = Icons.Outlined.Inventory2, onClick = {
+                    AppListItem(stringResource(Res.string.objetos_encontrados), leadingIcon = Icons.Outlined.Inventory2, onClick = {
                         onEvent(HomeEvent.OnFoundItemsClick)
                     })
-                    AppListItem("Cómo funciona", leadingIcon = Icons.Outlined.HelpOutline, onClick = {
+                    AppListItem(stringResource(Res.string.como_funciona), leadingIcon = Icons.Outlined.HelpOutline, onClick = {
                         onEvent(HomeEvent.OnHowItWorksClick)
                     })
                 }
@@ -120,11 +123,11 @@ private fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
 private fun LostSomethingCard(onReport: () -> Unit) {
     AppCard(variant = AppCardVariant.Filled) {
         Column(verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.small)) {
-            AppHeading("¿Perdiste algo?")
-            AppBody("La comunidad UCB está aquí para ayudarte a recuperarlo.")
+            AppHeading(stringResource(Res.string.perdiste_algo))
+            AppBody(stringResource(Res.string.la_comunidad_ucb_esta_aqui_para))
         }
         PrimaryButton(
-            text = "Reportar objeto",
+            text = stringResource(Res.string.reportar_objeto),
             onClick = onReport,
             leadingIcon = Icons.Filled.AddCircle,
             modifier = Modifier.fillMaxWidth()

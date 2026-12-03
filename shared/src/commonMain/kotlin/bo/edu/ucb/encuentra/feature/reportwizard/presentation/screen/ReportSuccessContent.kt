@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.reportwizard.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,7 +46,7 @@ internal fun ReportSuccessContent(report: LostReport, onGoToMyReports: () -> Uni
     val spacing = UcbEncuentraTheme.spacing
     // Mismo header azul que el wizard: la barra de estado usa íconos claros en toda la app.
     Column(Modifier.fillMaxSize()) {
-        CurvedHeader(title = "Reportar objeto", centerTitle = true)
+        CurvedHeader(title = stringResource(Res.string.reportar_objeto), centerTitle = true)
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -60,15 +63,15 @@ internal fun ReportSuccessContent(report: LostReport, onGoToMyReports: () -> Uni
             ) {
                 Icon(DsIcons.Check, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(56.dp))
             }
-            AppHeading("¡Reporte enviado!", textAlign = TextAlign.Center)
+            AppHeading(stringResource(Res.string.reporte_enviado), textAlign = TextAlign.Center)
             AppBody(
-                "Tu reporte ya está activo. Lo compararemos con los objetos encontrados en el campus y " +
+                stringResource(Res.string.tu_reporte_ya_esta_activo_lo) +
                     "te avisaremos si hay coincidencias.",
                 textAlign = TextAlign.Center
             )
 
             AppCard(modifier = Modifier.fillMaxWidth()) {
-                AppLabel("Reportaste")
+                AppLabel(stringResource(Res.string.reportaste))
                 AppTitle(report.title)
                 AppBody("${report.category.label} / ${report.subcategory.label} · ${report.zone.label}")
             }
@@ -83,18 +86,18 @@ internal fun ReportSuccessContent(report: LostReport, onGoToMyReports: () -> Uni
             ) {
                 Icon(Icons.Filled.NotificationsActive, contentDescription = null, tint = colors.tertiary)
                 AppLabel(
-                    "Recibirás una notificación en Alertas. También puedes seguir el estado en Mis reportes.",
+                    stringResource(Res.string.recibiras_una_notificacion_en_alertas_tambien),
                     textAlign = TextAlign.Center
                 )
             }
 
             PrimaryButton(
-                text = "Ver mis reportes",
+                text = stringResource(Res.string.ver_mis_reportes),
                 onClick = onGoToMyReports,
                 size = AppButtonSize.Large,
                 modifier = Modifier.fillMaxWidth()
             )
-            SecondaryButton(text = "Volver al inicio", onClick = onFinish, modifier = Modifier.fillMaxWidth())
+            SecondaryButton(text = stringResource(Res.string.volver_al_inicio), onClick = onFinish, modifier = Modifier.fillMaxWidth())
         }
     }
 }

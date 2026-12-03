@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.core.presentation
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,9 +37,9 @@ fun MaintenanceScreen(supportContact: String, retrying: Boolean, onRetry: () -> 
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(Icons.Outlined.Build, contentDescription = null, tint = colors.primary, modifier = Modifier.size(72.dp))
-            AppHeading("Estamos en mantenimiento", textAlign = TextAlign.Center)
+            AppHeading(stringResource(Res.string.estamos_en_mantenimiento), textAlign = TextAlign.Center)
             AppBody(
-                "UCB Encuentra vuelve en un momento. Tus reportes y reclamos están guardados.",
+                stringResource(Res.string.ucb_encuentra_vuelve_en_un_momento),
                 textAlign = TextAlign.Center
             )
             AppLabel("¿Es urgente? Escribe a $supportContact", textAlign = TextAlign.Center)

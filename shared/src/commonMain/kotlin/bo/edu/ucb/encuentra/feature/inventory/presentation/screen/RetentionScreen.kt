@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.inventory.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -85,11 +88,11 @@ private fun RetentionContent(state: RetentionState, onEvent: (RetentionEvent) ->
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             CurvedHeader(
-                title = "Retención",
+                title = stringResource(Res.string.retencion),
                 subtitle = (if (overview.expired.size == 1) "1 vencido" else "${overview.expired.size} vencidos") +
                     " · ${overview.expiring.size} por vencer",
                 navigationIcon = DsIcons.ArrowBack,
-                navigationContentDescription = "Volver",
+                navigationContentDescription = stringResource(Res.string.volver),
                 onNavigationClick = { onEvent(RetentionEvent.OnBack) },
                 actions = {
                     HeaderAction(Icons.Outlined.NotificationsActive, "Revisar ahora y avisar al staff") {
@@ -99,7 +102,7 @@ private fun RetentionContent(state: RetentionState, onEvent: (RetentionEvent) ->
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
-                    state.loading -> LoadingState(message = "Revisando retención...")
+                    state.loading -> LoadingState(message = stringResource(Res.string.revisando_retencion))
                     state.error != null -> ErrorState(message = state.error)
                     else -> RetentionList(state, onEvent)
                 }
@@ -121,18 +124,18 @@ private fun RetentionList(state: RetentionState, onEvent: (RetentionEvent) -> Un
         if (overview.isEmpty) {
             item {
                 EmptyState(
-                    title = "Nada por vencer",
-                    message = "Todos los objetos en custodia están dentro de su plazo de retención.",
+                    title = stringResource(Res.string.nada_por_vencer),
+                    message = stringResource(Res.string.todos_los_objetos_en_custodia_estan),
                     icon = Icons.Outlined.EventAvailable
                 )
             }
         }
         if (overview.expired.isNotEmpty()) {
-            item { AppOverline("Vencidos · decidir destino", modifier = Modifier.padding(top = spacing.medium)) }
+            item { AppOverline(stringResource(Res.string.vencidos_decidir_destino), modifier = Modifier.padding(top = spacing.medium)) }
             items(overview.expired, key = { it.id.value }) { ExpiredCard(it, state, onEvent) }
         }
         if (overview.expiring.isNotEmpty()) {
-            item { AppOverline("Por vencer · 7 días", modifier = Modifier.padding(top = spacing.medium)) }
+            item { AppOverline(stringResource(Res.string.por_vencer_7_dias), modifier = Modifier.padding(top = spacing.medium)) }
             items(overview.expiring, key = { it.id.value }) { ExpiringCard(it, state.now) }
         }
     }
@@ -206,7 +209,7 @@ private fun ConfirmDialog(state: RetentionState, item: FoundItem, action: Retent
         title = { AppTitle("¿${action.label} \"${item.title}\"?") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.itemGap)) {
-                AppBody("Sale de custodia y ya no se puede reclamar. Queda registrado en la auditoría.")
+                AppBody(stringResource(Res.string.sale_de_custodia_y_ya_no))
                 AppTextField(
                     value = state.note,
                     onValueChange = { onEvent(RetentionEvent.OnNoteChanged(it)) },
@@ -221,7 +224,7 @@ private fun ConfirmDialog(state: RetentionState, item: FoundItem, action: Retent
             }
         },
         dismissButton = {
-            TextButton(onClick = { onEvent(RetentionEvent.OnDismiss) }) { AppLabel("Cancelar", color = colors.primary) }
+            TextButton(onClick = { onEvent(RetentionEvent.OnDismiss) }) { AppLabel(stringResource(Res.string.cancelar), color = colors.primary) }
         }
     )
 }

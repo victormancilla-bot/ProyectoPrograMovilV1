@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.core.presentation
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.LocationOn
@@ -89,6 +92,6 @@ fun PermissionRationaleDialog(
                 AppLabel(if (permanentlyDenied) "Abrir ajustes" else "Permitir", color = colors.primary)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { AppLabel("Ahora no", color = colors.primary) } }
+        dismissButton = { TextButton(onClick = onDismiss) { AppLabel(stringResource(Res.string.ahora_no), color = colors.primary) } }
     )
 }

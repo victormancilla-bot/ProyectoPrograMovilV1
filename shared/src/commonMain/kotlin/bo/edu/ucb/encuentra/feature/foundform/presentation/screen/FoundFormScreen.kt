@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.foundform.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.horizontalScroll
@@ -78,9 +81,9 @@ private fun FoundFormContent(
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().imePadding()) {
             CurvedHeader(
-                title = "Registrar objeto",
+                title = stringResource(Res.string.registrar_objeto),
                 navigationIcon = DsIcons.ArrowBack,
-                navigationContentDescription = "Volver",
+                navigationContentDescription = stringResource(Res.string.volver),
                 onNavigationClick = onNavigateBack,
                 centerTitle = true
             )
@@ -94,7 +97,7 @@ private fun FoundFormContent(
                 verticalArrangement = Arrangement.spacedBy(spacing.large)
             ) {
                 RegisterStepper(activeSteps = setOf(2, 3))
-                AppBody("Ingresa los detalles del hallazgo.")
+                AppBody(stringResource(Res.string.ingresa_los_detalles_del_hallazgo))
                 CapturedPhotosRow(state.draft.photos, state.errorFor(FoundFieldError.PHOTO_REQUIRED))
 
                 DetectedDataCard(state = state, onEvent = onEvent)
@@ -102,22 +105,22 @@ private fun FoundFormContent(
                 AppTextField(
                     value = draft.title,
                     onValueChange = { onEvent(FoundFormEvent.OnTitleChanged(it)) },
-                    label = "¿Qué es?",
-                    placeholder = "Ej. Smartphone negro",
+                    label = stringResource(Res.string.que_es),
+                    placeholder = stringResource(Res.string.ej_smartphone_negro),
                     errorMessage = state.errorFor(FoundFieldError.TITLE_TOO_SHORT, FoundFieldError.TITLE_TOO_LONG)
                 )
                 AppTextField(
                     value = draft.brand,
                     onValueChange = { onEvent(FoundFormEvent.OnBrandChanged(it)) },
-                    label = "Marca (opcional)",
-                    placeholder = "Ej. Apple, Samsung, Lenovo...",
+                    label = stringResource(Res.string.marca_opcional),
+                    placeholder = stringResource(Res.string.ej_apple_samsung_lenovo),
                     errorMessage = state.errorFor(FoundFieldError.BRAND_TOO_LONG)
                 )
                 AppTextField(
                     value = draft.features,
                     onValueChange = { onEvent(FoundFormEvent.OnFeaturesChanged(it)) },
-                    label = "Características distintivas",
-                    placeholder = "Funda de silicona, pantalla rota...",
+                    label = stringResource(Res.string.caracteristicas_distintivas),
+                    placeholder = stringResource(Res.string.funda_de_silicona_pantalla_rota),
                     errorMessage = state.errorFor(FoundFieldError.FEATURES_TOO_LONG)
                 )
 
@@ -127,8 +130,8 @@ private fun FoundFormContent(
                     onSelect = { label ->
                         CampusZone.entries.firstOrNull { it.label == label }?.let { onEvent(FoundFormEvent.OnFoundZoneSelected(it)) }
                     },
-                    label = "Ubicación del hallazgo",
-                    placeholder = "Selecciona un área del campus",
+                    label = stringResource(Res.string.ubicacion_del_hallazgo),
+                    placeholder = stringResource(Res.string.selecciona_un_area_del_campus),
                     errorMessage = state.errorFor(FoundFieldError.FOUND_ZONE_REQUIRED)
                 )
                 SelectField(
@@ -137,16 +140,16 @@ private fun FoundFormContent(
                     onSelect = { label ->
                         CustodyPlace.entries.firstOrNull { it.label == label }?.let { onEvent(FoundFormEvent.OnCustodySelected(it)) }
                     },
-                    label = "Ubicación de custodia actual",
-                    placeholder = "¿Dónde se encuentra el objeto ahora?",
+                    label = stringResource(Res.string.ubicacion_de_custodia_actual),
+                    placeholder = stringResource(Res.string.donde_se_encuentra_el_objeto_ahora),
                     errorMessage = state.errorFor(FoundFieldError.CUSTODY_REQUIRED)
                 )
                 if (draft.custodyPlace != null) {
                     AppTextField(
                         value = draft.custodyDetail,
                         onValueChange = { onEvent(FoundFormEvent.OnCustodyDetailChanged(it)) },
-                        label = "Detalle de custodia (opcional)",
-                        placeholder = "Ej. Locker 12, estante B"
+                        label = stringResource(Res.string.detalle_de_custodia_opcional),
+                        placeholder = stringResource(Res.string.ej_locker_12_estante_b)
                     )
                 }
 
@@ -189,13 +192,13 @@ private fun CapturedPhotosRow(photos: List<String>, error: String?) {
             photos.forEach { photo ->
                 AsyncImage(
                     model = photo,
-                    contentDescription = "Foto del objeto",
+                    contentDescription = stringResource(Res.string.foto_del_objeto),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.size(72.dp).clip(UcbEncuentraTheme.shapes.small)
                 )
             }
         }
-        if (photos.isEmpty()) AppBody("Vuelve al paso 1 para tomar al menos una foto.")
+        if (photos.isEmpty()) AppBody(stringResource(Res.string.vuelve_al_paso_1_para_tomar))
         FieldError(error)
     }
 }

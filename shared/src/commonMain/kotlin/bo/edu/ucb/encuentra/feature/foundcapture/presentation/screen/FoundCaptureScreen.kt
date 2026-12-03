@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.foundcapture.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -96,9 +99,9 @@ private fun CaptureContent(state: FoundCaptureState, camera: CameraLauncher, gal
         Column(Modifier.fillMaxSize()) {
             // El mockup dice "Reportar": se corrige a "Registrar" (esto lo hace el staff, no el estudiante).
             CurvedHeader(
-                title = "Registrar",
+                title = stringResource(Res.string.registrar),
                 navigationIcon = DsIcons.ArrowBack,
-                navigationContentDescription = "Cancelar registro",
+                navigationContentDescription = stringResource(Res.string.cancelar_registro),
                 onNavigationClick = { onEvent(FoundCaptureEvent.OnCancel) }
             )
             Column(
@@ -106,8 +109,8 @@ private fun CaptureContent(state: FoundCaptureState, camera: CameraLauncher, gal
                 verticalArrangement = Arrangement.spacedBy(spacing.large)
             ) {
                 RegisterStepper(activeSteps = setOf(1))
-                AppHeading("Evidencia fotográfica")
-                AppBody("Toma al menos una foto clara del objeto encontrado. Múltiples ángulos ayudan a una mejor identificación.")
+                AppHeading(stringResource(Res.string.evidencia_fotografica))
+                AppBody(stringResource(Res.string.toma_al_menos_una_foto_clara))
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
                     if (camera.isAvailable) {
                         SourceTile("Tomar\nFoto", Icons.Outlined.PhotoCamera, highlighted = true, enabled = state.canAddPhoto, Modifier.weight(1f)) {
@@ -124,7 +127,7 @@ private fun CaptureContent(state: FoundCaptureState, camera: CameraLauncher, gal
             }
             Box(Modifier.padding(spacing.screenPadding)) {
                 PrimaryButton(
-                    text = "Continuar",
+                    text = stringResource(Res.string.continuar),
                     onClick = { onEvent(FoundCaptureEvent.OnContinue) },
                     enabled = state.canContinue,
                     size = AppButtonSize.Large,
@@ -170,7 +173,7 @@ private fun CapturedPhotos(state: FoundCaptureState, onAdd: () -> Unit, onEvent:
     ) {
         AppOverline("Fotos capturadas (${state.photos.size})")
         if (state.photos.isEmpty()) {
-            AppBody("Todavía no hay fotos. Se necesita al menos una para continuar.")
+            AppBody(stringResource(Res.string.todavia_no_hay_fotos_se_necesita))
         }
         // Filas de 3 miniaturas.
         (state.photos + if (state.canAddPhoto && state.photos.isNotEmpty()) listOf(ADD) else emptyList()).chunked(3).forEach { row ->
@@ -191,7 +194,7 @@ private fun Thumbnail(path: String, onRemove: () -> Unit) {
     Box(Modifier.size(88.dp)) {
         AsyncImage(
             model = path,
-            contentDescription = "Foto capturada",
+            contentDescription = stringResource(Res.string.foto_capturada),
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize().clip(UcbEncuentraTheme.shapes.medium)
         )
@@ -201,7 +204,7 @@ private fun Thumbnail(path: String, onRemove: () -> Unit) {
                 .clickable(onClick = onRemove),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Filled.Close, contentDescription = "Eliminar foto", tint = Color.White, modifier = Modifier.size(16.dp))
+            Icon(Icons.Filled.Close, contentDescription = stringResource(Res.string.eliminar_foto), tint = Color.White, modifier = Modifier.size(16.dp))
         }
     }
 }
@@ -217,7 +220,7 @@ private fun AddTile(onClick: () -> Unit) {
         verticalArrangement = Arrangement.Center
     ) {
         Icon(DsIcons.Add, contentDescription = null, tint = colors.onSurfaceVariant)
-        AppLabel("Agregar")
+        AppLabel(stringResource(Res.string.agregar))
     }
 }
 

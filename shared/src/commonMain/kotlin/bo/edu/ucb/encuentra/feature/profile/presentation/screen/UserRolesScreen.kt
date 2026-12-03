@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.profile.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -82,15 +85,15 @@ private fun UserRolesContent(state: UserRolesState, onEvent: (UserRolesEvent) ->
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             CurvedHeader(
-                title = "Roles y permisos",
-                subtitle = "Administración",
+                title = stringResource(Res.string.roles_y_permisos),
+                subtitle = stringResource(Res.string.administracion),
                 navigationIcon = DsIcons.ArrowBack,
-                navigationContentDescription = "Volver",
+                navigationContentDescription = stringResource(Res.string.volver),
                 onNavigationClick = { onEvent(UserRolesEvent.OnBack) }
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
-                    state.loading -> LoadingState(message = "Cargando cuentas...")
+                    state.loading -> LoadingState(message = stringResource(Res.string.cargando_cuentas))
                     state.error != null -> ErrorState(message = state.error, onRetry = null)
                     else -> UserRolesBody(state, onEvent)
                 }
@@ -100,7 +103,7 @@ private fun UserRolesContent(state: UserRolesState, onEvent: (UserRolesEvent) ->
     state.pending?.let { pending ->
         AlertDialog(
             onDismissRequest = { onEvent(UserRolesEvent.OnDismissChange) },
-            title = { AppTitle("¿Quitar staff?") },
+            title = { AppTitle(stringResource(Res.string.quitar_staff)) },
             text = {
                 AppBody(
                     "${pending.user.fullName} pasará a ${pending.newRole.label} y ya no verá el Panel, el Inventario " +
@@ -109,12 +112,12 @@ private fun UserRolesContent(state: UserRolesState, onEvent: (UserRolesEvent) ->
             },
             confirmButton = {
                 TextButton(onClick = { onEvent(UserRolesEvent.OnConfirmChange) }) {
-                    AppLabel("Quitar staff", color = UcbEncuentraTheme.colors.error)
+                    AppLabel(stringResource(Res.string.quitar_staff_2), color = UcbEncuentraTheme.colors.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { onEvent(UserRolesEvent.OnDismissChange) }) {
-                    AppLabel("Cancelar", color = UcbEncuentraTheme.colors.primary)
+                    AppLabel(stringResource(Res.string.cancelar), color = UcbEncuentraTheme.colors.primary)
                 }
             }
         )
@@ -131,7 +134,7 @@ private fun UserRolesBody(state: UserRolesState, onEvent: (UserRolesEvent) -> Un
     ) {
         item { AssignStaffCard(state, onEvent) }
         item {
-            AppOverline("Cuentas", modifier = Modifier.padding(top = spacing.medium))
+            AppOverline(stringResource(Res.string.cuentas), modifier = Modifier.padding(top = spacing.medium))
         }
         item {
             AppChipGroup(
@@ -144,7 +147,7 @@ private fun UserRolesBody(state: UserRolesState, onEvent: (UserRolesEvent) -> Un
             )
         }
         if (state.visibleUsers.isEmpty()) {
-            item { EmptyState(title = "Sin cuentas", message = "No hay cuentas con ese rol.") }
+            item { EmptyState(title = stringResource(Res.string.sin_cuentas), message = stringResource(Res.string.no_hay_cuentas_con_ese_rol)) }
         }
         items(state.visibleUsers, key = { it.id }) { user -> UserRow(user, state, onEvent) }
     }
@@ -158,22 +161,22 @@ private fun AssignStaffCard(state: UserRolesState, onEvent: (UserRolesEvent) -> 
     val spacing = UcbEncuentraTheme.spacing
     AppCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(spacing.large), verticalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
-            AppTitle("Asignar staff por correo")
+            AppTitle(stringResource(Res.string.asignar_staff_por_correo))
             AppBody(
-                "La persona debe haber ingresado una vez a la app. Nadie puede asignarse staff a sí mismo.",
+                stringResource(Res.string.la_persona_debe_haber_ingresado_una),
                 color = UcbEncuentraTheme.colors.onSurfaceVariant
             )
             AppTextField(
                 value = state.email,
                 onValueChange = { onEvent(UserRolesEvent.OnEmailChanged(it)) },
-                placeholder = "nombre.apellido@ucb.edu.bo",
+                placeholder = stringResource(Res.string.nombre_apellido_ucb_edu_bo),
                 leadingIcon = Icons.Outlined.Email,
                 errorMessage = state.emailError,
                 enabled = !state.working,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done)
             )
             PrimaryButton(
-                text = "Asignar staff",
+                text = stringResource(Res.string.asignar_staff),
                 onClick = { onEvent(UserRolesEvent.OnAssignStaff) },
                 enabled = !state.working,
                 leadingIcon = Icons.Outlined.PersonAdd,
@@ -201,14 +204,14 @@ private fun UserRow(user: UserModel, state: UserRolesState, onEvent: (UserRolesE
             }
             when {
                 state.canRemoveStaff(user) -> SecondaryButton(
-                    text = "Quitar staff",
+                    text = stringResource(Res.string.quitar_staff_2),
                     onClick = { onEvent(UserRolesEvent.OnRequestChange(user, Role.ESTUDIANTE)) },
                     enabled = !state.working,
                     color = colors.error,
                     modifier = Modifier.fillMaxWidth()
                 )
                 state.canMakeStaff(user) -> SecondaryButton(
-                    text = "Hacer staff",
+                    text = stringResource(Res.string.hacer_staff),
                     onClick = { onEvent(UserRolesEvent.OnRequestChange(user, Role.STAFF)) },
                     enabled = !state.working,
                     modifier = Modifier.fillMaxWidth()

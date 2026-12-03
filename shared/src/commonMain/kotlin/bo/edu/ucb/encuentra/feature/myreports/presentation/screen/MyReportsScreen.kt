@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.myreports.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,20 +79,20 @@ private fun ReportListContent(state: MyReportsState, onEvent: (MyReportsEvent) -
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             CurvedHeader(
-                title = "Mis reportes",
+                title = stringResource(Res.string.mis_reportes),
                 navigationIcon = DsIcons.ArrowBack,
-                navigationContentDescription = "Volver",
+                navigationContentDescription = stringResource(Res.string.volver),
                 onNavigationClick = onNavigateBack,
                 centerTitle = true
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
-                    state.loading -> LoadingState(message = "Cargando tus reportes...")
+                    state.loading -> LoadingState(message = stringResource(Res.string.cargando_tus_reportes))
                     state.error != null -> ErrorState(message = state.error, onRetry = { onEvent(MyReportsEvent.OnRetry) })
                     state.isEmpty -> EmptyState(
-                        title = "Aún no reportaste nada",
-                        message = "Si perdiste algo en el campus, repórtalo y te avisaremos cuando aparezca algo parecido.",
-                        actionText = "Reportar objeto perdido",
+                        title = stringResource(Res.string.aun_no_reportaste_nada),
+                        message = stringResource(Res.string.si_perdiste_algo_en_el_campus),
+                        actionText = stringResource(Res.string.reportar_objeto_perdido),
                         onAction = { onEvent(MyReportsEvent.OnReportLost) }
                     )
                     else -> Column(
@@ -110,7 +113,7 @@ private fun ReportListContent(state: MyReportsState, onEvent: (MyReportsEvent) -
                         if (state.visibleReports.isEmpty()) {
                             EmptyState(
                                 title = "Nada en \"${state.filter.label}\"",
-                                message = "No tienes reportes con este estado. Prueba con \"Todos\"."
+                                message = stringResource(Res.string.no_tienes_reportes_con_este_estado)
                             )
                         }
                         state.visibleReports.forEach { report ->
@@ -120,7 +123,7 @@ private fun ReportListContent(state: MyReportsState, onEvent: (MyReportsEvent) -
                                 date = "Reportado: ${report.createdAt.toLocalDate().formatShort()}",
                                 location = report.locationText,
                                 status = report.status.statusChip(),
-                                actionText = "Ver detalles",
+                                actionText = stringResource(Res.string.ver_detalles),
                                 onAction = { onEvent(MyReportsEvent.OnOpenReport(report.id)) },
                                 // Como "Botella de Agua Azul" del mockup: los que ya no están en curso, atenuados.
                                 dimmed = !report.status.isActive,

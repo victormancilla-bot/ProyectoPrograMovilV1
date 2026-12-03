@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.reportwizard.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,7 +78,7 @@ private fun ReportWizardContent(state: ReportDraftState, onEvent: (ReportWizardE
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().imePadding()) {
             CurvedHeader(
-                title = "Reportar objeto",
+                title = stringResource(Res.string.reportar_objeto),
                 navigationIcon = DsIcons.ArrowBack,
                 navigationContentDescription = if (state.step == 1) "Cancelar" else "Paso anterior",
                 onNavigationClick = { onEvent(ReportWizardEvent.OnBack) },

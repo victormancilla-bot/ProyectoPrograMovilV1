@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.matching.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -81,22 +84,22 @@ private fun MatchListContent(state: MatchListState, onEvent: (MatchListEvent) ->
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             CurvedHeader(
-                title = "Posibles coincidencias",
-                subtitle = "Revisa estos objetos encontrados",
+                title = stringResource(Res.string.posibles_coincidencias),
+                subtitle = stringResource(Res.string.revisa_estos_objetos_encontrados),
                 navigationIcon = DsIcons.ArrowBack,
-                navigationContentDescription = "Volver",
+                navigationContentDescription = stringResource(Res.string.volver),
                 onNavigationClick = onNavigateBack,
                 centerTitle = true
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 val selected = state.selected
                 when {
-                    state.loading -> LoadingState(message = "Buscando coincidencias...")
+                    state.loading -> LoadingState(message = stringResource(Res.string.buscando_coincidencias))
                     state.error != null -> ErrorState(message = state.error, onRetry = { onEvent(MatchListEvent.OnRetry) })
                     selected == null -> EmptyState(
-                        title = "Aún no hay coincidencias",
-                        message = "Cuando el staff registre un objeto parecido a lo que reportaste, aparecerá aquí con su porcentaje de parecido.",
-                        actionText = "Reportar objeto perdido",
+                        title = stringResource(Res.string.aun_no_hay_coincidencias),
+                        message = stringResource(Res.string.cuando_el_staff_registre_un_objeto),
+                        actionText = stringResource(Res.string.reportar_objeto_perdido),
                         onAction = { onEvent(MatchListEvent.OnReportLost) }
                     )
                     else -> MatchResults(state.groups, selected, state.rejectError, onEvent)
@@ -108,16 +111,16 @@ private fun MatchListContent(state: MatchListState, onEvent: (MatchListEvent) ->
     if (state.pendingReject != null) {
         AlertDialog(
             onDismissRequest = { onEvent(MatchListEvent.OnDismissReject) },
-            title = { AppTitle("¿No es tuyo?") },
-            text = { AppBody("Este objeto no volverá a aparecer como coincidencia de tu reporte.") },
+            title = { AppTitle(stringResource(Res.string.no_es_tuyo)) },
+            text = { AppBody(stringResource(Res.string.este_objeto_no_volvera_a_aparecer)) },
             confirmButton = {
                 TextButton(onClick = { onEvent(MatchListEvent.OnConfirmReject) }) {
-                    AppLabel("No es mío", color = UcbEncuentraTheme.colors.error)
+                    AppLabel(stringResource(Res.string.no_es_mio), color = UcbEncuentraTheme.colors.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { onEvent(MatchListEvent.OnDismissReject) }) {
-                    AppLabel("Cancelar", color = UcbEncuentraTheme.colors.primary)
+                    AppLabel(stringResource(Res.string.cancelar), color = UcbEncuentraTheme.colors.primary)
                 }
             }
         )
@@ -141,7 +144,7 @@ private fun MatchResults(
         verticalArrangement = Arrangement.spacedBy(spacing.large)
     ) {
         if (groups.size > 1) {
-            AppOverline("Tus reportes")
+            AppOverline(stringResource(Res.string.tus_reportes))
             AppChipGroup(
                 options = groups.map { it.report.title },
                 selected = selected.report.title,
@@ -169,10 +172,10 @@ private fun MatchResults(
         }
         rejectError?.let { AppLabel(it, color = UcbEncuentraTheme.colors.error) }
 
-        AppLabel("El porcentaje indica qué tanto se parece cada objeto a tu reporte. El staff verifica antes de entregar.")
+        AppLabel(stringResource(Res.string.el_porcentaje_indica_que_tanto_se))
 
         PrimaryButton(
-            text = "Modificar criterios",
+            text = stringResource(Res.string.modificar_criterios),
             onClick = { onEvent(MatchListEvent.OnModifyCriteria) },
             size = AppButtonSize.Large,
             modifier = Modifier.fillMaxWidth()
@@ -216,7 +219,7 @@ private fun ItemPhoto(url: String?) {
             Modifier.fillMaxSize().background(colors.surfaceVariant, UcbEncuentraTheme.shapes.small),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Filled.HideImage, contentDescription = "Sin foto", tint = colors.onSurfaceVariant, modifier = Modifier.size(28.dp))
+            Icon(Icons.Filled.HideImage, contentDescription = stringResource(Res.string.sin_foto), tint = colors.onSurfaceVariant, modifier = Modifier.size(28.dp))
         }
     }
 }

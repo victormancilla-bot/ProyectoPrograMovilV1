@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.dashboard.presentation.screen
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -113,8 +116,8 @@ private fun MetricsBody(state: MetricsState, onEvent: (MetricsEvent) -> Unit) {
         PeriodFilter(state, onEvent)
         if (metrics.isEmpty) {
             EmptyState(
-                title = "Sin objetos en este rango",
-                message = "No se registraron objetos encontrados entre esas fechas.",
+                title = stringResource(Res.string.sin_objetos_en_este_rango),
+                message = stringResource(Res.string.no_se_registraron_objetos_encontrados_entre),
                 icon = Icons.Outlined.CalendarMonth
             )
         } else {
@@ -130,7 +133,7 @@ private fun PeriodFilter(state: MetricsState, onEvent: (MetricsEvent) -> Unit) {
     val spacing = UcbEncuentraTheme.spacing
     var picking by remember { mutableStateOf<String?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
-        AppOverline("Encontrados en")
+        AppOverline(stringResource(Res.string.encontrados_en))
         AppChipGroup(
             options = MetricsPeriod.entries.map { it.label },
             selected = state.period.label,
@@ -140,14 +143,14 @@ private fun PeriodFilter(state: MetricsState, onEvent: (MetricsEvent) -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
                 ClickableField(
                     value = state.custom.from?.formatShort() ?: "Elegir",
-                    label = "Desde",
+                    label = stringResource(Res.string.desde),
                     onClick = { picking = "from" },
                     icon = Icons.Outlined.CalendarMonth,
                     modifier = Modifier.weight(1f)
                 )
                 ClickableField(
                     value = state.custom.to?.formatShort() ?: "Elegir",
-                    label = "Hasta",
+                    label = stringResource(Res.string.hasta),
                     onClick = { picking = "to" },
                     icon = Icons.Outlined.CalendarMonth,
                     modifier = Modifier.weight(1f)
@@ -173,7 +176,7 @@ private fun Headline(metrics: Metrics) {
     Column(verticalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
             StatCard(
-                value = metrics.found.toString(), label = "Objetos encontrados", icon = Icons.Outlined.Inventory2,
+                value = metrics.found.toString(), label = stringResource(Res.string.objetos_encontrados), icon = Icons.Outlined.Inventory2,
                 modifier = Modifier.weight(1f)
             )
             StatCard(
@@ -184,11 +187,11 @@ private fun Headline(metrics: Metrics) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
             StatCard(
-                value = days(metrics.avgDaysToReturn), label = "Promedio hasta la entrega", icon = Icons.Outlined.Timelapse,
+                value = days(metrics.avgDaysToReturn), label = stringResource(Res.string.promedio_hasta_la_entrega), icon = Icons.Outlined.Timelapse,
                 modifier = Modifier.weight(1f)
             )
             StatCard(
-                value = days(metrics.avgRetentionDays), label = "Retención promedio (salidos)", icon = Icons.Outlined.Schedule,
+                value = days(metrics.avgRetentionDays), label = stringResource(Res.string.retencion_promedio_salidos), icon = Icons.Outlined.Schedule,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -202,8 +205,8 @@ private fun CategoryChart(rows: List<CategoryRecovery>) {
     val colors = UcbEncuentraTheme.colors
     AppCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(spacing.large), verticalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
-            AppTitle("Recuperación por categoría")
-            AppLabel("Porcentaje de objetos encontrados que volvieron a su dueño.", color = colors.onSurfaceVariant)
+            AppTitle(stringResource(Res.string.recuperacion_por_categoria))
+            AppLabel(stringResource(Res.string.porcentaje_de_objetos_encontrados_que_volvieron), color = colors.onSurfaceVariant)
             rows.forEach { row ->
                 Column(
                     Modifier.semantics {
@@ -234,7 +237,7 @@ private fun Destinations(metrics: Metrics) {
     val colors = UcbEncuentraTheme.colors
     AppCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(spacing.large), verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
-            AppTitle("Destino de los objetos")
+            AppTitle(stringResource(Res.string.destino_de_los_objetos))
             listOf(
                 "Devueltos a su dueño" to metrics.returned,
                 "Donados" to metrics.donated,
