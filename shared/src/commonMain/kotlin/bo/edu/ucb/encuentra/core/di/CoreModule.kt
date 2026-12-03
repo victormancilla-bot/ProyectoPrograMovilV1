@@ -13,6 +13,9 @@ import bo.edu.ucb.encuentra.core.data.sync.FirestoreRemoteSync
 import bo.edu.ucb.encuentra.core.data.sync.FirestoreActivitySync
 import bo.edu.ucb.encuentra.core.data.sync.CompositeRemoteSync
 import bo.edu.ucb.encuentra.core.data.sync.FirestoreUploaders
+import bo.edu.ucb.encuentra.core.logs.AppLogger
+import bo.edu.ucb.encuentra.core.logs.UploadLogsUseCase
+
 import bo.edu.ucb.encuentra.core.data.sync.FirestoreNotificationOutbox
 import bo.edu.ucb.encuentra.core.data.sync.NotificationSync
 import bo.edu.ucb.encuentra.core.data.sync.PullRemoteEventsUseCase
@@ -238,6 +241,11 @@ val coreModule = module {
     single { get<AppDatabase>().auditLogDao() }
     single { get<AppDatabase>().appNotificationDao() }
     single { get<AppDatabase>().pendingWriteDao() }
+    single { get<AppDatabase>().appLogDao() }
+
+    // G01: logs remotos (buffer en Room + envío por lotes; LogSender y LogUploadScheduler vienen de platformModule).
+    single { AppLogger(get(), get(), get(), CoroutineScope(SupervisorJob() + Dispatchers.Default), get()) }
+    single { UploadLogsUseCase(get(), get()) }
 
     // H06: fotos en Firestore (Plan B): caché local y carga con Coil (PhotoCodec viene de platformModule).
     single<PhotoFiles> { OkioPhotoFiles(platformFileSystem(), get<PhotoCodec>().cacheDir) }

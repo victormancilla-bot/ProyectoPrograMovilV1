@@ -154,7 +154,18 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 
 - Tests: `ObserveDashboardStatsUseCaseTest` (sin Firebase → Room, Firebase reemplaza a Room al llegar, nodo faltante, actualización en vivo), `DashboardViewModelTest` (sede, contadores, reclamo nuevo sin refrescar, navegación) y `FormatRelativeTest`.
 
+## Logs remotos por gRPC (G01)
+
+- **Proto** `shared/src/commonMain/proto/ucb/logs/log_service.proto` (`ApiLog`, `LogBatch`, `LogService.SendLogs`); Wire genera los mensajes y el cliente (`GrpcLogServiceClient`).
+- **`AppLogger`** (común): nivel, tag, mensaje, stacktrace, usuario, versión, flavor y plataforma. Recibe los errores de `AppErrors` (F07) y los eventos que se le pasen con `event()`.
+- **Buffer en Room** (`app_logs`, Room v4 con migración automática, máximo 500) y **envío por lotes de 100** con WorkManager (`LogUploadWorker`): uno pronto cuando hay un error y uno periódico cada hora, con red y backoff.
+- **URL por flavor** (`LOGS_URL`, F07): en dev `http://10.0.2.2:50051` (la PC vista desde el emulador, HTTP/2 sin TLS); en prod `GRPC_LOGS_URL` de `local.properties`. Sin URL no se envía nada.
+- **Servidor de prueba:** `tools/log-server` (Node). `npm install && npm start` y se ven los logs en la consola (y en `logs.jsonl`). `node selftest.mjs` manda uno de prueba.
+- iOS: guarda los logs pero no los envía (el cliente gRPC de Wire usa OkHttp, que es solo de Android/JVM).
+- Tests: `AppLoggerTest` (5).
+
 ## Flavors dev/prod y Sentry (F07)
+
 
 - **`buildConfigField` por flavor** (`androidApp/build.gradle.kts`): `SENTRY_DSN`, `LOGS_URL` (servidor gRPC de G01) y `DEBUG_HUB`. Los valores secretos salen de `local.properties` (`SENTRY_DSN`, o `SENTRY_DSN_DEV`/`SENTRY_DSN_PROD`; `GRPC_LOGS_URL`), nunca de git. Ver `local.properties.example`.
 - **Sentry Android** (`io.sentry:sentry-android`): se inicia en `MainApplication` solo si hay DSN, con `environment` = flavor y `release` = paquete@versión. Sin datos personales (`sendDefaultPii = false`).
