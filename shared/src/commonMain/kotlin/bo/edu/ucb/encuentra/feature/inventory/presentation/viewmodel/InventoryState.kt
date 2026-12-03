@@ -13,7 +13,7 @@ data class CustodyDraft(val place: CustodyPlace, val detail: String = "", val no
 data class InventoryState(
     val loading: Boolean = true,
     val error: String? = null,
-    /** "UCB Sede La Paz" del header. */
+    /** "UCB Sede Cochabamba" del header. */
     val campus: String = "",
     val entries: List<InventoryEntry> = emptyList(),
     val filter: InventoryFilter = InventoryFilter.TODOS,
