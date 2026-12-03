@@ -22,6 +22,8 @@ import bo.edu.ucb.encuentra.core.data.local.entity.CustodyEventEntity
 import bo.edu.ucb.encuentra.core.data.local.entity.FoundItemEntity
 import bo.edu.ucb.encuentra.core.data.local.entity.LostReportEntity
 import bo.edu.ucb.encuentra.core.data.local.entity.MatchEntity
+import bo.edu.ucb.encuentra.core.data.local.entity.PendingWriteEntity
+import bo.edu.ucb.encuentra.core.data.local.dao.PendingWriteDao
 import bo.edu.ucb.encuentra.core.data.local.entity.UserEntity
 
 /**
@@ -37,13 +39,16 @@ import bo.edu.ucb.encuentra.core.data.local.entity.UserEntity
         MatchEntity::class,
         ClaimEntity::class,
         AuditLogEntity::class,
-        AppNotificationEntity::class
+        AppNotificationEntity::class,
+        PendingWriteEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
     autoMigrations = [
         // v2 (V01): found_items.expected_answers y claims.failed_attempts, columnas nuevas con valor por defecto.
-        AutoMigration(from = 1, to = 2)
+        AutoMigration(from = 1, to = 2),
+        // v3 (W01): tabla nueva pending_writes (cola de escrituras pendientes de subir).
+        AutoMigration(from = 2, to = 3)
     ]
 )
 @ColumnTypeConverters(ListConverters::class)
@@ -57,6 +62,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun claimDao(): ClaimDao
     abstract fun auditLogDao(): AuditLogDao
     abstract fun appNotificationDao(): AppNotificationDao
+    abstract fun pendingWriteDao(): PendingWriteDao
+
 
     companion object {
         const val NAME = "ucb_encuentra.db"
