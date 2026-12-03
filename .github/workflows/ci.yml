@@ -51,7 +51,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21' # el emulador de firebase-tools 15 exige Java 21+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -59,4 +59,4 @@ jobs:
         working-directory: firebase/rules-test
         run: npm ci
       - name: Pruebas de reglas
-        run: npx --yes firebase-tools@latest emulators:exec --only firestore --project demo-ucb-encuentra "node --test firebase/rules-test/rules.test.mjs"
+        run: npx --yes firebase-tools@15 emulators:exec --only firestore --project demo-ucb-encuentra "node --test firebase/rules-test/rules.test.mjs"
