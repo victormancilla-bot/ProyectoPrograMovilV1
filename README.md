@@ -249,6 +249,14 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 - Flag `ai_suggestions_enabled` de Remote Config (F08): ahora viene **encendido** por defecto.
 - Tests: `AttributeExtractionTest` (6).
 
+## Dataset de validación del matching (M06)
+
+`MatchingDatasetTest` (commonTest) corre el matching completo (M01 filtros + M02 score + M03 semántica) sobre 8 casos realistas del campus: objetos casi iguales que solo se distinguen por un detalle (sticker, nombre en cinta), otra zona, marca olvidada, fecha fuera del rango, otra subcategoría, otra sede, objeto ya entregado y "ningún candidato correcto".
+
+- Cada caso declara el objeto que debería salir primero (o ninguno).
+- Se exige que **todos** acierten y que la precisión@1 sea ≥ 90 %.
+- Para agregar un caso: sumar un `Case(...)` a la lista; si falla, el mensaje dice cuál salió en su lugar.
+
 ## Matching fase 3: similitud semántica (M03)
 
 
