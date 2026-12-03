@@ -3,32 +3,32 @@
   <groupId>edu.ucb.ds</groupId>
   <artifactId>shared-android</artifactId>
   <versioning>
-    <lastUpdated>20261103044837</lastUpdated>
+    <lastUpdated>20261203083159</lastUpdated>
     <snapshot>
-      <timestamp>20261103.044837</timestamp>
-      <buildNumber>9</buildNumber>
+      <timestamp>20261203.083159</timestamp>
+      <buildNumber>10</buildNumber>
     </snapshot>
     <snapshotVersions>
       <snapshotVersion>
         <classifier>sources</classifier>
         <extension>jar</extension>
-        <value>1.0.0-20261103.044837-9</value>
-        <updated>20261103044837</updated>
-      </snapshotVersion>
-      <snapshotVersion>
-        <extension>module</extension>
-        <value>1.0.0-20261103.044837-9</value>
-        <updated>20261103044837</updated>
+        <value>1.0.0-20261203.083159-10</value>
+        <updated>20261203083159</updated>
       </snapshotVersion>
       <snapshotVersion>
         <extension>pom</extension>
-        <value>1.0.0-20261103.044837-9</value>
-        <updated>20261103044837</updated>
+        <value>1.0.0-20261203.083159-10</value>
+        <updated>20261203083159</updated>
+      </snapshotVersion>
+      <snapshotVersion>
+        <extension>module</extension>
+        <value>1.0.0-20261203.083159-10</value>
+        <updated>20261203083159</updated>
       </snapshotVersion>
       <snapshotVersion>
         <extension>aar</extension>
-        <value>1.0.0-20261103.044837-9</value>
-        <updated>20261103044837</updated>
+        <value>1.0.0-20261203.083159-10</value>
+        <updated>20261203083159</updated>
       </snapshotVersion>
     </snapshotVersions>
   </versioning>
