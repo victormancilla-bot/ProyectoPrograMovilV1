@@ -58,7 +58,11 @@ import bo.edu.ucb.encuentra.core.data.remoteconfig.FirebaseRemoteConfigDataSourc
 import bo.edu.ucb.encuentra.core.data.remoteconfig.RemoteConfigDataSource
 import bo.edu.ucb.encuentra.core.domain.repository.AppConfigRepository
 import bo.edu.ucb.encuentra.core.domain.repository.CapturedPhotosStore
-import bo.edu.ucb.encuentra.core.domain.repository.NoPushToken
+import bo.edu.ucb.encuentra.core.data.push.FcmPushTokenRegistry
+import bo.edu.ucb.encuentra.core.data.push.PushRegistrationSync
+import bo.edu.ucb.encuentra.core.data.push.PushTokenDto
+import bo.edu.ucb.encuentra.core.domain.model.Campus
+
 import bo.edu.ucb.encuentra.core.domain.repository.NotificationRepository
 import bo.edu.ucb.encuentra.core.domain.repository.PreferencesRepository
 import bo.edu.ucb.encuentra.core.domain.repository.PushTokenRegistry
@@ -136,7 +140,18 @@ val coreModule = module {
 
     // Perfil y Ajustes (S07): preferencias en la DataStore de la sesión; el token push lo reemplaza N02.
     single<PreferencesRepository> { DataStorePreferencesRepository(get()) }
-    single<PushTokenRegistry> { NoPushToken }
+    // N02: token FCM por usuario y tópicos (PushMessaging viene de platformModule).
+    single {
+        FcmPushTokenRegistry(
+            messaging = get(),
+            tokens = FirestoreCollection(FirestoreCollection.PUSH_TOKENS, PushTokenDto.serializer()),
+            remoteAuth = get(),
+            allCampuses = Campus.entries.map { it.name },
+            platform = "android-ios",
+            clock = get()
+        )
+    }
+    single<PushTokenRegistry> { get<FcmPushTokenRegistry>() }
 
     // S02: Firebase Auth + users/{uid} en Firestore.
     single<RemoteAuth> { FirebaseRemoteAuth() }
@@ -180,6 +195,7 @@ val coreModule = module {
                     deliverPending = { get<NotificationCenter>().deliverPending() },
                     pending = get<PendingStore>()
                 ),
+                PushRegistrationSync(get()),
                 PhotoUploadSync(
                     foundItemTable = foundItemTable,
                     lostReportTable = get<LostReportDao>().let { LocalTable(it.observeAll(), it::upsertAll) },

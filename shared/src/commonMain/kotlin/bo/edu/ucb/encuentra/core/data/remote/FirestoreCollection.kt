@@ -39,6 +39,10 @@ class FirestoreCollection<D : Any>(
         collection.document(id).set(serializer, dto)
     }
 
+    override suspend fun delete(id: String) {
+        collection.document(id).delete()
+    }
+
     override suspend fun fetch(id: String): D? {
         val snapshot = collection.document(id).get()
         return if (snapshot.exists) snapshot.data(serializer) else null
@@ -55,6 +59,8 @@ class FirestoreCollection<D : Any>(
         const val AUDIT_LOGS = "audit_logs"
         const val FOUND_ITEM_SECRETS = "found_item_secrets"
         const val NOTIFICATIONS = "notifications"
+        const val PUSH_TOKENS = "push_tokens"
+
 
     }
 }

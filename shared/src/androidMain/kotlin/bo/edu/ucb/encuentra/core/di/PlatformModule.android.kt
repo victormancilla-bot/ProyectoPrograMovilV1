@@ -12,6 +12,9 @@ import bo.edu.ucb.encuentra.core.domain.repository.ConnectivityMonitor
 import bo.edu.ucb.encuentra.core.domain.repository.LocalNotifier
 import bo.edu.ucb.encuentra.core.domain.repository.UploadScheduler
 import bo.edu.ucb.encuentra.core.domain.repository.PhotoCodec
+import bo.edu.ucb.encuentra.core.domain.repository.PushMessaging
+import bo.edu.ucb.encuentra.core.push.AndroidPushMessaging
+
 import bo.edu.ucb.encuentra.core.data.AndroidPhotoCodec
 
 import bo.edu.ucb.encuentra.core.scheduler.WorkManagerUploadScheduler
@@ -30,4 +33,6 @@ actual fun platformModule(): Module = module {
     single<UploadScheduler> { WorkManagerUploadScheduler(get()) }
     // H06: fotos reducidas para subir a Firestore.
     single<PhotoCodec> { AndroidPhotoCodec(get()) }
+    // N02: Firebase Cloud Messaging.
+    single<PushMessaging> { AndroidPushMessaging() }
 }
