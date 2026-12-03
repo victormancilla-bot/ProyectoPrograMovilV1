@@ -26,6 +26,10 @@ object RemoteConfigKeys {
     const val TOP_N = "matching_top_n"
     const val MAX_DAYS_TO_FIND = "matching_max_days_to_find"
 
+    // M03 · cuánto pesa la similitud semántica (0 = solo M02, 1 = solo texto) y el proxy de embeddings (N03)
+    const val SEMANTIC_WEIGHT = "matching_semantic_weight"
+    const val SEMANTIC_PROXY_URL = "matching_semantic_proxy_url"
+
     /**
      * Valores por defecto OFFLINE de todos los parámetros. Firebase `setDefaults` reemplaza el mapa completo, por
      * eso se registran todos juntos y en un solo lugar. Deben coincidir con AppConfig.DEFAULT y MatchingConfig.DEFAULT
@@ -43,8 +47,11 @@ object RemoteConfigKeys {
         WEIGHT_DATE to 10.0,
         WEIGHT_TEXT to 20.0,
         TOP_N to 5L,
-        MAX_DAYS_TO_FIND to 30L
+        MAX_DAYS_TO_FIND to 30L,
+        SEMANTIC_WEIGHT to 0.3,
+        SEMANTIC_PROXY_URL to ""
     )
+
 }
 
 /** Lectura de los parámetros ya activados (descargados ahora, guardados de antes o por defecto). */

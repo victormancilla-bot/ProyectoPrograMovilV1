@@ -154,7 +154,18 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 
 - Tests: `ObserveDashboardStatsUseCaseTest` (sin Firebase → Room, Firebase reemplaza a Room al llegar, nodo faltante, actualización en vivo), `DashboardViewModelTest` (sede, contadores, reclamo nuevo sin refrescar, navegación) y `FormatRelativeTest`.
 
+## Matching fase 3: similitud semántica (M03)
+
+- **Solo sobre los candidatos** que ya pasaron el filtro duro de M01 (pocos), nunca sobre todo el inventario.
+- `SemanticSimilarityProvider` con dos implementaciones:
+  - **Local: TF-IDF + coseno** (`TfIdfSimilarity`). Las palabras raras ("pikachu", "xps") pesan más que las comunes; plurales y tildes cuentan como la misma palabra.
+  - **Remota con Ktor** (`KtorSemanticSimilarity`): proxy de embeddings propio (la API key vive en el servidor, nunca en la app). URL en Remote Config `matching_semantic_proxy_url`; vacía = solo local. Si el proxy falla, se usa el local.
+- **Solo texto no sensible:** antes de comparar se quitan CI, tarjetas, teléfonos, correos y nombres (`SensitiveText.redact`).
+- **Mezcla con M02:** `score = (1 − peso) · M02 + peso · semántica · 100`, con `matching_semantic_weight` (por defecto 0.3).
+- Tests: `SemanticMatchingTest` (7, incluye un mini dataset de M06).
+
 ## Idiomas español / inglés (F09)
+
 
 - **Recursos de Compose Multiplatform:** `shared/src/commonMain/composeResources/values/strings.xml` (español, base) y `values-en/strings.xml` (inglés). En las pantallas: `stringResource(Res.string.clave)`.
 - **Idioma de la app** = el elegido en *Perfil → Apariencia e idioma* (S07), aunque el teléfono esté en otro. Se aplica al instante (`LocalAppLocale`, receta oficial de CMP).

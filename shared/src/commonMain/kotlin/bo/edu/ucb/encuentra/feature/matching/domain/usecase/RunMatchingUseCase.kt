@@ -1,5 +1,9 @@
 package bo.edu.ucb.encuentra.feature.matching.domain.usecase
 
+import bo.edu.ucb.encuentra.core.util.safeCall
+import bo.edu.ucb.encuentra.feature.matching.domain.engine.SemanticSimilarityProvider
+import bo.edu.ucb.encuentra.feature.matching.domain.engine.NoSemanticSimilarity
+
 import bo.edu.ucb.encuentra.core.domain.model.AppNotification
 import bo.edu.ucb.encuentra.core.domain.model.FoundItem
 import bo.edu.ucb.encuentra.core.domain.model.LostReport
@@ -28,7 +32,9 @@ import kotlin.time.Clock
 class RunMatchingUseCase(
     private val store: MatchingStore,
     private val configRepository: MatchingConfigRepository,
-    private val clock: Clock
+    private val clock: Clock,
+    /** M03: similitud semántica sobre los candidatos (proxy remoto o TF-IDF local). */
+    private val semantic: (MatchingConfig) -> SemanticSimilarityProvider = { NoSemanticSimilarity }
 ) : MatchingTrigger {
 
     override suspend fun onReportCreated(report: LostReport) = rematch(listOf(report))
@@ -53,7 +59,19 @@ class RunMatchingUseCase(
         if (report.status != ReportStatus.BUSCANDO) return null
         val existing = store.matchesForReport(report.id).associateBy { it.foundItemId }
         val locked = existing.values.filter { it.status != MatchStatus.PROPUESTO }.map { it.foundItemId }.toSet()
-        val ranked = MatchEngine.rank(report, items, config, excluded = locked)
+        val candidates = MatchEngine.candidates(report, items, config, excluded = locked)
+        val similarity = if (candidates.isEmpty() || config.semanticWeight <= 0.0) {
+            emptyMap()
+        } else {
+            safeCall {
+                semantic(config).similarities(
+                    MatchEngine.semanticText(report.title, report.description),
+                    candidates.associate { it.id to MatchEngine.semanticText(it.title, it.description) }
+                )
+            }.getOrDefault(emptyMap())
+        }
+        val ranked = MatchEngine.rank(report, items, config, excluded = locked, semantic = similarity)
+
         val now = clock.now()
 
         val created = mutableListOf<Pair<Match, FoundItem>>()

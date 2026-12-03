@@ -24,6 +24,9 @@ class RemoteConfigMatchingConfigRepository(private val dataSource: RemoteConfigD
         textWeight = double(RemoteConfigKeys.WEIGHT_TEXT),
         minScore = long(RemoteConfigKeys.MATCH_THRESHOLD).toInt(),
         topN = long(RemoteConfigKeys.TOP_N).toInt(),
-        maxDaysToFind = long(RemoteConfigKeys.MAX_DAYS_TO_FIND).toInt()
+        maxDaysToFind = long(RemoteConfigKeys.MAX_DAYS_TO_FIND).toInt(),
+        semanticWeight = double(RemoteConfigKeys.SEMANTIC_WEIGHT),
+        semanticProxyUrl = string(RemoteConfigKeys.SEMANTIC_PROXY_URL).trim()
+
     )
 }
