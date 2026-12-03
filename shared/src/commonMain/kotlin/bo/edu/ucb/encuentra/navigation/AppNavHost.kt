@@ -1,5 +1,6 @@
 package bo.edu.ucb.encuentra.navigation
 
+import bo.edu.ucb.encuentra.core.util.AppEnvironment
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import kotlinx.coroutines.launch
@@ -274,10 +275,14 @@ private fun NavGraphBuilder.appRoutes(navController: NavHostController, getCurre
     guarded<NavRoute.UserRoles>(navController, getCurrentUser) { UserRolesScreen(onNavigateBack = back) }
 
     // Desarrollo
-    guarded<NavRoute.DevMenu>(navController, getCurrentUser) {
-        DevMenuScreen(onNavigate = { route -> navController.navigate(route) })
+    // F07: solo en el flavor dev.
+    if (AppEnvironment.current.debugHub) {
+        guarded<NavRoute.DevMenu>(navController, getCurrentUser) {
+            DevMenuScreen(onNavigate = { route -> navController.navigate(route) })
+        }
+        guarded<NavRoute.DesignSystemDemo>(navController, getCurrentUser) { DesignSystemDemoScreen(onNavigateBack = back) }
     }
-    guarded<NavRoute.DesignSystemDemo>(navController, getCurrentUser) { DesignSystemDemoScreen(onNavigateBack = back) }
+
 }
 
 /**
