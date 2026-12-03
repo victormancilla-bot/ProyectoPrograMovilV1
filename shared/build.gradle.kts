@@ -89,6 +89,10 @@ kotlin {
             // H02: etiquetas de la foto · S06: texto sensible en la foto (ML Kit, en el teléfono)
             implementation(libs.mlkit.image.labeling)
             implementation(libs.mlkit.text.recognition)
+            // H04: mapa del campus y "Mi ubicación"
+            implementation(libs.maps.compose)
+            implementation(libs.play.services.location)
+
             // S02: Google Sign-In (Credential Manager)
 
             implementation(libs.androidx.credentials)

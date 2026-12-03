@@ -38,6 +38,9 @@ sentry = "8.67.0"
 # H02/S06: visión por computadora en el teléfono (modelos incluidos en el APK, sin internet)
 mlkitLabeling = "17.0.9"
 mlkitText = "16.0.1"
+# H04: Google Maps en Compose + ubicación
+mapsCompose = "9.0.1"
+playServicesLocation = "21.4.0"
 detekt = "2.0.0-alpha.6"
 # Design System (proyecto design-system, publicado en ds-repo/)
 ucbDesignSystem = "1.0.0-SNAPSHOT"
@@ -48,6 +51,9 @@ ucb-designsystem = { module = "edu.ucb.ds:shared", version.ref = "ucbDesignSyste
 sentry-android = { module = "io.sentry:sentry-android", version.ref = "sentry" }
 mlkit-image-labeling = { module = "com.google.mlkit:image-labeling", version.ref = "mlkitLabeling" }
 mlkit-text-recognition = { module = "com.google.mlkit:text-recognition", version.ref = "mlkitText" }
+maps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "mapsCompose" }
+play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation" }
+
 
 
 
