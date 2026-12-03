@@ -10,6 +10,9 @@ import bo.edu.ucb.encuentra.core.data.sync.canSync
 import bo.edu.ucb.encuentra.core.domain.model.UserModel
 import bo.edu.ucb.encuentra.core.domain.repository.PhotoCodec
 import bo.edu.ucb.encuentra.core.domain.repository.PhotoFiles
+import bo.edu.ucb.encuentra.core.domain.repository.PhotoRedactor
+import bo.edu.ucb.encuentra.core.domain.model.Category
+
 import bo.edu.ucb.encuentra.core.domain.repository.RemoteAuth
 import bo.edu.ucb.encuentra.core.domain.repository.RemoteSync
 import bo.edu.ucb.encuentra.core.domain.usecase.RestoreSessionUseCase.Companion.DEMO_ID_PREFIX
@@ -37,7 +40,9 @@ class PhotoUploadSync(
     private val originals: RemoteCollection<PhotoDto>,
     private val thumbs: RemoteCollection<PhotoDto>,
     private val reportPhotos: RemoteCollection<PhotoDto>,
-    private val pending: PendingQueue = NoPendingQueue
+    private val pending: PendingQueue = NoPendingQueue,
+    /** S06: la miniatura pública se difumina donde hay datos sensibles. */
+    private val redactor: PhotoRedactor? = null
 ) : RemoteSync {
 
     /** Fotos que no se pudieron leer: no se reintentan en cada cambio de la tabla. */
@@ -75,8 +80,9 @@ class PhotoUploadSync(
             val docId = "${item.id}-$index"
             val bytes = codec.encode(url, ORIGINAL_SIDE, ORIGINAL_QUALITY) ?: return@mapIndexed url.also { unreadable += it }
             save(originals, PhotoRef.FOUND_ITEM_PHOTOS, docId, bytes, PhotoDto(bytes.toPhotoData(), itemId = item.id))
-            if (index == 0) {
-                codec.encode(url, THUMB_SIDE, THUMB_QUALITY)?.let { thumb ->
+            // S06: los documentos (carnet, cédula, tarjetas) NO tienen miniatura pública; el resto, difuminada.
+            if (index == 0 && item.category != Category.DOCUMENTOS) {
+                publicThumbnail(url)?.let { thumb ->
                     save(thumbs, PhotoRef.FOUND_ITEM_THUMBS, item.id, thumb, PhotoDto(thumb.toPhotoData(), itemId = item.id))
                 }
             }
@@ -84,6 +90,14 @@ class PhotoUploadSync(
         }
         return item.copy(photoUrls = refs)
     }
+
+    /** S06: la miniatura difuminada; si el detector no está o falla, NO se publica una sin revisar. */
+    private suspend fun publicThumbnail(url: String): ByteArray? =
+        if (redactor == null) {
+            codec.encode(url, THUMB_SIDE, THUMB_QUALITY)
+        } else {
+            safeCall { redactor.redact(url, THUMB_SIDE, THUMB_QUALITY)?.jpeg }.getOrNull()
+        }
 
     internal suspend fun CoroutineScope.uploadReportPhoto(report: LostReportEntity): LostReportEntity? {
         val url = report.photoUrl ?: return null

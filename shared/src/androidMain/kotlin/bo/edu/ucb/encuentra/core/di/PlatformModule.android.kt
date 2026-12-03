@@ -21,6 +21,9 @@ import bo.edu.ucb.encuentra.core.logs.NoLogSender
 import bo.edu.ucb.encuentra.core.scheduler.WorkManagerLogScheduler
 import bo.edu.ucb.encuentra.core.util.AppEnvironment
 import bo.edu.ucb.encuentra.core.vision.MlKitImageAnalyzer
+import bo.edu.ucb.encuentra.core.vision.MlKitPhotoRedactor
+import bo.edu.ucb.encuentra.core.domain.repository.PhotoRedactor
+
 import bo.edu.ucb.encuentra.feature.foundform.domain.ai.ImageAnalyzer
 
 
@@ -50,4 +53,6 @@ actual fun platformModule(): Module = module {
     single<LogUploadScheduler> { WorkManagerLogScheduler(get()) }
     // H02: ML Kit Image Labeling.
     single<ImageAnalyzer> { MlKitImageAnalyzer(get()) }
+    // S06: texto sensible difuminado en la miniatura pública.
+    single<PhotoRedactor> { MlKitPhotoRedactor(get()) }
 }

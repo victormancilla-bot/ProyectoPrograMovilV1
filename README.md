@@ -154,7 +154,16 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 
 - Tests: `ObserveDashboardStatsUseCaseTest` (sin Firebase → Room, Firebase reemplaza a Room al llegar, nodo faltante, actualización en vivo), `DashboardViewModelTest` (sede, contadores, reclamo nuevo sin refrescar, navegación) y `FormatRelativeTest`.
 
+## Privacidad de fotos: datos sensibles difuminados (S06)
+
+- La **miniatura pública** del catálogo se arma recién después de leer el texto de la foto con **ML Kit Text Recognition** (Android, sin internet) y **pixelar** las líneas con CI, tarjetas, teléfonos, correos o nombres (`SensitiveRegions` + `SensitiveText`, código común).
+- El **original** queda solo para el staff (H06/S04). Los **documentos** (carnet, cédula, tarjetas) no tienen miniatura pública.
+- Si el detector falla, no se publica una foto sin revisar. iOS: no sube fotos (fallback manual).
+- Política completa: [`docs/MODERACION_FOTOS.md`](docs/MODERACION_FOTOS.md).
+- Tests: `PhotoPrivacyTest` (4).
+
 ## Atributos con visión por computadora (H02)
+
 
 - **La IA sugiere, el staff confirma.** Al abrir "Registrar objeto" con fotos, la primera foto se analiza y se precargan **categoría, subcategoría y color** con el chip "Sugerido por IA · 87 %". El staff los cambia si hace falta ("Corregido por el staff"). Nada se guarda sin que el staff toque "Registrar".
 - **Android:** ML Kit Image Labeling (modelo dentro del APK, funciona sin internet) → `LabelMapper` traduce las etiquetas en inglés ("Mobile phone", "Backpack"…) a nuestras subcategorías.

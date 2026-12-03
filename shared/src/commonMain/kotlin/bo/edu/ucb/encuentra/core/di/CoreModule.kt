@@ -33,6 +33,8 @@ import bo.edu.ucb.encuentra.core.data.photos.PhotoUploadSync
 import bo.edu.ucb.encuentra.core.data.photos.RemotePhotoLoader
 import bo.edu.ucb.encuentra.core.domain.repository.PhotoCodec
 import bo.edu.ucb.encuentra.core.domain.repository.PhotoFiles
+import bo.edu.ucb.encuentra.core.domain.repository.PhotoRedactor
+
 import bo.edu.ucb.encuentra.core.presentation.platformFileSystem
 
 import bo.edu.ucb.encuentra.core.data.sync.PendingStore
@@ -208,7 +210,8 @@ val coreModule = module {
                     originals = photoCollection(PhotoRef.FOUND_ITEM_PHOTOS),
                     thumbs = photoCollection(PhotoRef.FOUND_ITEM_THUMBS),
                     reportPhotos = photoCollection(PhotoRef.REPORT_PHOTOS),
-                    pending = get<PendingStore>()
+                    pending = get<PendingStore>(),
+                    redactor = getOrNull<PhotoRedactor>()
                 )
             )
         )
