@@ -7,7 +7,8 @@ enum class ThemeMode(val label: String) {
     OSCURO("Oscuro")
 }
 
-/** Idioma elegido (S07). Los textos en inglés llegan con F09 (Localise). */
+/** Idioma elegido (S07). F09: textos en `composeResources/values` (es) y `values-en` (en), sincronizados con Localise. */
+
 enum class AppLanguage(val tag: String, val label: String) {
     ES("es", "Español"),
     EN("en", "English")

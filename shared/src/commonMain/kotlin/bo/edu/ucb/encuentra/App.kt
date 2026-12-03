@@ -3,6 +3,10 @@ package bo.edu.ucb.encuentra
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
+import bo.edu.ucb.encuentra.core.presentation.LocalAppLocale
+
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,19 +64,36 @@ fun App(
         ready = true
     }
 
+    // F09: idioma elegido en el Perfil (S07); key() recompone todo al cambiarlo.
+    CompositionLocalProvider(LocalAppLocale provides devicePrefs.language.tag) {
+        key(devicePrefs.language) {
+            AppContent(darkTheme, config.maintenanceMode, config.supportContact, retrying, ready) {
+                scope.launch {
+                    retrying = true
+                    refreshConfig(force = true)
+                    retrying = false
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppContent(
+    darkTheme: Boolean,
+    maintenance: Boolean,
+    supportContact: String,
+    retrying: Boolean,
+    ready: Boolean,
+    onRetry: () -> Unit
+) {
     UcbEncuentraTheme(darkTheme = darkTheme) {
         when {
             // La oficina puede apagar la app desde la consola (maintenance_mode) sin publicar una versión.
-            config.maintenanceMode -> MaintenanceScreen(
-                supportContact = config.supportContact,
+            maintenance -> MaintenanceScreen(
+                supportContact = supportContact,
                 retrying = retrying,
-                onRetry = {
-                    scope.launch {
-                        retrying = true
-                        refreshConfig(force = true)
-                        retrying = false
-                    }
-                }
+                onRetry = onRetry
             )
             // La navegación arranca recién con la sesión restaurada: así el guard decide Login u home del rol.
             ready -> AppNavHost()
