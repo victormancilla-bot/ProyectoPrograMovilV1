@@ -12,7 +12,10 @@ import bo.edu.ucb.encuentra.core.data.remote.dto.MatchDto
 import bo.edu.ucb.encuentra.core.data.remote.dto.auditKey
 import bo.edu.ucb.encuentra.core.data.remote.dto.toDto
 import bo.edu.ucb.encuentra.core.data.remote.dto.toEntity
+import bo.edu.ucb.encuentra.core.domain.model.ClaimStatus
+import bo.edu.ucb.encuentra.core.domain.model.ItemStatus
 import bo.edu.ucb.encuentra.core.domain.model.UserModel
+
 import bo.edu.ucb.encuentra.core.domain.repository.RemoteAuth
 import bo.edu.ucb.encuentra.core.domain.repository.RemoteSync
 import bo.edu.ucb.encuentra.core.domain.usecase.RestoreSessionUseCase.Companion.DEMO_ID_PREFIX
@@ -54,7 +57,10 @@ class FirestoreActivitySync(
             launch { runLogged("claims") { claimsSync(signedIn).run() } }
             launch { runLogged("matches") { matchesSync(signedIn).run() } }
             launch { runLogged("audit_logs") { syncAudit(signedIn) } }
-            if (signedIn.role.isStaff) launch { runLogged("found_item_secrets") { syncSecrets() } }
+            if (signedIn.role.isStaff) {
+                launch { runLogged("found_item_secrets") { syncSecrets() } }
+                launch { runLogged("claimed_items") { markClaimedItems() } }
+            }
         }
     }
 
@@ -144,6 +150,19 @@ class FirestoreActivitySync(
         }
     }
 
+    /**
+     * S04 · El estudiante ya no escribe `found_items`: cuando a este teléfono del staff le llega un reclamo abierto de
+     * un objeto que sigue DISPONIBLE, lo marca RECLAMADO (como hacía CreateClaimUseCase en el teléfono del estudiante)
+     * y L06 lo sube. Si el reclamo se rechaza, V02 lo devuelve a DISPONIBLE y ya no hay reclamo abierto: sin bucles.
+     */
+    internal suspend fun markClaimedItems() {
+        claimTable.rows.combine(foundItemTable.rows) { claims, items ->
+            val claimed = claims.filter { it.status in OPEN_CLAIMS }.mapTo(mutableSetOf()) { it.foundItemId }
+            items.filter { it.status == ItemStatus.DISPONIBLE && it.id in claimed }
+                .map { it.copy(status = ItemStatus.RECLAMADO) }
+        }.collect { toClaim -> if (toClaim.isNotEmpty()) foundItemTable.upsertAll(toClaim) }
+    }
+
     private suspend fun runLogged(name: String, block: suspend () -> Unit) {
         safeCall { block() }.onFailure { println("$TAG: se detuvo la sincronización de $name: ${it.message}") }
     }
@@ -156,6 +175,7 @@ class FirestoreActivitySync(
         const val CLAIMANT_FIELD = "claimantId"
         const val OWNER_FIELD = "ownerId"
         const val TAG = "UcbSync"
+        val OPEN_CLAIMS = setOf(ClaimStatus.PENDIENTE, ClaimStatus.EN_VERIFICACION, ClaimStatus.APROBADO)
     }
 }
 
