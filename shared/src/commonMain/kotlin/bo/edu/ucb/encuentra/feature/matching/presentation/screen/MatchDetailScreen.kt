@@ -1,5 +1,8 @@
 package bo.edu.ucb.encuentra.feature.matching.presentation.screen
 
+import edu.ucb.ds.theme.primaryDark
+import edu.ucb.ds.components.header.HeaderContent
+import edu.ucb.ds.components.header.headerGradient
 import org.jetbrains.compose.resources.stringResource
 import bo.edu.ucb.encuentra.resources.Res
 import bo.edu.ucb.encuentra.resources.*
@@ -193,7 +196,7 @@ private fun DetailBody(detail: MatchDetail, state: MatchDetailState, onEvent: (M
 @Composable
 private fun Hero(detail: MatchDetail, onBack: () -> Unit) {
     val colors = UcbEncuentraTheme.colors
-    Box(Modifier.fillMaxWidth().height(280.dp).background(colors.primary)) {
+    Box(Modifier.fillMaxWidth().height(280.dp).headerGradient(colors.primaryDark, colors.primary)) {
         val photo = detail.item.photoUrl
         if (photo != null) {
             AsyncImage(
@@ -206,7 +209,7 @@ private fun Hero(detail: MatchDetail, onBack: () -> Unit) {
             Icon(
                 detail.item.subcategory.category.icon(),
                 contentDescription = stringResource(Res.string.sin_foto),
-                tint = colors.onPrimary.copy(alpha = 0.25f),
+                tint = HeaderContent.copy(alpha = 0.25f),
                 modifier = Modifier.align(Alignment.Center).size(120.dp)
             )
         }
@@ -220,16 +223,16 @@ private fun Hero(detail: MatchDetail, onBack: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(DsIcons.ArrowBack, contentDescription = stringResource(Res.string.volver), tint = colors.onPrimary)
+                Icon(DsIcons.ArrowBack, contentDescription = stringResource(Res.string.volver), tint = HeaderContent)
             }
-            AppTitle(stringResource(Res.string.detalle_de_hallazgo), color = colors.onPrimary)
+            AppTitle(stringResource(Res.string.detalle_de_hallazgo), color = HeaderContent)
         }
         Column(
             Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 44.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             ScoreBadge(score = detail.score, size = 72.dp)
-            AppOverline(stringResource(Res.string.parecido), color = colors.onPrimary)
+            AppOverline(stringResource(Res.string.parecido), color = HeaderContent)
         }
     }
 }

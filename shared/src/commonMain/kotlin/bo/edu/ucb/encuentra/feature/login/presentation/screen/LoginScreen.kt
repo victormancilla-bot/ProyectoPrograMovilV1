@@ -1,5 +1,6 @@
 package bo.edu.ucb.encuentra.feature.login.presentation.screen
 
+import edu.ucb.ds.components.header.HeaderContent
 import org.jetbrains.compose.resources.stringResource
 import bo.edu.ucb.encuentra.resources.*
 import androidx.compose.foundation.Image
@@ -122,7 +123,7 @@ private fun InstitutionalHeader() {
             )
             AppHeading(
                 text = stringResource(Res.string.ucb_encuentra),
-                color = UcbEncuentraTheme.colors.onPrimary,
+                color = HeaderContent,
                 textAlign = TextAlign.Center
             )
         }
