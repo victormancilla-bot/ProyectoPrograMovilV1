@@ -154,7 +154,14 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 
 - Tests: `ObserveDashboardStatsUseCaseTest` (sin Firebase → Room, Firebase reemplaza a Room al llegar, nodo faltante, actualización en vivo), `DashboardViewModelTest` (sede, contadores, reclamo nuevo sin refrescar, navegación) y `FormatRelativeTest`.
 
+## Sede Cochabamba
+
+- La app funciona en la **UCB Sede Cochabamba (Campus Tupuraya)**: `Campus.DEFAULT = COCHABAMBA` para las cuentas nuevas, datos de prueba en Cochabamba y mapa del campus centrado en Tupuraya.
+- Los teléfonos que ya tenían datos de La Paz los corrigen solos al abrir la app (`DatabaseSeeder`), y las cuentas de Google creadas con el valor anterior pasan a Cochabamba.
+- Tópico de push del staff: `staff-cochabamba`.
+
 ## iOS (Q07)
+
 
 - La app iOS usa el mismo código común (Compose Multiplatform). **No se puede compilar desde Windows**: pasos para una Mac y estado de cada punto en [`docs/IOS.md`](docs/IOS.md).
 - Hechos para iOS: notificaciones locales (UNUserNotificationCenter), permisos de notificaciones y cámara, textos de permisos en `Info.plist` y **una pantalla nativa SwiftUI** ("Cómo funciona") embebida en Compose con `UIKitViewController`.
@@ -236,9 +243,9 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 
 
 - **Token por usuario:** al iniciar sesión con cuenta UCB se guarda en `push_tokens/{token}` (con su `userId`); al cerrar sesión se borra (`deleteToken`) y el teléfono sale de los tópicos.
-- **Tópicos:** `estudiante` para los estudiantes; `staff` y `staff-<sede>` (por ejemplo `staff-la_paz`) para el staff y el admin.
+- **Tópicos:** `estudiante` para los estudiantes; `staff` y `staff-<sede>` (por ejemplo `staff-cochabamba`) para el staff y el admin.
 - **`UcbMessagingService`**: con la app abierta, el push pasa por el centro de notificaciones (queda en la Bandeja y se muestra). Con la app en segundo plano lo muestra el sistema y, al tocarlo, se abre el deep link del dato `link`.
-- **Probar desde la consola de Firebase:** *Messaging → Nueva campaña → Notificaciones*, destino **tópico** `estudiante` (o `staff-la_paz`) y, en *Opciones adicionales → Datos personalizados*, `link` = `ucbencuentra://match/<id>` y `type` = `NEW_MATCH`.
+- **Probar desde la consola de Firebase:** *Messaging → Nueva campaña → Notificaciones*, destino **tópico** `estudiante` (o `staff-cochabamba`) y, en *Opciones adicionales → Datos personalizados*, `link` = `ucbencuentra://match/<id>` y `type` = `NEW_MATCH`.
 - Solo se aceptan links `ucbencuentra://`. Sin servidor (plan Spark) no se manda push automático: los avisos de la app viajan por el Plan B de N03.
 - **iOS:** necesita APNs (cuenta de Apple Developer y una Mac). Mientras tanto, iOS recibe los avisos por N03.
 - Tests: `FcmPushTest` (6).
