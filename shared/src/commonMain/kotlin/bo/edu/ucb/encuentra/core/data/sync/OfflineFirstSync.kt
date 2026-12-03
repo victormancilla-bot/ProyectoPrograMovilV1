@@ -22,6 +22,10 @@ interface RemoteCollection<D> {
 
     /** Escribe el documento. Puede quedar suspendido sin conexión hasta que el servidor lo confirme. */
     suspend fun push(id: String, dto: D)
+
+    /** H06: lee un documento suelto (fotos). null si no existe o no se pudo leer. */
+    suspend fun fetch(id: String): D? = null
+
 }
 
 /**
