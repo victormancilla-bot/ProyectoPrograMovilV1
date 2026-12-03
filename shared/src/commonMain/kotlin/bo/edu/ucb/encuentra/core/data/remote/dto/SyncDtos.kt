@@ -2,6 +2,8 @@ package bo.edu.ucb.encuentra.core.data.remote.dto
 
 import bo.edu.ucb.encuentra.core.data.local.entity.FoundItemEntity
 import bo.edu.ucb.encuentra.core.data.local.entity.LostReportEntity
+import bo.edu.ucb.encuentra.core.data.photos.PhotoRef
+
 import bo.edu.ucb.encuentra.core.domain.model.Campus
 import bo.edu.ucb.encuentra.core.domain.model.CampusZone
 import bo.edu.ucb.encuentra.core.domain.model.Category
@@ -172,7 +174,9 @@ data class PublicFoundItemDto(
     val status: String = "",
     val controlQuestions: List<String> = emptyList(),
     val retentionUntil: Long = 0,
-    val createdAt: Long = 0
+    val createdAt: Long = 0,
+    /** H06: referencia a la miniatura pública (`found_item_thumbs/{id}`), si el objeto tiene fotos subidas. */
+    val thumbnail: String? = null
 )
 
 fun FoundItemEntity.toPublicDto() = PublicFoundItemDto(
@@ -185,7 +189,8 @@ fun FoundItemEntity.toPublicDto() = PublicFoundItemDto(
     status = status.name,
     controlQuestions = controlQuestions,
     retentionUntil = retentionUntil,
-    createdAt = createdAt
+    createdAt = createdAt,
+    thumbnail = if (photoUrls.any(PhotoRef::isRemote)) PhotoRef.of(PhotoRef.FOUND_ITEM_THUMBS, id) else null
 )
 
 /** Objeto visto por un estudiante: los campos privados quedan vacíos (o los que ya tenía la fila local). */
@@ -205,7 +210,7 @@ fun PublicFoundItemDto.toEntity(id: String, local: FoundItemEntity? = null): Fou
         custodyPlace = local?.custodyPlace ?: CustodyPlace.OFICINA,
         custodyDetail = local?.custodyDetail.orEmpty(),
         status = ItemStatus.valueOf(status),
-        photoUrls = local?.photoUrls.orEmpty(),
+        photoUrls = local?.photoUrls?.takeIf { it.isNotEmpty() } ?: listOfNotNull(thumbnail),
         controlQuestions = controlQuestions,
         registeredBy = local?.registeredBy ?: PUBLIC_REGISTRAR,
         retentionUntil = retentionUntil,
