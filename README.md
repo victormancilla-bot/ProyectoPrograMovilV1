@@ -154,7 +154,14 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 
 - Tests: `ObserveDashboardStatsUseCaseTest` (sin Firebase → Room, Firebase reemplaza a Room al llegar, nodo faltante, actualización en vivo), `DashboardViewModelTest` (sede, contadores, reclamo nuevo sin refrescar, navegación) y `FormatRelativeTest`.
 
+## iOS (Q07)
+
+- La app iOS usa el mismo código común (Compose Multiplatform). **No se puede compilar desde Windows**: pasos para una Mac y estado de cada punto en [`docs/IOS.md`](docs/IOS.md).
+- Hechos para iOS: notificaciones locales (UNUserNotificationCenter), permisos de notificaciones y cámara, textos de permisos en `Info.plist` y **una pantalla nativa SwiftUI** ("Cómo funciona") embebida en Compose con `UIKitViewController`.
+- Con fallback: cámara y galería, compartir CSV, mapa, IA de visión, push (APNs) y envío de logs.
+
 ## Ubicación con Google Maps (H04)
+
 
 - **Mapa del campus** en el paso 3 del reporte ("¿Dónde lo perdiste?") y en "Registrar objeto": botón **Marcar en el mapa** debajo de la lista de zonas. Las zonas del campus aparecen como marcadores; tocar el mapa (o una zona) pone el pin. Con el botón **Mi ubicación** se usa el GPS.
 - Se guarda **latitud/longitud + la zona más cercana** (`CampusMap.nearestZone`; a más de 120 m de toda zona → "Otro lugar"). La zona sigue siendo lo que usa el matching.
