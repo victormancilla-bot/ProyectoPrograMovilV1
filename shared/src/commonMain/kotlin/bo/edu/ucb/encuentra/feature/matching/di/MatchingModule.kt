@@ -13,6 +13,10 @@ import bo.edu.ucb.encuentra.feature.matching.domain.usecase.ObserveMatchDetailUs
 import bo.edu.ucb.encuentra.feature.matching.domain.usecase.ObserveMyMatchesUseCase
 import bo.edu.ucb.encuentra.feature.matching.domain.usecase.RejectMatchUseCase
 import bo.edu.ucb.encuentra.feature.matching.domain.usecase.RunMatchingUseCase
+import bo.edu.ucb.encuentra.feature.matching.data.KtorSemanticSimilarity
+import bo.edu.ucb.encuentra.feature.matching.domain.engine.FallbackSemanticSimilarity
+import io.ktor.client.HttpClient
+
 import bo.edu.ucb.encuentra.feature.matching.presentation.viewmodel.MatchDetailViewModel
 import bo.edu.ucb.encuentra.feature.matching.presentation.viewmodel.MatchListViewModel
 import bo.edu.ucb.encuentra.core.domain.vo.ItemId
@@ -26,7 +30,15 @@ val matchingModule = module {
     // Matching (M01-M02): lo llaman el envío del reporte (L04), el registro de hallazgos (H03) y "No es mío".
     single<MatchingConfigRepository> { RemoteConfigMatchingConfigRepository(get()) }
     single<MatchingStore> { RoomMatchingStore(get(), get(), get(), get()) }
-    single<MatchingTrigger> { RunMatchingUseCase(get(), get(), get()) }
+    // M03: proxy de similitud si Remote Config trae su URL; si no (o si falla), TF-IDF local.
+    single<MatchingTrigger> {
+        val http = HttpClient()
+        RunMatchingUseCase(get(), get(), get()) { config ->
+            FallbackSemanticSimilarity(
+                remote = config.semanticProxyUrl.takeIf { it.isNotBlank() }?.let { KtorSemanticSimilarity(http, it) }
+            )
+        }
+    }
     singleOf(::RejectMatchUseCase)
     single<MatchRepository> { MatchRepositoryImpl(get(), get(), get(), get()) }
     singleOf(::ObserveMyMatchesUseCase)

@@ -15,7 +15,11 @@ data class MatchingConfig(
     /** Máximo de candidatos que se proponen por reporte (los mejores). */
     val topN: Int = 5,
     /** Días después del final del rango de pérdida en los que todavía puede aparecer el objeto. */
-    val maxDaysToFind: Int = 30
+    val maxDaysToFind: Int = 30,
+    /** M03: parte del score final que viene de la similitud semántica (0–1). El resto es el score de M02. */
+    val semanticWeight: Double = 0.3,
+    /** M03: proxy de embeddings (servidor propio, nunca la API key en la app). Vacío = solo cálculo local. */
+    val semanticProxyUrl: String = ""
 ) {
     val totalWeight: Double get() = colorWeight + brandWeight + zoneWeight + dateWeight + textWeight
 
@@ -26,7 +30,9 @@ data class MatchingConfig(
         return copy(
             minScore = minScore.coerceIn(0, 100),
             topN = topN.coerceAtLeast(1),
-            maxDaysToFind = maxDaysToFind.coerceAtLeast(0)
+            maxDaysToFind = maxDaysToFind.coerceAtLeast(0),
+            semanticWeight = if (semanticWeight.isNaN()) DEFAULT.semanticWeight else semanticWeight.coerceIn(0.0, 1.0)
+
         )
     }
 

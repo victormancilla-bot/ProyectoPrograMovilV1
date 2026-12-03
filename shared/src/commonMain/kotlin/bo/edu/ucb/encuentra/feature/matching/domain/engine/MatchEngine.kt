@@ -51,17 +51,39 @@ object MatchEngine {
         report: LostReport,
         items: List<FoundItem>,
         config: MatchingConfig = MatchingConfig.DEFAULT,
-        excluded: Set<ItemId> = emptySet()
+        excluded: Set<ItemId> = emptySet(),
+        semantic: Map<ItemId, Double> = emptyMap()
     ): List<Pair<FoundItem, Int>> =
-        items.asSequence()
-            .filter { it.id !in excluded && isCandidate(report, it, config) }
-            .map { it to score(report, it, config) }
+        candidates(report, items, config, excluded).asSequence()
+            .map { it to combine(score(report, it, config), semantic[it.id], config.semanticWeight) }
             .filter { (_, score) -> score >= config.minScore }
             .sortedWith(compareByDescending<Pair<FoundItem, Int>> { it.second }.thenByDescending { it.first.foundAt })
             .take(config.topN)
             .toList()
 
+    /** Los que pasan el filtro duro y no fueron descartados: sobre estos (pocos) corre la similitud semántica (M03). */
+    fun candidates(
+        report: LostReport,
+        items: List<FoundItem>,
+        config: MatchingConfig = MatchingConfig.DEFAULT,
+        excluded: Set<ItemId> = emptySet()
+    ): List<FoundItem> = items.filter { it.id !in excluded && isCandidate(report, it, config) }
+
+    /**
+     * M03 · Mezcla el score de M02 con la similitud semántica: `(1 - peso) * M02 + peso * semántica * 100`.
+     * Sin similitud para ese objeto (o peso 0), queda el de M02.
+     */
+    fun combine(m02: Int, semantic: Double?, weight: Double): Int {
+        if (semantic == null || weight <= 0.0) return m02
+        val mixed = (1 - weight) * m02 + weight * semantic.coerceIn(0.0, 1.0) * 100
+        return floor(mixed + 1e-9).toInt().coerceIn(0, 100)
+    }
+
+    /** Texto que se compara en M03: qué es + descripción (sin color ni marca, que ya puntúan en M02). */
+    fun semanticText(title: String, description: String) = "$title. $description"
+
     /** Al registrar un hallazgo: qué reportes podrían ser de ese objeto (luego se re-rankea cada uno). */
+
     fun candidateReports(item: FoundItem, reports: List<LostReport>, config: MatchingConfig = MatchingConfig.DEFAULT) =
         reports.filter { isCandidate(it, item, config) }
 
