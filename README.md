@@ -154,7 +154,18 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 
 - Tests: `ObserveDashboardStatsUseCaseTest` (sin Firebase → Room, Firebase reemplaza a Room al llegar, nodo faltante, actualización en vivo), `DashboardViewModelTest` (sede, contadores, reclamo nuevo sin refrescar, navegación) y `FormatRelativeTest`.
 
+## Push con Firebase Cloud Messaging (N02)
+
+- **Token por usuario:** al iniciar sesión con cuenta UCB se guarda en `push_tokens/{token}` (con su `userId`); al cerrar sesión se borra (`deleteToken`) y el teléfono sale de los tópicos.
+- **Tópicos:** `estudiante` para los estudiantes; `staff` y `staff-<sede>` (por ejemplo `staff-la_paz`) para el staff y el admin.
+- **`UcbMessagingService`**: con la app abierta, el push pasa por el centro de notificaciones (queda en la Bandeja y se muestra). Con la app en segundo plano lo muestra el sistema y, al tocarlo, se abre el deep link del dato `link`.
+- **Probar desde la consola de Firebase:** *Messaging → Nueva campaña → Notificaciones*, destino **tópico** `estudiante` (o `staff-la_paz`) y, en *Opciones adicionales → Datos personalizados*, `link` = `ucbencuentra://match/<id>` y `type` = `NEW_MATCH`.
+- Solo se aceptan links `ucbencuentra://`. Sin servidor (plan Spark) no se manda push automático: los avisos de la app viajan por el Plan B de N03.
+- **iOS:** necesita APNs (cuenta de Apple Developer y una Mac). Mientras tanto, iOS recibe los avisos por N03.
+- Tests: `FcmPushTest` (6).
+
 ## Avisos entre teléfonos, Plan B del push (N03)
+
 
 - **Sin Cloud Functions** (plan Spark): los avisos para otra persona se guardan en `notifications/{id}` de Firestore (`FirestoreNotificationOutbox`, desde el `NotificationCenter` de N01). El teléfono del destinatario escucha **sus** avisos (`NotificationSync`), los guarda en Room y los muestra como notificación local (respeta las preferencias de S07).
 - **Disparadores cubiertos:**
