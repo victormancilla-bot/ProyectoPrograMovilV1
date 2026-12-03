@@ -23,7 +23,12 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.UcbEncuentra">
+        <!-- F07: Sentry se inicia a mano en MainApplication con el DSN del flavor. -->
+        <meta-data
+            android:name="io.sentry.auto-init"
+            android:value="false" />
         <!-- Valor desde local.properties (MAPS_API_KEY), ver androidApp/build.gradle.kts -->
+
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="${MAPS_API_KEY}" />
