@@ -78,7 +78,9 @@ class RunMatchingUseCase(
     }
 
     private fun notificationFor(report: LostReport, count: Int, best: Match, item: FoundItem) = AppNotification(
-        id = ItemId.generate(),
+        // N03: id fijo por coincidencia: si el teléfono del staff y el del estudiante calculan la misma, llega un solo aviso.
+        id = ItemId("n-match-${best.id.value}"),
+
         userId = report.ownerId,
         type = NotificationType.NEW_MATCH,
         title = if (count == 1) "1 coincidencia nueva" else "$count coincidencias nuevas",
