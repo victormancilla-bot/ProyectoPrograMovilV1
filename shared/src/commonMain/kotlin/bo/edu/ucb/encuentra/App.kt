@@ -17,6 +17,8 @@ import bo.edu.ucb.encuentra.core.domain.usecase.ObserveDevicePreferencesUseCase
 import bo.edu.ucb.encuentra.core.domain.usecase.RefreshAppConfigUseCase
 import bo.edu.ucb.encuentra.core.domain.usecase.RestoreSessionUseCase
 import bo.edu.ucb.encuentra.core.presentation.MaintenanceScreen
+import bo.edu.ucb.encuentra.core.presentation.RemotePhotosImageLoader
+
 import bo.edu.ucb.encuentra.core.presentation.SplashScreen
 import bo.edu.ucb.encuentra.navigation.AppNavHost
 import edu.ucb.ds.components.states.LoadingState
@@ -45,6 +47,8 @@ fun App(
         ThemeMode.OSCURO -> true
     }
     val scope = rememberCoroutineScope()
+    // H06: Coil sabe cargar las fotos guardadas en Firestore (fsphoto://).
+    RemotePhotosImageLoader()
 
     LaunchedEffect(Unit) {
         // F08: la configuración remota se pide al abrir la app, en paralelo. Sin internet o sin Firebase se sigue

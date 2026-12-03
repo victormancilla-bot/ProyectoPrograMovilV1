@@ -11,6 +11,9 @@ import bo.edu.ucb.encuentra.core.data.local.getRoomDatabase
 import bo.edu.ucb.encuentra.core.domain.repository.ConnectivityMonitor
 import bo.edu.ucb.encuentra.core.domain.repository.LocalNotifier
 import bo.edu.ucb.encuentra.core.domain.repository.UploadScheduler
+import bo.edu.ucb.encuentra.core.domain.repository.PhotoCodec
+import bo.edu.ucb.encuentra.core.data.AndroidPhotoCodec
+
 import bo.edu.ucb.encuentra.core.scheduler.WorkManagerUploadScheduler
 
 import org.koin.core.module.Module
@@ -25,4 +28,6 @@ actual fun platformModule(): Module = module {
     single<ConnectivityMonitor> { AndroidConnectivityMonitor(get()) }
     // W01: subida diferida con WorkManager.
     single<UploadScheduler> { WorkManagerUploadScheduler(get()) }
+    // H06: fotos reducidas para subir a Firestore.
+    single<PhotoCodec> { AndroidPhotoCodec(get()) }
 }

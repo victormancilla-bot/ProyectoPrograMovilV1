@@ -172,7 +172,33 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // H06 · Fotos (Plan B sin Storage): JPEG reducido en base64, menos de ~650 KB por documento.
+    function validPhoto(d) {
+      return d.keys().hasOnly(['data', 'ownerId', 'itemId']) && d.data is string
+          && d.data.size() > 0 && d.data.size() < 900000;
+    }
+
+    // Originales de los objetos encontrados: solo staff (S04/S06).
+    match /found_item_photos/{photoId} {
+      allow read: if isStaff();
+      allow write: if isStaff() && validPhoto(request.resource.data);
+    }
+
+    // Miniatura (primera foto, 320 px) para el catálogo: la ve toda cuenta UCB.
+    match /found_item_thumbs/{itemId} {
+      allow read: if isUcb();
+      allow write: if isStaff() && validPhoto(request.resource.data);
+    }
+
+    // Foto de referencia del reporte: el dueño y el staff.
+    match /report_photos/{reportId} {
+      allow read: if isUcb() && (resource.data.ownerId == request.auth.uid || isStaff());
+      allow write: if isUcb() && request.resource.data.ownerId == request.auth.uid
+                   && validPhoto(request.resource.data);
+    }
+
     // L06b · Respuestas esperadas de las preguntas de control: solo el staff (el estudiante nunca las ve).
+
     match /found_item_secrets/{itemId} {
       allow read, write: if isStaff();
     }

@@ -39,6 +39,12 @@ class FirestoreCollection<D : Any>(
         collection.document(id).set(serializer, dto)
     }
 
+    override suspend fun fetch(id: String): D? {
+        val snapshot = collection.document(id).get()
+        return if (snapshot.exists) snapshot.data(serializer) else null
+    }
+
+
     companion object {
         const val LOST_REPORTS = "lost_reports"
         const val FOUND_ITEMS = "found_items"
