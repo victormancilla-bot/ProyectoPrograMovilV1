@@ -1,6 +1,9 @@
 package bo.edu.ucb.encuentra.core.data.sync
 
 import bo.edu.ucb.encuentra.core.data.local.dao.AuditLogDao
+import bo.edu.ucb.encuentra.core.data.local.dao.AppNotificationDao
+import bo.edu.ucb.encuentra.core.data.remote.dto.NotificationDto
+
 import bo.edu.ucb.encuentra.core.data.local.dao.ClaimDao
 import bo.edu.ucb.encuentra.core.data.local.dao.FoundItemDao
 import bo.edu.ucb.encuentra.core.data.local.dao.LostReportDao
@@ -32,7 +35,8 @@ class FirestoreUploaders(
     private val claimDao: ClaimDao,
     private val matchDao: MatchDao,
     private val auditLogDao: AuditLogDao,
-    private val photoFiles: PhotoFiles
+    private val photoFiles: PhotoFiles,
+    private val notificationDao: AppNotificationDao
 ) {
     fun all(): Map<String, PendingUploader> = mapOf(
         FirestoreCollection.LOST_REPORTS to upload(lostReports) { lostReportDao.getById(it)?.toDto() },
@@ -47,6 +51,8 @@ class FirestoreUploaders(
         FirestoreCollection.AUDIT_LOGS to upload(auditLogs) { key ->
             auditLogDao.observeAll().first().firstOrNull { it.auditKey() == key }?.toDto()
         },
+        // N03: avisos (los propios y los enviados a otras personas).
+        FirestoreCollection.NOTIFICATIONS to upload(notifications) { notificationDao.getById(it)?.toDto() },
         // H06: las fotos se suben desde la caché local donde quedaron al tomarlas.
         PhotoRef.FOUND_ITEM_PHOTOS to upload(photos(PhotoRef.FOUND_ITEM_PHOTOS)) { id ->
             photo(PhotoRef.FOUND_ITEM_PHOTOS, id)?.let { PhotoDto(it, itemId = id.substringBeforeLast('-')) }
@@ -77,4 +83,5 @@ class FirestoreUploaders(
     private val claims = FirestoreCollection(FirestoreCollection.CLAIMS, ClaimDto.serializer())
     private val matches = FirestoreCollection(FirestoreCollection.MATCHES, MatchDto.serializer())
     private val auditLogs = FirestoreCollection(FirestoreCollection.AUDIT_LOGS, AuditLogDto.serializer())
+    private val notifications = FirestoreCollection(FirestoreCollection.NOTIFICATIONS, NotificationDto.serializer())
 }

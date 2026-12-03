@@ -13,6 +13,16 @@ import bo.edu.ucb.encuentra.core.data.sync.FirestoreRemoteSync
 import bo.edu.ucb.encuentra.core.data.sync.FirestoreActivitySync
 import bo.edu.ucb.encuentra.core.data.sync.CompositeRemoteSync
 import bo.edu.ucb.encuentra.core.data.sync.FirestoreUploaders
+import bo.edu.ucb.encuentra.core.data.sync.FirestoreNotificationOutbox
+import bo.edu.ucb.encuentra.core.data.sync.NotificationSync
+import bo.edu.ucb.encuentra.core.data.sync.PullRemoteEventsUseCase
+import bo.edu.ucb.encuentra.core.data.local.dao.AppNotificationDao
+import bo.edu.ucb.encuentra.core.data.remote.dto.NotificationDto
+import bo.edu.ucb.encuentra.core.domain.repository.NotificationOutbox
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+
 import bo.edu.ucb.encuentra.core.data.photos.OkioPhotoFiles
 import bo.edu.ucb.encuentra.core.data.photos.PhotoDto
 import bo.edu.ucb.encuentra.core.data.photos.PhotoRef
@@ -104,7 +114,25 @@ val coreModule = module {
 
     // Notificaciones internas (N01): Room + sistema (LocalNotifier viene de platformModule).
     single<NotificationRepository> { RoomNotificationRepository(get(), get()) }
-    single { NotificationCenter(get(), get(), get(), get()) }
+    // N03: los avisos para otras personas viajan por Firestore (Plan B del push de servidor).
+    single<NotificationOutbox> {
+        FirestoreNotificationOutbox(
+            remote = FirestoreCollection(FirestoreCollection.NOTIFICATIONS, NotificationDto.serializer()),
+            remoteAuth = get(),
+            session = get(),
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+            pending = get<PendingStore>()
+        )
+    }
+    single { NotificationCenter(get(), get(), get(), get(), get()) }
+    single {
+        PullRemoteEventsUseCase(
+            session = get(),
+            remoteSync = get(),
+            remoteAuth = get(),
+            deliverPending = { get<NotificationCenter>().deliverPending() }
+        )
+    }
 
     // Perfil y Ajustes (S07): preferencias en la DataStore de la sesión; el token push lo reemplaza N02.
     single<PreferencesRepository> { DataStorePreferencesRepository(get()) }
@@ -143,6 +171,13 @@ val coreModule = module {
                     matches = FirestoreCollection(FirestoreCollection.MATCHES, MatchDto.serializer()),
                     auditLogs = FirestoreCollection(FirestoreCollection.AUDIT_LOGS, AuditLogDto.serializer()),
                     secrets = FirestoreCollection(FirestoreCollection.FOUND_ITEM_SECRETS, FoundItemSecretDto.serializer()),
+                    pending = get<PendingStore>()
+                ),
+                NotificationSync(
+                    table = get<AppNotificationDao>().let { LocalTable(it.observeAll(), it::upsertAll) },
+                    remote = FirestoreCollection(FirestoreCollection.NOTIFICATIONS, NotificationDto.serializer()),
+                    remoteAuth = get(),
+                    deliverPending = { get<NotificationCenter>().deliverPending() },
                     pending = get<PendingStore>()
                 ),
                 PhotoUploadSync(
@@ -203,7 +238,7 @@ val coreModule = module {
     single {
         UploadPendingWritesUseCase(
             store = get(),
-            uploaders = FirestoreUploaders(get(), get(), get(), get(), get(), get()).all(),
+            uploaders = FirestoreUploaders(get(), get(), get(), get(), get(), get(), get()).all(),
             session = get(),
             remoteAuth = get()
         )
