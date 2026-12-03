@@ -15,7 +15,12 @@ import bo.edu.ucb.encuentra.core.data.remote.dto.PublicFoundItemDto
 import bo.edu.ucb.encuentra.core.data.remote.dto.auditKey
 import bo.edu.ucb.encuentra.core.data.remote.dto.toDto
 import bo.edu.ucb.encuentra.core.data.remote.dto.toPublicDto
+import bo.edu.ucb.encuentra.core.data.photos.PhotoDto
+import bo.edu.ucb.encuentra.core.data.photos.PhotoRef
+import bo.edu.ucb.encuentra.core.data.photos.toPhotoData
+import bo.edu.ucb.encuentra.core.domain.repository.PhotoFiles
 import kotlinx.coroutines.flow.first
+
 
 /**
  * W01 · Cómo sube el worker cada colección: lee la fila ACTUAL de Room (la última versión) y la escribe en Firestore.
@@ -26,7 +31,8 @@ class FirestoreUploaders(
     private val foundItemDao: FoundItemDao,
     private val claimDao: ClaimDao,
     private val matchDao: MatchDao,
-    private val auditLogDao: AuditLogDao
+    private val auditLogDao: AuditLogDao,
+    private val photoFiles: PhotoFiles
 ) {
     fun all(): Map<String, PendingUploader> = mapOf(
         FirestoreCollection.LOST_REPORTS to upload(lostReports) { lostReportDao.getById(it)?.toDto() },
@@ -40,8 +46,24 @@ class FirestoreUploaders(
         },
         FirestoreCollection.AUDIT_LOGS to upload(auditLogs) { key ->
             auditLogDao.observeAll().first().firstOrNull { it.auditKey() == key }?.toDto()
+        },
+        // H06: las fotos se suben desde la caché local donde quedaron al tomarlas.
+        PhotoRef.FOUND_ITEM_PHOTOS to upload(photos(PhotoRef.FOUND_ITEM_PHOTOS)) { id ->
+            photo(PhotoRef.FOUND_ITEM_PHOTOS, id)?.let { PhotoDto(it, itemId = id.substringBeforeLast('-')) }
+        },
+        PhotoRef.FOUND_ITEM_THUMBS to upload(photos(PhotoRef.FOUND_ITEM_THUMBS)) { id ->
+            photo(PhotoRef.FOUND_ITEM_THUMBS, id)?.let { PhotoDto(it, itemId = id) }
+        },
+        PhotoRef.REPORT_PHOTOS to upload(photos(PhotoRef.REPORT_PHOTOS)) { id ->
+            val owner = lostReportDao.getById(id)?.ownerId
+            photo(PhotoRef.REPORT_PHOTOS, id)?.takeIf { owner != null }?.let { PhotoDto(it, ownerId = owner) }
         }
     )
+
+    private suspend fun photo(collection: String, id: String): String? =
+        photoFiles.read(PhotoRef.cacheKey(collection, id))?.toPhotoData()
+
+    private fun photos(name: String) = FirestoreCollection(name, PhotoDto.serializer())
 
     private fun <D : Any> upload(remote: RemoteCollection<D>, load: suspend (String) -> D?): PendingUploader = { id ->
         val dto = load(id)

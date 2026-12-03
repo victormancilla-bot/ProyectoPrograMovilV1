@@ -12,6 +12,9 @@ import bo.edu.ucb.encuentra.core.domain.repository.ConnectivityMonitor
 import bo.edu.ucb.encuentra.core.domain.repository.LocalNotifier
 import bo.edu.ucb.encuentra.core.domain.repository.NoUploadScheduler
 import bo.edu.ucb.encuentra.core.domain.repository.UploadScheduler
+import bo.edu.ucb.encuentra.core.domain.repository.PhotoCodec
+import bo.edu.ucb.encuentra.core.data.IosPhotoCodec
+
 
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -23,4 +26,5 @@ actual fun platformModule(): Module = module {
     single<ConnectivityMonitor> { AlwaysOnline() }
     // W01: sin WorkManager en iOS; lo pendiente se sube al volver a abrir la app (la sincronización arranca sola).
     single<UploadScheduler> { NoUploadScheduler }
+    single<PhotoCodec> { IosPhotoCodec() }
 }

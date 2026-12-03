@@ -13,6 +13,15 @@ import bo.edu.ucb.encuentra.core.data.sync.FirestoreRemoteSync
 import bo.edu.ucb.encuentra.core.data.sync.FirestoreActivitySync
 import bo.edu.ucb.encuentra.core.data.sync.CompositeRemoteSync
 import bo.edu.ucb.encuentra.core.data.sync.FirestoreUploaders
+import bo.edu.ucb.encuentra.core.data.photos.OkioPhotoFiles
+import bo.edu.ucb.encuentra.core.data.photos.PhotoDto
+import bo.edu.ucb.encuentra.core.data.photos.PhotoRef
+import bo.edu.ucb.encuentra.core.data.photos.PhotoUploadSync
+import bo.edu.ucb.encuentra.core.data.photos.RemotePhotoLoader
+import bo.edu.ucb.encuentra.core.domain.repository.PhotoCodec
+import bo.edu.ucb.encuentra.core.domain.repository.PhotoFiles
+import bo.edu.ucb.encuentra.core.presentation.platformFileSystem
+
 import bo.edu.ucb.encuentra.core.data.sync.PendingStore
 import bo.edu.ucb.encuentra.core.data.sync.RoomPendingQueue
 import bo.edu.ucb.encuentra.core.data.sync.UploadPendingWritesUseCase
@@ -135,6 +144,17 @@ val coreModule = module {
                     auditLogs = FirestoreCollection(FirestoreCollection.AUDIT_LOGS, AuditLogDto.serializer()),
                     secrets = FirestoreCollection(FirestoreCollection.FOUND_ITEM_SECRETS, FoundItemSecretDto.serializer()),
                     pending = get<PendingStore>()
+                ),
+                PhotoUploadSync(
+                    foundItemTable = foundItemTable,
+                    lostReportTable = get<LostReportDao>().let { LocalTable(it.observeAll(), it::upsertAll) },
+                    codec = get(),
+                    files = get(),
+                    remoteAuth = get(),
+                    originals = photoCollection(PhotoRef.FOUND_ITEM_PHOTOS),
+                    thumbs = photoCollection(PhotoRef.FOUND_ITEM_THUMBS),
+                    reportPhotos = photoCollection(PhotoRef.REPORT_PHOTOS),
+                    pending = get<PendingStore>()
                 )
             )
         )
@@ -168,12 +188,22 @@ val coreModule = module {
     single { get<AppDatabase>().appNotificationDao() }
     single { get<AppDatabase>().pendingWriteDao() }
 
+    // H06: fotos en Firestore (Plan B): caché local y carga con Coil (PhotoCodec viene de platformModule).
+    single<PhotoFiles> { OkioPhotoFiles(platformFileSystem(), get<PhotoCodec>().cacheDir) }
+    single {
+        RemotePhotoLoader(
+            files = get(),
+            collections = listOf(PhotoRef.FOUND_ITEM_PHOTOS, PhotoRef.FOUND_ITEM_THUMBS, PhotoRef.REPORT_PHOTOS)
+                .associateWith { photoCollection(it) }
+        )
+    }
+
     // W01: cola de escrituras pendientes + subida con WorkManager (UploadScheduler viene de platformModule).
     single<PendingStore> { RoomPendingQueue(get(), get(), get()) }
     single {
         UploadPendingWritesUseCase(
             store = get(),
-            uploaders = FirestoreUploaders(get(), get(), get(), get(), get()).all(),
+            uploaders = FirestoreUploaders(get(), get(), get(), get(), get(), get()).all(),
             session = get(),
             remoteAuth = get()
         )
@@ -193,3 +223,6 @@ val coreModule = module {
     singleOf(::MoveCustodyUseCase)
     singleOf(::ObserveCustodyHistoryUseCase)
 }
+
+/** H06: una colección de fotos de Firestore. */
+private fun photoCollection(name: String) = FirestoreCollection(name, PhotoDto.serializer())
