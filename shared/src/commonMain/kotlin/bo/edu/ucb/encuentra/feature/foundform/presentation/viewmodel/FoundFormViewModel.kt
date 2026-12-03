@@ -1,5 +1,6 @@
 package bo.edu.ucb.encuentra.feature.foundform.presentation.viewmodel
 
+import bo.edu.ucb.encuentra.core.domain.model.CampusMap
 import bo.edu.ucb.encuentra.feature.foundform.domain.ai.SuggestAttributesUseCase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -87,6 +88,9 @@ class FoundFormViewModel(
             is FoundFormEvent.OnBrandChanged -> updateDraft(draft.copy(brand = event.brand))
             is FoundFormEvent.OnFeaturesChanged -> updateDraft(draft.copy(features = event.features))
             is FoundFormEvent.OnFoundZoneSelected -> updateDraft(draft.copy(foundZone = event.zone))
+            is FoundFormEvent.OnMapPointPicked ->
+                updateDraft(draft.copy(foundLocation = event.point, foundZone = CampusMap.nearestZone(event.point)))
+
             is FoundFormEvent.OnCustodySelected -> updateDraft(draft.copy(custodyPlace = event.place))
             is FoundFormEvent.OnCustodyDetailChanged -> updateDraft(draft.copy(custodyDetail = event.detail))
             is FoundFormEvent.OnFoundDateSelected -> updateDraft(draft.copy(foundDate = event.date))

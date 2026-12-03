@@ -36,7 +36,10 @@ data class LostReportDto(
     val photoUrl: String? = null,
     val contactPhone: String? = null,
     val status: String = "",
-    val createdAt: Long = 0
+    val createdAt: Long = 0,
+    // H04: punto en el mapa (opcional).
+    val latitude: Double? = null,
+    val longitude: Double? = null
 )
 
 /**
@@ -67,7 +70,10 @@ data class FoundItemDto(
     // H02: sugerencia de la IA (solo staff).
     val aiSuggested: Boolean = false,
     val aiConfidence: Float? = null,
-    val aiCorrected: Boolean = false
+    val aiCorrected: Boolean = false,
+    // H04: punto del hallazgo (solo staff; no va a found_items_public).
+    val latitude: Double? = null,
+    val longitude: Double? = null
 )
 
 fun LostReportEntity.toDto() = LostReportDto(
@@ -86,7 +92,9 @@ fun LostReportEntity.toDto() = LostReportDto(
     photoUrl = photoUrl,
     contactPhone = contactPhone,
     status = status.name,
-    createdAt = createdAt
+    createdAt = createdAt,
+    latitude = latitude,
+    longitude = longitude
 )
 
 /** null si el documento está incompleto o trae un valor que esta versión no conoce. */
@@ -108,7 +116,9 @@ fun LostReportDto.toEntity(id: String): LostReportEntity? = parsing {
         photoUrl = photoUrl,
         contactPhone = contactPhone,
         status = ReportStatus.valueOf(status),
-        createdAt = createdAt
+        createdAt = createdAt,
+        latitude = latitude,
+        longitude = longitude
     )
 }
 
@@ -133,7 +143,9 @@ fun FoundItemEntity.toDto() = FoundItemDto(
     createdAt = createdAt,
     aiSuggested = aiSuggested,
     aiConfidence = aiConfidence,
-    aiCorrected = aiCorrected
+    aiCorrected = aiCorrected,
+    latitude = latitude,
+    longitude = longitude
 )
 
 /**
@@ -164,7 +176,9 @@ fun FoundItemDto.toEntity(id: String, local: FoundItemEntity? = null): FoundItem
         expectedAnswers = local?.expectedAnswers.orEmpty(),
         aiSuggested = aiSuggested,
         aiConfidence = aiConfidence,
-        aiCorrected = aiCorrected
+        aiCorrected = aiCorrected,
+        latitude = latitude,
+        longitude = longitude
     )
 }
 

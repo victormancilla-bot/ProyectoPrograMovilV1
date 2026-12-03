@@ -50,6 +50,8 @@ class RegisterFoundItemUseCase(
             aiSuggested = draft.aiSuggestion != null,
             aiConfidence = draft.aiSuggestion?.confidence,
             aiCorrected = draft.aiCorrected,
+            location = draft.foundLocation,
+
 
             controlQuestions = draft.questionsWithAnswers.map { it.first },
             expectedAnswers = draft.questionsWithAnswers.map { it.second },

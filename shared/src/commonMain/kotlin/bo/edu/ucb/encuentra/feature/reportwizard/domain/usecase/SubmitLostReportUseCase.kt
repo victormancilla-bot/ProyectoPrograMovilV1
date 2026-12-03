@@ -38,6 +38,8 @@ class SubmitLostReportUseCase(
             campus = user.campus,
             zone = requireNotNull(draft.zone),
             locationDetail = draft.locationDetail.trim().ifEmpty { null },
+            location = draft.location,
+
             lostFrom = lostFrom,
             lostTo = lostTo,
             photoUrl = draft.photoUri,

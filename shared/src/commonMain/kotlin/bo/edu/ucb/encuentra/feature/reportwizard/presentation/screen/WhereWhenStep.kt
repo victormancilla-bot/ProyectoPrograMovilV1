@@ -1,5 +1,6 @@
 package bo.edu.ucb.encuentra.feature.reportwizard.presentation.screen
 
+import bo.edu.ucb.encuentra.core.presentation.CampusMapSection
 import org.jetbrains.compose.resources.stringResource
 import bo.edu.ucb.encuentra.resources.Res
 import bo.edu.ucb.encuentra.resources.*
@@ -82,6 +83,9 @@ private fun WhereWhenCard(state: ReportDraftState, onEvent: (ReportWizardEvent) 
             label = stringResource(Res.string.donde_lo_perdiste),
             placeholder = stringResource(Res.string.selecciona_una_ubicacion)
         )
+        // H04: o marcarlo en el mapa (elige la zona más cercana).
+        CampusMapSection(draft.location) { onEvent(ReportWizardEvent.OnMapPointPicked(it)) }
+
         AppTextField(
             value = draft.locationDetail,
             onValueChange = { onEvent(ReportWizardEvent.OnLocationDetailChanged(it)) },
