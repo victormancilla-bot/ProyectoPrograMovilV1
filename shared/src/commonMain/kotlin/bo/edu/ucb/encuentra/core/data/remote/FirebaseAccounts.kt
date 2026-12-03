@@ -39,7 +39,7 @@ data class UserDocument(
     val email: String,
     val fullName: String,
     val role: String = Role.ESTUDIANTE.name,
-    val campus: String = Campus.LA_PAZ.name,
+    val campus: String = Campus.DEFAULT.name,
     val faculty: String? = null
 )
 
@@ -69,6 +69,8 @@ internal fun UserDocument.toModel(uid: String) = UserModel(
     fullName = fullName,
     email = Email(email),
     role = Role.entries.firstOrNull { it.name == role } ?: Role.ESTUDIANTE,
-    campus = Campus.entries.firstOrNull { it.name == campus } ?: Campus.LA_PAZ,
+    // Las cuentas creadas antes del cambio quedaron con LA_PAZ (el valor por defecto de entonces): van a Cochabamba.
+    campus = Campus.entries.firstOrNull { it.name == campus }?.takeIf { it != Campus.LA_PAZ } ?: Campus.DEFAULT,
+
     faculty = faculty
 )

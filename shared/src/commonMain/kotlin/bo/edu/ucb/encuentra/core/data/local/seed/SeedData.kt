@@ -40,12 +40,12 @@ object SeedData {
     private val RETENTION = 90.days
 
     val users = listOf(
-        UserModel(MATEO_ID, "Mateo Quispe", Email("estudiante@ucb.edu.bo"), Role.ESTUDIANTE, Campus.LA_PAZ, "Ingeniería"),
-        UserModel(STAFF_ID, "Ana Staff", Email("staff@ucb.edu.bo"), Role.STAFF, Campus.LA_PAZ, "Objetos Perdidos"),
-        UserModel("u-admin", "Admin UCB", Email("admin@ucb.edu.bo"), Role.ADMIN, Campus.LA_PAZ, "Administración"),
-        UserModel("u-ana-gomez", "Ana Gómez", Email("ana.gomez@ucb.edu.bo"), Role.ESTUDIANTE, Campus.LA_PAZ, "Derecho"),
-        UserModel("u-luis-mendoza", "Luis Mendoza", Email("luis.mendoza@ucb.edu.bo"), Role.ESTUDIANTE, Campus.LA_PAZ, "Ingeniería"),
-        UserModel("u-carlos-mamani", "Carlos Mamani", Email("carlos.mamani@ucb.edu.bo"), Role.ESTUDIANTE, Campus.LA_PAZ, "Economía")
+        UserModel(MATEO_ID, "Mateo Quispe", Email("estudiante@ucb.edu.bo"), Role.ESTUDIANTE, Campus.COCHABAMBA, "Ingeniería"),
+        UserModel(STAFF_ID, "Ana Staff", Email("staff@ucb.edu.bo"), Role.STAFF, Campus.COCHABAMBA, "Objetos Perdidos"),
+        UserModel("u-admin", "Admin UCB", Email("admin@ucb.edu.bo"), Role.ADMIN, Campus.COCHABAMBA, "Administración"),
+        UserModel("u-ana-gomez", "Ana Gómez", Email("ana.gomez@ucb.edu.bo"), Role.ESTUDIANTE, Campus.COCHABAMBA, "Derecho"),
+        UserModel("u-luis-mendoza", "Luis Mendoza", Email("luis.mendoza@ucb.edu.bo"), Role.ESTUDIANTE, Campus.COCHABAMBA, "Ingeniería"),
+        UserModel("u-carlos-mamani", "Carlos Mamani", Email("carlos.mamani@ucb.edu.bo"), Role.ESTUDIANTE, Campus.COCHABAMBA, "Economía")
     )
 
     // ----- Reportes de objetos perdidos (Mis Reportes de Mateo) -----
@@ -232,7 +232,7 @@ object SeedData {
             color = color,
             brand = brand,
             description = description,
-            campus = Campus.LA_PAZ,
+            campus = Campus.COCHABAMBA,
             zone = zone,
             locationDetail = detail,
             lostFrom = reported - 1.days,
@@ -268,7 +268,7 @@ object SeedData {
             color = color,
             brand = brand,
             description = description,
-            campus = Campus.LA_PAZ,
+            campus = Campus.COCHABAMBA,
             foundZone = zone,
             foundDetail = detail,
             foundAt = found,
