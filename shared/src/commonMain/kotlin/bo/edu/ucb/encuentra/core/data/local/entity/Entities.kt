@@ -57,7 +57,10 @@ data class LostReportEntity(
     @ColumnInfo(name = "photo_url") val photoUrl: String?,
     @ColumnInfo(name = "contact_phone") val contactPhone: String?,
     @ColumnInfo(name = "status") val status: ReportStatus,
-    @ColumnInfo(name = "created_at") val createdAt: Long
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+    // v6 (H04): punto marcado en el mapa (opcional; la zona sigue siendo lo que usa el matching).
+    @ColumnInfo(name = "latitude") val latitude: Double? = null,
+    @ColumnInfo(name = "longitude") val longitude: Double? = null
 )
 
 @Entity(
@@ -89,8 +92,12 @@ data class FoundItemEntity(
     // v5 (H02): la IA sugirió categoría/color, con qué confianza, y si el staff lo corrigió.
     @ColumnInfo(name = "ai_suggested", defaultValue = "0") val aiSuggested: Boolean = false,
     @ColumnInfo(name = "ai_confidence") val aiConfidence: Float? = null,
-    @ColumnInfo(name = "ai_corrected", defaultValue = "0") val aiCorrected: Boolean = false
+    @ColumnInfo(name = "ai_corrected", defaultValue = "0") val aiCorrected: Boolean = false,
+    // v6 (H04): punto del hallazgo en el mapa (privado: no va a la copia pública de S04).
+    @ColumnInfo(name = "latitude") val latitude: Double? = null,
+    @ColumnInfo(name = "longitude") val longitude: Double? = null
 )
+
 
 
 @Entity(

@@ -1,5 +1,6 @@
 package bo.edu.ucb.encuentra.core.data.local.mapper
 
+import bo.edu.ucb.encuentra.core.domain.model.GeoPoint
 import bo.edu.ucb.encuentra.core.data.local.entity.AppNotificationEntity
 import bo.edu.ucb.encuentra.core.data.local.entity.AuditLogEntity
 import bo.edu.ucb.encuentra.core.data.local.entity.ClaimEntity
@@ -60,7 +61,8 @@ fun LostReportEntity.toModel() = LostReport(
     photoUrl = photoUrl,
     contactPhone = contactPhone,
     status = status,
-    createdAt = createdAt.toInstant()
+    createdAt = createdAt.toInstant(),
+    location = geoPoint(latitude, longitude)
 )
 
 fun LostReport.toEntity() = LostReportEntity(
@@ -80,7 +82,9 @@ fun LostReport.toEntity() = LostReportEntity(
     photoUrl = photoUrl,
     contactPhone = contactPhone,
     status = status,
-    createdAt = createdAt.toMillis()
+    createdAt = createdAt.toMillis(),
+    latitude = location?.latitude,
+    longitude = location?.longitude
 )
 
 fun FoundItemEntity.toModel() = FoundItem(
@@ -106,7 +110,8 @@ fun FoundItemEntity.toModel() = FoundItem(
     expectedAnswers = expectedAnswers,
     aiSuggested = aiSuggested,
     aiConfidence = aiConfidence,
-    aiCorrected = aiCorrected
+    aiCorrected = aiCorrected,
+    location = geoPoint(latitude, longitude)
 )
 
 fun FoundItem.toEntity() = FoundItemEntity(
@@ -132,7 +137,9 @@ fun FoundItem.toEntity() = FoundItemEntity(
     expectedAnswers = expectedAnswers,
     aiSuggested = aiSuggested,
     aiConfidence = aiConfidence,
-    aiCorrected = aiCorrected
+    aiCorrected = aiCorrected,
+    latitude = location?.latitude,
+    longitude = location?.longitude
 )
 
 fun CustodyEventEntity.toModel() = CustodyEvent(
@@ -247,3 +254,7 @@ fun AppNotification.toEntity() = AppNotificationEntity(
     read = read,
     createdAt = createdAt.toMillis()
 )
+
+/** H04: los dos o ninguno. */
+private fun geoPoint(latitude: Double?, longitude: Double?): GeoPoint? =
+    if (latitude != null && longitude != null) GeoPoint(latitude, longitude) else null

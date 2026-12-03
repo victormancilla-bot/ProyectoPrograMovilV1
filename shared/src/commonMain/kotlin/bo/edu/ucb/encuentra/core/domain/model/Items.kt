@@ -21,7 +21,9 @@ data class LostReport(
     val photoUrl: String?,
     val contactPhone: String?,
     val status: ReportStatus,
-    val createdAt: Instant
+    val createdAt: Instant,
+    /** H04: punto marcado en el mapa (opcional). */
+    val location: GeoPoint? = null
 )
 
 /** Objeto ENCONTRADO registrado por staff (H03), en custodia hasta [retentionUntil] (D04). */
@@ -52,8 +54,11 @@ data class FoundItem(
     val aiSuggested: Boolean = false,
     val aiConfidence: Float? = null,
     /** H02: el staff cambió algo de lo que sugirió la IA. */
-    val aiCorrected: Boolean = false
+    val aiCorrected: Boolean = false,
+    /** H04: punto del hallazgo en el mapa (privado del staff). */
+    val location: GeoPoint? = null
 )
+
 
 /** Un movimiento en el historial de custodia
  de un objeto encontrado (H05). */
