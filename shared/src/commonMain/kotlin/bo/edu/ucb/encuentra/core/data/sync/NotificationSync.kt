@@ -14,7 +14,9 @@ import bo.edu.ucb.encuentra.core.domain.repository.RemoteSync
 import bo.edu.ucb.encuentra.core.domain.repository.SessionRepository
 import bo.edu.ucb.encuentra.core.domain.usecase.NotificationCenter
 import bo.edu.ucb.encuentra.core.domain.usecase.RestoreSessionUseCase.Companion.DEMO_ID_PREFIX
+import bo.edu.ucb.encuentra.core.util.AppErrors
 import bo.edu.ucb.encuentra.core.util.safeCall
+
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -55,7 +57,7 @@ class NotificationSync(
                         shouldPush = { it.userId == me.id },
                         filter = RemoteFilter(USER_FIELD, me.id)
                     ).withPendingQueue(pending, FirestoreCollection.NOTIFICATIONS).run()
-                }.onFailure { println("UcbSync: se detuvo la sincronización de notifications: ${it.message}") }
+                }.onFailure { AppErrors.report(it, "sync:notifications") }
             }
             // Cada vez que cambian mis avisos se muestran los nuevos (los ya mostrados no se repiten).
             launch {
