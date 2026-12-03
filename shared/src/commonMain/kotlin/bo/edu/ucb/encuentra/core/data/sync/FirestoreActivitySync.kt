@@ -21,6 +21,7 @@ import bo.edu.ucb.encuentra.core.domain.model.UserModel
 import bo.edu.ucb.encuentra.core.domain.repository.RemoteAuth
 import bo.edu.ucb.encuentra.core.domain.repository.RemoteSync
 import bo.edu.ucb.encuentra.core.domain.usecase.RestoreSessionUseCase.Companion.DEMO_ID_PREFIX
+import bo.edu.ucb.encuentra.core.util.AppErrors
 import bo.edu.ucb.encuentra.core.util.safeCall
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -172,7 +173,7 @@ class FirestoreActivitySync(
     }
 
     private suspend fun runLogged(name: String, block: suspend () -> Unit) {
-        safeCall { block() }.onFailure { println("$TAG: se detuvo la sincronización de $name: ${it.message}") }
+        safeCall { block() }.onFailure { AppErrors.report(it, "sync:$name") }
     }
 
     private fun logPushFailed(id: String, error: Throwable) {

@@ -11,7 +11,10 @@ import bo.edu.ucb.encuentra.di.initKoinAndroid
 class MainApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        // F07: flavor, menú de desarrollo y Sentry, antes que todo lo demás.
+        setUpEnvironmentAndMonitoring()
         initKoinAndroid(this)
+
 
         // D04: chequeo diario de retención (WorkManager). Para probar sin esperar un día:
         // RetentionScheduler(this).runOnce()

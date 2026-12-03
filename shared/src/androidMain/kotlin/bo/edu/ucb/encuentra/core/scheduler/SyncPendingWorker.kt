@@ -6,7 +6,9 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import bo.edu.ucb.encuentra.core.data.sync.UploadPendingWritesUseCase
 import bo.edu.ucb.encuentra.core.data.sync.UploadResult
+import bo.edu.ucb.encuentra.core.util.AppErrors
 import bo.edu.ucb.encuentra.core.util.safeCall
+
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -24,6 +26,7 @@ class SyncPendingWorker(
     override suspend fun doWork(): Result {
         val result = safeCall { upload() }.getOrElse { error ->
             Log.e(TAG, "Falló la subida diferida (intento ${runAttemptCount + 1})", error)
+            AppErrors.report(error, "worker:syncPending")
             UploadResult.RETRY
         }
         Log.d(TAG, "Subida diferida: $result")

@@ -32,6 +32,8 @@ class RetentionCheckWorker(
         },
         onFailure = { error ->
             Log.e(TAG, "Falló el chequeo de retención (intento ${runAttemptCount + 1})", error)
+            bo.edu.ucb.encuentra.core.util.AppErrors.report(error, "worker:retention")
+
             if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.failure()
         }
     )

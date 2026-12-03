@@ -33,6 +33,8 @@ googleServices = "4.5.0"
 datastore = "1.1.7"
 work = "2.12.0"
 wire = "7.1.2"
+# F07: monitoreo de errores
+sentry = "8.67.0"
 detekt = "2.0.0-alpha.6"
 # Design System (proyecto design-system, publicado en ds-repo/)
 ucbDesignSystem = "1.0.0-SNAPSHOT"
@@ -40,6 +42,8 @@ ucbDesignSystem = "1.0.0-SNAPSHOT"
 [libraries]
 # Design System
 ucb-designsystem = { module = "edu.ucb.ds:shared", version.ref = "ucbDesignSystem" }
+sentry-android = { module = "io.sentry:sentry-android", version.ref = "sentry" }
+
 
 # Test
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }

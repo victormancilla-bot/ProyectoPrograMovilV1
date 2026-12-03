@@ -1,5 +1,6 @@
 package bo.edu.ucb.encuentra.feature.profile.presentation.screen
 
+import bo.edu.ucb.encuentra.core.util.AppEnvironment
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -119,10 +120,13 @@ private fun ProfileContent(
                     leadingIcon = Icons.AutoMirrored.Outlined.Logout,
                     modifier = Modifier.fillMaxWidth()
                 )
-                // Solo mientras quedan pantallas de desarrollo (se quita antes del entregable final).
-                TextButton(onClick = onOpenDevMenu, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                    AppLabel("Menú de desarrollo", color = UcbEncuentraTheme.colors.onSurfaceVariant)
+                // F07: hub de desarrollo solo en el flavor dev (en prod no existe).
+                if (AppEnvironment.current.debugHub) {
+                    TextButton(onClick = onOpenDevMenu, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                        AppLabel("Menú de desarrollo", color = UcbEncuentraTheme.colors.onSurfaceVariant)
+                    }
                 }
+
             }
         }
     }

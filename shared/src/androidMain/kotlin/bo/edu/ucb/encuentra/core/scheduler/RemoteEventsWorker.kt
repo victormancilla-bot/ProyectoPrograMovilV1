@@ -10,7 +10,9 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import bo.edu.ucb.encuentra.core.data.sync.PullRemoteEventsUseCase
+import bo.edu.ucb.encuentra.core.util.AppErrors
 import bo.edu.ucb.encuentra.core.util.safeCall
+
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.util.concurrent.TimeUnit
@@ -30,7 +32,10 @@ class RemoteEventsWorker(
     override suspend fun doWork(): Result {
         safeCall { pull() }
             .onSuccess { synced -> Log.d(TAG, if (synced) "Eventos remotos revisados" else "Sin sesión de Firebase") }
-            .onFailure { Log.w(TAG, "No se pudieron revisar los eventos remotos", it) }
+            .onFailure {
+                Log.w(TAG, "No se pudieron revisar los eventos remotos", it)
+                AppErrors.report(it, "worker:remoteEvents")
+            }
         return Result.success()
     }
 
