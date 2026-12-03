@@ -700,6 +700,17 @@ Room exporta el esquema de cada versión en `shared/schemas/bo.edu.ucb.encuentra
 | 1 | Esquema inicial (F06) | — |
 | 2 | `found_items.expected_answers` (respuestas esperadas, `'[]'` por defecto) y `claims.failed_attempts` (`0`) para V01 | `AutoMigration(1, 2)`, probada en el emulador sobre una base v1 con datos |
 
+## Integración continua (F10)
+
+`.github/workflows/ci.yml` corre en cada PR hacia `develop`/`main`/`qa` y en cada push a `develop`/`main`:
+
+| Job | Qué hace |
+|---|---|
+| Build + tests + detekt | Compila `devDebug` y `prodDebug`, corre `:shared:testAndroidHostTest` y detekt (solo reporta, no bloquea). Sube los reportes como artefacto. |
+| Reglas de Firestore | Levanta el emulador de Firestore y corre `firebase/rules-test`. |
+
+No necesita secretos: sin `google-services.json` ni `local.properties` la app compila igual (Firebase, Maps y Sentry quedan apagados).
+
 ## Tests y calidad
 
 ```bash
