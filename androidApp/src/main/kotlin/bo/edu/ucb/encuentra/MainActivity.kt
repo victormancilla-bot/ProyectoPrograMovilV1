@@ -23,13 +23,19 @@ class MainActivity : ComponentActivity() {
         setContent {
             App()
         }
+        // N02: al tocar un push que mostró el sistema (app en segundo plano), el deep link viene en el dato "link".
+        pushLink(intent)?.let(ExternalUriHandler::onNewUri)
     }
 
     // Deep link (ucbencuentra://match/...) con la app ya abierta: se lo pasamos a la navegación.
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.data?.let { ExternalUriHandler.onNewUri(it.toString()) }
+        (intent.data?.toString() ?: pushLink(intent))?.let(ExternalUriHandler::onNewUri)
     }
+
+    private fun pushLink(intent: Intent?): String? =
+        intent?.getStringExtra("link")?.takeIf { it.startsWith("ucbencuentra://") }
+
 }
 
 @Preview

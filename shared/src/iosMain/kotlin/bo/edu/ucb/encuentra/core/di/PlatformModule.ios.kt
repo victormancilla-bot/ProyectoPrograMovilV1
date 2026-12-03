@@ -14,6 +14,9 @@ import bo.edu.ucb.encuentra.core.domain.repository.NoUploadScheduler
 import bo.edu.ucb.encuentra.core.domain.repository.UploadScheduler
 import bo.edu.ucb.encuentra.core.domain.repository.PhotoCodec
 import bo.edu.ucb.encuentra.core.data.IosPhotoCodec
+import bo.edu.ucb.encuentra.core.data.iosPushMessaging
+import bo.edu.ucb.encuentra.core.domain.repository.PushMessaging
+
 
 
 import org.koin.core.module.Module
@@ -27,4 +30,5 @@ actual fun platformModule(): Module = module {
     // W01: sin WorkManager en iOS; lo pendiente se sube al volver a abrir la app (la sincronización arranca sola).
     single<UploadScheduler> { NoUploadScheduler }
     single<PhotoCodec> { IosPhotoCodec() }
+    single<PushMessaging> { iosPushMessaging() }
 }

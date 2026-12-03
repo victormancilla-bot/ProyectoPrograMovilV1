@@ -51,7 +51,16 @@
                     android:host="retention" />
             </intent-filter>
         </activity>
+        <!-- N02: push de Firebase Cloud Messaging (token, tópicos y deep link en el dato "link"). -->
+        <service
+            android:name="bo.edu.ucb.encuentra.core.push.UcbMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
         <!-- H01: comparte con la cámara del sistema el archivo temporal donde escribe la foto. -->
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
