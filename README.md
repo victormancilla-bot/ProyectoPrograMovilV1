@@ -154,7 +154,18 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 
 - Tests: `ObserveDashboardStatsUseCaseTest` (sin Firebase → Room, Firebase reemplaza a Room al llegar, nodo faltante, actualización en vivo), `DashboardViewModelTest` (sede, contadores, reclamo nuevo sin refrescar, navegación) y `FormatRelativeTest`.
 
+## Reglas de seguridad y privacidad (S04)
+
+- **Reportes de pérdida NO públicos:** solo el dueño y el staff los leen (`lost_reports`).
+- **Objetos encontrados con campos limitados:** `found_items` (descripción, color, marca, custodia) es **solo del staff**. El estudiante lee `found_items_public`: título, categoría, zona, fecha, estado y preguntas de control. Así nadie arma un reclamo falso copiando la descripción. El teléfono del staff mantiene la copia pública (`publicMirrorSync`); el del estudiante solo la baja.
+- Como el estudiante ya no escribe objetos, cuando al staff le llega un reclamo abierto marca el objeto como **RECLAMADO** en su teléfono.
+- **Validación de escrituras** en las reglas: campos obligatorios, textos con largo máximo (título 80, descripción 1000…), rango de fechas válido, máximo 5 preguntas/respuestas y 6 fotos; la copia pública no admite campos privados.
+- **Storage por rol** (`firebase/storage.rules`): miniatura para toda cuenta UCB, original solo staff. Listas para cuando se active Storage (hoy plan Spark: fotos en Firestore, H06).
+- **Pruebas con el emulador de reglas:** `firebase/rules-test` (8 casos). `cd firebase/rules-test && npm install`, luego desde la raíz: `firebase emulators:exec --only firestore --project demo-ucb-encuentra "node --test firebase/rules-test/rules.test.mjs"`.
+- Tests Kotlin: 3 nuevos en `OfflineFirstSyncTest` y 1 en `FirestoreActivitySyncTest`.
+
 ## Reclamos, coincidencias y auditoría en Firestore (L06b)
+
 
 - Mismo motor offline-first de L06 (`OfflineFirstSync`) para **`claims`** y **`matches`**, más dos sincronizaciones propias: **`audit_logs`** (append-only) y **`found_item_secrets`** (respuestas esperadas). Todo en `core/data/sync/FirestoreActivitySync.kt`; L06 y L06b corren juntos con `CompositeRemoteSync`.
 - **Reclamos en tiempo real:** el estudiante escucha sus reclamos (`claimantId`) y el staff todos; cuando el staff aprueba, programa o entrega desde otro teléfono, el cambio llega a Room y la pantalla se actualiza sola.
