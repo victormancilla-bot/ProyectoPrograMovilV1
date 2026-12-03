@@ -12,8 +12,16 @@ interface AppNotificationDao {
     @Query("SELECT * FROM notifications WHERE user_id = :userId ORDER BY created_at DESC")
     fun observeByUser(userId: String): Flow<List<AppNotificationEntity>>
 
+    /** N03: todas las del usuario, para sincronizarlas con Firestore. */
+    @Query("SELECT * FROM notifications")
+    fun observeAll(): Flow<List<AppNotificationEntity>>
+
+    @Query("SELECT * FROM notifications WHERE id = :id LIMIT 1")
+    suspend fun getById(id: String): AppNotificationEntity?
+
     @Query("SELECT COUNT(*) FROM notifications WHERE user_id = :userId AND read = 0")
-    fun observeUnreadCount(userId: String): Flow<Int>
+    fun observeUnreadCount
+(userId: String): Flow<Int>
 
     /** "Coincidencias nuevas" del Home (L01): notificaciones de un tipo que el usuario todavía no leyó. */
     @Query("SELECT COUNT(*) FROM notifications WHERE user_id = :userId AND type = :type AND read = 0")
