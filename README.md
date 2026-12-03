@@ -154,7 +154,18 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 
 - Tests: `ObserveDashboardStatsUseCaseTest` (sin Firebase → Room, Firebase reemplaza a Room al llegar, nodo faltante, actualización en vivo), `DashboardViewModelTest` (sede, contadores, reclamo nuevo sin refrescar, navegación) y `FormatRelativeTest`.
 
+## Ubicación con Google Maps (H04)
+
+- **Mapa del campus** en el paso 3 del reporte ("¿Dónde lo perdiste?") y en "Registrar objeto": botón **Marcar en el mapa** debajo de la lista de zonas. Las zonas del campus aparecen como marcadores; tocar el mapa (o una zona) pone el pin. Con el botón **Mi ubicación** se usa el GPS.
+- Se guarda **latitud/longitud + la zona más cercana** (`CampusMap.nearestZone`; a más de 120 m de toda zona → "Otro lugar"). La zona sigue siendo lo que usa el matching.
+- **Permiso de ubicación** con su explicación (F11); sin permiso, o sin mapa, se elige la zona de la lista (fallback).
+- **API key**: `MAPS_API_KEY` en `local.properties` (nunca en git), restringida en Google Cloud al paquete `bo.edu.ucb.encuentra.dev/.app` + SHA-1 de la llave. Sin key no se muestra el mapa.
+- iOS: lista de zonas (fallback).
+- El punto exacto es privado: no va a la copia pública de los objetos (S04). Room v6.
+- Tests: `CampusMapTest` (4).
+
 ## Privacidad de fotos: datos sensibles difuminados (S06)
+
 
 - La **miniatura pública** del catálogo se arma recién después de leer el texto de la foto con **ML Kit Text Recognition** (Android, sin internet) y **pixelar** las líneas con CI, tarjetas, teléfonos, correos o nombres (`SensitiveRegions` + `SensitiveText`, código común).
 - El **original** queda solo para el staff (H06/S04). Los **documentos** (carnet, cédula, tarjetas) no tienen miniatura pública.
