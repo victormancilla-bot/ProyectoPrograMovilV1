@@ -154,7 +154,17 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 
 - Tests: `ObserveDashboardStatsUseCaseTest` (sin Firebase → Room, Firebase reemplaza a Room al llegar, nodo faltante, actualización en vivo), `DashboardViewModelTest` (sede, contadores, reclamo nuevo sin refrescar, navegación) y `FormatRelativeTest`.
 
+## Sincronización diferida con WorkManager (W01)
+
+- **Cola de pendientes en Room** (`pending_writes`, Room v3 con migración automática): cada subida a Firestore entra a la cola antes de enviarse y sale cuando el servidor la confirma. Solo guarda colección + id: al subir se lee la fila actual, así viaja la última versión.
+- **`SyncPendingWorker`** (CoroutineWorker) sube lo pendiente **aunque la app esté cerrada**, con restricción de red. Se programa con un `OneTimeWorkRequest` cada vez que algo entra a la cola (espera 20 s: con la app abierta la sincronización normal suele ganar) y un `PeriodicWorkRequest` de respaldo cada 6 h.
+- **Reintentos:** `Result.retry()` con backoff exponencial (30 s, 1 min, 2 min…). Tras 8 fallos la escritura se descarta (por ejemplo, una que las reglas rechazan siempre). Sin sesión de Firebase no se sube nada y la cola espera.
+- **iOS:** sin WorkManager; lo pendiente se sube al volver a abrir la app (la sincronización arranca sola al iniciar sesión).
+- Para ver el worker: `adb logcat -s UcbSync`.
+- Tests: `PendingWritesTest` (5).
+
 ## Reglas de seguridad y privacidad (S04)
+
 
 - **Reportes de pérdida NO públicos:** solo el dueño y el staff los leen (`lost_reports`).
 - **Objetos encontrados con campos limitados:** `found_items` (descripción, color, marca, custodia) es **solo del staff**. El estudiante lee `found_items_public`: título, categoría, zona, fecha, estado y preguntas de control. Así nadie arma un reclamo falso copiando la descripción. El teléfono del staff mantiene la copia pública (`publicMirrorSync`); el del estudiante solo la baja.
