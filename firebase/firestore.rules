@@ -197,7 +197,20 @@ service cloud.firestore {
                    && validPhoto(request.resource.data);
     }
 
+    // N03 · Avisos entre teléfonos (Plan B del push): los lee solo el destinatario. Cualquier cuenta UCB puede
+    // enviar uno nuevo (el staff avisa a un estudiante y al revés), siempre sin leer y con texto corto. El
+    // destinatario solo cambia "leída".
+    match /notifications/{notificationId} {
+      allow read: if isUcb() && resource.data.userId == request.auth.uid;
+      allow create: if isUcb() && request.resource.data.read == false
+                    && request.resource.data.keys().hasOnly(['userId', 'type', 'title', 'body', 'deepLink', 'read', 'createdAt'])
+                    && text(request.resource.data.title, 120) && text(request.resource.data.body, 500);
+      allow update: if isUcb() && resource.data.userId == request.auth.uid && onlyChanges(['read']);
+      allow delete: if false;
+    }
+
     // L06b · Respuestas esperadas de las preguntas de control: solo el staff (el estudiante nunca las ve).
+
 
     match /found_item_secrets/{itemId} {
       allow read, write: if isStaff();

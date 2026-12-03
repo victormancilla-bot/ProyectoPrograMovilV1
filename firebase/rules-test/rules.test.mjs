@@ -98,7 +98,18 @@ test('reclamos: el estudiante crea los suyos en PENDIENTE y no se aprueba solo',
   await assertFails(getDoc(doc(db(OTRO), 'claims/cl-1')));
 });
 
+test('avisos (N03): solo los lee el destinatario, que solo los marca como leídos', async () => {
+  const aviso = { userId: 'mateo', type: 'CLAIM_UPDATE', title: 'Reclamo aprobado', body: 'Pasa por la oficina', deepLink: null, read: false, createdAt: 1 };
+  await assertSucceeds(setDoc(doc(db(STAFF), 'notifications/n-1'), aviso));
+  await assertFails(setDoc(doc(db(STAFF), 'notifications/n-2'), { ...aviso, read: true }));
+  await assertSucceeds(getDoc(doc(db(ESTUDIANTE), 'notifications/n-1')));
+  await assertFails(getDoc(doc(db(OTRO), 'notifications/n-1')));
+  await assertSucceeds(updateDoc(doc(db(ESTUDIANTE), 'notifications/n-1'), { read: true }));
+  await assertFails(updateDoc(doc(db(ESTUDIANTE), 'notifications/n-1'), { body: 'otro texto' }));
+});
+
 test('auditoría: append-only y a nombre propio', async () => {
+
   const log = { action: 'CLAIM_CREATED', actorId: 'mateo', targetId: 'cl-1', detail: '#10001', at: Date.now() };
   await assertSucceeds(setDoc(doc(db(ESTUDIANTE), 'audit_logs/a-1'), log));
   await assertFails(setDoc(doc(db(ESTUDIANTE), 'audit_logs/a-2'), { ...log, actorId: 'luis' }));
