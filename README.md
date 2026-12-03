@@ -154,7 +154,19 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 
 - Tests: `ObserveDashboardStatsUseCaseTest` (sin Firebase → Room, Firebase reemplaza a Room al llegar, nodo faltante, actualización en vivo), `DashboardViewModelTest` (sede, contadores, reclamo nuevo sin refrescar, navegación) y `FormatRelativeTest`.
 
+## Fotos en Firestore + Coil (H06)
+
+- **Plan B de Storage** (plan Spark): cada foto es un documento de Firestore con el JPEG reducido en base64. En Room y en los documentos queda una referencia `fsphoto://colección/id`.
+  - `found_item_photos/{itemId}-{n}`: originales a 1024 px, **solo staff**.
+  - `found_item_thumbs/{itemId}`: miniatura de 320 px de la primera foto para el catálogo del estudiante (la copia pública lleva `thumbnail`).
+  - `report_photos/{reportId}`: foto de referencia del reporte (dueño y staff).
+- **Subida** (`PhotoUploadSync`): la foto queda en la caché local (el teléfono la sigue viendo sin internet), la fila de Room pasa a la referencia y la escritura entra a la cola de W01: si no hay red o la app se cierra, la sube el worker con reintentos.
+- **Coil 3**: `RemotePhotoFetcher` carga `fsphoto://` (se baja una vez y queda en disco); `file://` y `https://` siguen igual. Se registra en `App` con `setSingletonImageLoaderFactory`.
+- iOS: muestra las fotos de Firestore; subir desde iOS queda pendiente (cámara de iOS, Q07).
+- Tests: `PhotoSyncTest` (8).
+
 ## Sincronización diferida con WorkManager (W01)
+
 
 - **Cola de pendientes en Room** (`pending_writes`, Room v3 con migración automática): cada subida a Firestore entra a la cola antes de enviarse y sale cuando el servidor la confirma. Solo guarda colección + id: al subir se lee la fila actual, así viaja la última versión.
 - **`SyncPendingWorker`** (CoroutineWorker) sube lo pendiente **aunque la app esté cerrada**, con restricción de red. Se programa con un `OneTimeWorkRequest` cada vez que algo entra a la cola (espera 20 s: con la app abierta la sincronización normal suele ganar) y un `PeriodicWorkRequest` de respaldo cada 6 h.
