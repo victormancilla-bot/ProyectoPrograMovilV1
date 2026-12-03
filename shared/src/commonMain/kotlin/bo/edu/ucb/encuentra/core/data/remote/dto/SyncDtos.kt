@@ -63,7 +63,11 @@ data class FoundItemDto(
     val controlQuestions: List<String> = emptyList(),
     val registeredBy: String = "",
     val retentionUntil: Long = 0,
-    val createdAt: Long = 0
+    val createdAt: Long = 0,
+    // H02: sugerencia de la IA (solo staff).
+    val aiSuggested: Boolean = false,
+    val aiConfidence: Float? = null,
+    val aiCorrected: Boolean = false
 )
 
 fun LostReportEntity.toDto() = LostReportDto(
@@ -126,7 +130,10 @@ fun FoundItemEntity.toDto() = FoundItemDto(
     controlQuestions = controlQuestions,
     registeredBy = registeredBy,
     retentionUntil = retentionUntil,
-    createdAt = createdAt
+    createdAt = createdAt,
+    aiSuggested = aiSuggested,
+    aiConfidence = aiConfidence,
+    aiCorrected = aiCorrected
 )
 
 /**
@@ -154,12 +161,16 @@ fun FoundItemDto.toEntity(id: String, local: FoundItemEntity? = null): FoundItem
         registeredBy = registeredBy.ifBlank { return null },
         retentionUntil = retentionUntil,
         createdAt = createdAt,
-        expectedAnswers = local?.expectedAnswers.orEmpty()
+        expectedAnswers = local?.expectedAnswers.orEmpty(),
+        aiSuggested = aiSuggested,
+        aiConfidence = aiConfidence,
+        aiCorrected = aiCorrected
     )
 }
 
 /**
- * S04 · `found_items_public/{id}`: lo que un estudiante puede ver de un objeto encontrado. Sin descripción, color,
+ * S04 · `found_items_public/{id}`
+: lo que un estudiante puede ver de un objeto encontrado. Sin descripción, color,
  * marca, detalle del lugar ni custodia: así nadie arma un reclamo falso copiando la descripción. Las preguntas de
  * control sí van (el estudiante las responde al reclamar); las respuestas nunca.
  */

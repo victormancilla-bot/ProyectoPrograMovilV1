@@ -103,7 +103,10 @@ fun FoundItemEntity.toModel() = FoundItem(
     registeredBy = registeredBy,
     retentionUntil = retentionUntil.toInstant(),
     createdAt = createdAt.toInstant(),
-    expectedAnswers = expectedAnswers
+    expectedAnswers = expectedAnswers,
+    aiSuggested = aiSuggested,
+    aiConfidence = aiConfidence,
+    aiCorrected = aiCorrected
 )
 
 fun FoundItem.toEntity() = FoundItemEntity(
@@ -126,7 +129,10 @@ fun FoundItem.toEntity() = FoundItemEntity(
     registeredBy = registeredBy,
     retentionUntil = retentionUntil.toMillis(),
     createdAt = createdAt.toMillis(),
-    expectedAnswers = expectedAnswers
+    expectedAnswers = expectedAnswers,
+    aiSuggested = aiSuggested,
+    aiConfidence = aiConfidence,
+    aiCorrected = aiCorrected
 )
 
 fun CustodyEventEntity.toModel() = CustodyEvent(
