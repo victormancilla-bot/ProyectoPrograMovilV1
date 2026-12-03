@@ -10,7 +10,7 @@ data class AppConfig(
     /** Score mínimo (0-100) para proponer una coincidencia (M01/M02). */
     val matchThreshold: Int = 30,
     /** Sugerencias automáticas de atributos con IA al registrar un hallazgo (H02). */
-    val aiSuggestionsEnabled: Boolean = false,
+    val aiSuggestionsEnabled: Boolean = true,
     /** Correo de soporte ("Contacta a Sistemas UCB" del login). */
     val supportContact: String = "sistemas@ucb.edu.bo",
     /** true = la app muestra "En mantenimiento" en vez de las pantallas. */

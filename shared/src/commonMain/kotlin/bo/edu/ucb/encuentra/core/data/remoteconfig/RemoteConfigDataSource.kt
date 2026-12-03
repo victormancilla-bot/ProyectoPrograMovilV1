@@ -38,7 +38,7 @@ object RemoteConfigKeys {
     val DEFAULTS: Map<String, Any> = mapOf(
         RETENTION_DAYS to 90L,
         MATCH_THRESHOLD to 30L,
-        AI_SUGGESTIONS_ENABLED to false,
+        AI_SUGGESTIONS_ENABLED to true,
         SUPPORT_CONTACT to "sistemas@ucb.edu.bo",
         MAINTENANCE_MODE to false,
         WEIGHT_COLOR to 30.0,
