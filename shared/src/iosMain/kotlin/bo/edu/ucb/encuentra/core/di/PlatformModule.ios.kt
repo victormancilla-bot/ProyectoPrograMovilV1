@@ -16,6 +16,10 @@ import bo.edu.ucb.encuentra.core.domain.repository.PhotoCodec
 import bo.edu.ucb.encuentra.core.data.IosPhotoCodec
 import bo.edu.ucb.encuentra.core.data.iosPushMessaging
 import bo.edu.ucb.encuentra.core.domain.repository.PushMessaging
+import bo.edu.ucb.encuentra.core.logs.LogSender
+import bo.edu.ucb.encuentra.core.logs.LogUploadScheduler
+import bo.edu.ucb.encuentra.core.logs.NoLogSender
+
 
 
 
@@ -31,4 +35,7 @@ actual fun platformModule(): Module = module {
     single<UploadScheduler> { NoUploadScheduler }
     single<PhotoCodec> { IosPhotoCodec() }
     single<PushMessaging> { iosPushMessaging() }
+    // G01: el cliente gRPC de Wire usa OkHttp (solo JVM); en iOS los logs se guardan pero no se envían.
+    single<LogSender> { NoLogSender }
+    single<LogUploadScheduler> { LogUploadScheduler {} }
 }
