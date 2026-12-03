@@ -4,6 +4,8 @@ import bo.edu.ucb.encuentra.core.data.local.entity.FoundItemEntity
 import bo.edu.ucb.encuentra.core.data.local.entity.LostReportEntity
 import bo.edu.ucb.encuentra.core.data.remote.dto.FoundItemDto
 import bo.edu.ucb.encuentra.core.data.remote.dto.LostReportDto
+import bo.edu.ucb.encuentra.core.data.remote.dto.PublicFoundItemDto
+import bo.edu.ucb.encuentra.core.data.remote.dto.toPublicDto
 import bo.edu.ucb.encuentra.core.data.remote.dto.toDto
 import bo.edu.ucb.encuentra.core.data.remote.dto.toEntity
 import bo.edu.ucb.encuentra.core.domain.model.UserModel
@@ -20,7 +22,8 @@ import kotlinx.coroutines.launch
  * Qué se sincroniza (las reglas de `firebase/firestore.rules` exigen lo mismo):
  * - `lost_reports`: el estudiante escucha y sube **solo los suyos**; el staff escucha todos (los necesita para el
  *   matching y los reclamos) y sube los cambios de estado que hace.
- * - `found_items`: todos escuchan la colección (catálogo y matching del estudiante); el staff los registra.
+ * - `found_items` (S04): solo el staff la escucha y la escribe. El estudiante escucha `found_items_public`, una copia
+ *   con campos limitados (categoría, zona, fecha, estado, preguntas) que el teléfono del staff mantiene al día.
  * - Los datos de prueba del seed (dueño o registrador `u-...`) se quedan en el teléfono: no se suben.
  */
 class FirestoreRemoteSync(
@@ -28,7 +31,8 @@ class FirestoreRemoteSync(
     private val foundItemTable: LocalTable<FoundItemEntity>,
     private val remoteAuth: RemoteAuth,
     private val lostReports: RemoteCollection<LostReportDto>,
-    private val foundItems: RemoteCollection<FoundItemDto>
+    private val foundItems: RemoteCollection<FoundItemDto>,
+    private val publicFoundItems: RemoteCollection<PublicFoundItemDto>
 ) : RemoteSync {
 
     override suspend fun syncWhileSignedIn(user: UserModel?) {
@@ -36,7 +40,12 @@ class FirestoreRemoteSync(
         if (user == null || user.id.startsWith(DEMO_ID_PREFIX) || remoteAuth.currentUid() != user.id) return
         coroutineScope {
             launch { runLogged("lost_reports") { lostReportsSync(user).run() } }
-            launch { runLogged("found_items") { foundItemsSync().run() } }
+            if (user.role.isStaff) {
+                launch { runLogged("found_items") { foundItemsSync().run() } }
+                launch { runLogged("found_items_public") { publicMirrorSync().run() } }
+            } else {
+                launch { runLogged("found_items_public") { publicFoundItemsSync().run() } }
+            }
         }
     }
 
@@ -64,7 +73,31 @@ class FirestoreRemoteSync(
         onPushFailed = ::logPushFailed
     )
 
+    /** S04 · Estudiante: baja la copia pública. No sube nada (los objetos los edita solo el staff). */
+    internal fun publicFoundItemsSync() = OfflineFirstSync<FoundItemEntity, PublicFoundItemDto>(
+        local = foundItemTable.rows,
+        saveLocal = foundItemTable.upsertAll,
+        remote = publicFoundItems,
+        idOf = FoundItemEntity::id,
+        toDto = FoundItemEntity::toPublicDto,
+        toEntity = { id, dto, local -> dto.toEntity(id, local) },
+        shouldPush = { false }
+    )
+
+    /** S04 · Staff: mantiene `found_items_public` igual a lo que tiene en Room (solo sube; la verdad es found_items). */
+    internal fun publicMirrorSync() = OfflineFirstSync<FoundItemEntity, PublicFoundItemDto>(
+        local = foundItemTable.rows,
+        saveLocal = {},
+        remote = publicFoundItems,
+        idOf = FoundItemEntity::id,
+        toDto = FoundItemEntity::toPublicDto,
+        toEntity = { _, _, _ -> null },
+        shouldPush = { !it.registeredBy.startsWith(DEMO_ID_PREFIX) },
+        onPushFailed = ::logPushFailed
+    )
+
     /** Si Firebase no está configurado o el listener falla, la app sigue con Room (offline). */
+
     private suspend fun runLogged(name: String, block: suspend () -> Unit) {
         safeCall { block() }.onFailure { println("$TAG: se detuvo la sincronización de $name: ${it.message}") }
     }

@@ -67,26 +67,80 @@ service cloud.firestore {
       return signedIn() && request.auth.token.email.matches('.*@ucb[.]edu[.]bo$');
     }
 
-    // L06 · Reportes de pérdida: cada estudiante ve y escribe los suyos; el staff ve todos (matching, reclamos)
-    // y actualiza su estado. El dueño de un reporte no se cambia nunca. No se borran (cambian de estado).
+    // S04 · Validación de escrituras: texto con largo máximo y listas cortas.
+    function text(v, max) {
+      return v is string && v.size() <= max;
+    }
+
+    function optText(v, max) {
+      return v == null || text(v, max);
+    }
+
+    function shortList(v, maxItems) {
+      return v is list && v.size() <= maxItems;
+    }
+
+    // Reporte de pérdida completo y con tamaños razonables (wizard L02-L04).
+    function validLostReport(d) {
+      return d.keys().hasAll(['ownerId', 'title', 'category', 'subcategory', 'description', 'campus', 'zone',
+                              'lostFrom', 'lostTo', 'status', 'createdAt'])
+          && text(d.title, 80) && d.title.size() > 0
+          && text(d.description, 1000)
+          && text(d.category, 40) && text(d.subcategory, 40) && text(d.campus, 40) && text(d.zone, 40)
+          && optText(d.get('color', null), 40) && optText(d.get('brand', null), 60)
+          && optText(d.get('locationDetail', null), 200) && optText(d.get('contactPhone', null), 20)
+          && optText(d.get('photoUrl', null), 1000)
+          && d.lostFrom is int && d.lostTo is int && d.lostFrom <= d.lostTo
+          && text(d.status, 30);
+    }
+
+    // Objeto encontrado completo (H03).
+    function validFoundItem(d) {
+      return d.keys().hasAll(['title', 'category', 'subcategory', 'description', 'campus', 'foundZone', 'foundAt',
+                              'custodyPlace', 'status', 'registeredBy', 'createdAt'])
+          && text(d.title, 80) && d.title.size() > 0
+          && text(d.description, 1000)
+          && text(d.custodyPlace, 30) && text(d.get('custodyDetail', ''), 200)
+          && optText(d.get('foundDetail', null), 200)
+          && shortList(d.get('photoUrls', []), 6)
+          && shortList(d.get('controlQuestions', []), 5)
+          && d.foundAt is int && text(d.status, 30);
+    }
+
+    // L06 · Reportes de pérdida (S04: NO son públicos): cada estudiante ve y escribe los suyos; el staff ve todos
+    // (matching, reclamos) y actualiza su estado. El dueño de un reporte no se cambia nunca. No se borran.
     match /lost_reports/{reportId} {
       allow read: if isUcb() && (resource.data.ownerId == request.auth.uid || isStaff());
-      allow create: if isUcb() && request.resource.data.ownerId == request.auth.uid;
+      allow create: if isUcb() && request.resource.data.ownerId == request.auth.uid
+                    && validLostReport(request.resource.data);
       allow update: if isUcb() && request.resource.data.ownerId == resource.data.ownerId
-                    && (resource.data.ownerId == request.auth.uid || isStaff());
+                    && (resource.data.ownerId == request.auth.uid || isStaff())
+                    && validLostReport(request.resource.data);
       allow delete: if false;
     }
 
-    // L06 · Objetos encontrados: cualquier cuenta UCB los lee (catálogo y matching; las respuestas esperadas NO
-    // están en este documento). Solo el staff los registra y edita. El estudiante solo puede marcarlo como
-    // RECLAMADO al reclamarlo, o devolverlo a DISPONIBLE si su reclamo se rechaza (V01/V02).
+    // L06 · Objetos encontrados con TODOS los datos (descripción, color, marca, custodia): S04, solo el staff.
+    // El estudiante ve found_items_public. Las respuestas esperadas tampoco están aquí (found_item_secrets).
     match /found_items/{itemId} {
+      allow read: if isStaff();
+      allow create: if isStaff() && request.resource.data.registeredBy == request.auth.uid
+                    && validFoundItem(request.resource.data);
+      allow update: if isStaff() && request.resource.data.registeredBy == resource.data.registeredBy
+                    && validFoundItem(request.resource.data);
+      allow delete: if false;
+    }
+
+    // S04 · Copia pública con campos limitados (categoría, zona, fecha, estado y preguntas de control): evita
+    // reclamos falsos armados copiando la descripción. La escribe solo el teléfono del staff.
+    match /found_items_public/{itemId} {
       allow read: if isUcb();
-      allow create: if isStaff() && request.resource.data.registeredBy == request.auth.uid;
-      allow update: if isStaff() && request.resource.data.registeredBy == resource.data.registeredBy;
-      allow update: if isUcb() && onlyChanges(['status'])
-                    && ((resource.data.status == 'DISPONIBLE' && request.resource.data.status == 'RECLAMADO')
-                        || (resource.data.status == 'RECLAMADO' && request.resource.data.status == 'DISPONIBLE'));
+      allow write: if isStaff()
+                   && request.resource.data.keys().hasOnly(['title', 'category', 'subcategory', 'campus',
+                        'foundZone', 'foundAt', 'status', 'controlQuestions', 'retentionUntil', 'createdAt',
+                        'thumbnail'])
+                   && text(request.resource.data.title, 80)
+                   && shortList(request.resource.data.get('controlQuestions', []), 5)
+                   && (!('thumbnail' in request.resource.data) || text(request.resource.data.thumbnail, 200000));
       allow delete: if false;
     }
 
@@ -95,10 +149,13 @@ service cloud.firestore {
     match /claims/{claimId} {
       allow read: if isUcb() && (resource.data.claimantId == request.auth.uid || isStaff());
       allow create: if isUcb() && request.resource.data.claimantId == request.auth.uid
-                    && request.resource.data.status == 'PENDIENTE';
+                    && request.resource.data.status == 'PENDIENTE'
+                    && shortList(request.resource.data.controlAnswers, 5);
       allow update: if isStaff() && request.resource.data.claimantId == resource.data.claimantId;
       allow update: if isUcb() && resource.data.claimantId == request.auth.uid
+                    && shortList(request.resource.data.controlAnswers, 5)
                     && onlyChanges(['status', 'controlAnswers', 'failedAttempts', 'reviewedAt'])
+
                     && request.resource.data.status in ['PENDIENTE', 'EN_VERIFICACION', 'RECHAZADO'];
       allow delete: if false;
     }

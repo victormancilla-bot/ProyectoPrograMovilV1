@@ -5,6 +5,9 @@ import bo.edu.ucb.encuentra.core.data.local.entity.LostReportEntity
 import bo.edu.ucb.encuentra.core.data.local.mapper.toEntity
 import bo.edu.ucb.encuentra.core.data.remote.dto.FoundItemDto
 import bo.edu.ucb.encuentra.core.data.remote.dto.LostReportDto
+import bo.edu.ucb.encuentra.core.data.remote.dto.PUBLIC_REGISTRAR
+import bo.edu.ucb.encuentra.core.data.remote.dto.PublicFoundItemDto
+import bo.edu.ucb.encuentra.core.data.remote.dto.toPublicDto
 import bo.edu.ucb.encuentra.core.data.remote.dto.toDto
 import bo.edu.ucb.encuentra.core.data.remote.dto.toEntity
 import bo.edu.ucb.encuentra.core.data.sync.FirestoreRemoteSync
@@ -94,9 +97,10 @@ class OfflineFirstSyncTest {
     private val items = FakeTable<FoundItemEntity>(emptyList()) { it.id }
     private val remoteReports = FakeRemote<LostReportDto>(fieldOf = { dto, field -> if (field == "ownerId") dto.ownerId else null })
     private val remoteItems = FakeRemote<FoundItemDto>()
+    private val publicItems = FakeRemote<PublicFoundItemDto>()
     private val auth = FakeRemoteAuth()
 
-    private fun sync() = FirestoreRemoteSync(reports.table, items.table, auth, remoteReports, remoteItems)
+    private fun sync() = FirestoreRemoteSync(reports.table, items.table, auth, remoteReports, remoteItems, publicItems)
 
     /** Arranca la sincronización de [user] en segundo plano (como el LaunchedEffect de AppNavHost). */
     private fun TestScope.signIn(user: UserModel) {
@@ -181,7 +185,7 @@ class OfflineFirstSyncTest {
     @Test
     fun aWriteRejectedByTheRulesGoesBackToTheRemoteValue() = runTest {
         remoteItems.docs.value = mapOf("fi-1" to item("fi-1").toDto())
-        signIn(estudiante)
+        signIn(staff)
         remoteItems.rejectAll = true
         items.upsert(listOf(item("fi-1").copy(custodyDetail = "Lo moví yo")))
         runCurrent()
@@ -225,15 +229,55 @@ class OfflineFirstSyncTest {
         // Con una cuenta de prueba no se usa Firebase.
         val demo = FakeRemote<LostReportDto>()
         reports.upsert(listOf(report("lr-2", "u-mateo")))
-        FirestoreRemoteSync(reports.table, items.table, auth, demo, FakeRemote()).syncWhileSignedIn(mateo)
+        FirestoreRemoteSync(reports.table, items.table, auth, demo, FakeRemote(), FakeRemote()).syncWhileSignedIn(mateo)
         assertFalse(demo.observing)
     }
 
     @Test
     fun anExpiredFirebaseSessionDoesNotSync() = runTest {
         auth.uid = null
-        FirestoreRemoteSync(reports.table, items.table, auth, remoteReports, remoteItems).syncWhileSignedIn(estudiante)
+        FirestoreRemoteSync(reports.table, items.table, auth, remoteReports, remoteItems, publicItems)
+            .syncWhileSignedIn(estudiante)
         assertFalse(remoteReports.observing)
         assertEquals(emptyList(), remoteReports.pushes)
     }
+
+    // ---- S04 · Privacidad de objetos encontrados ----
+
+    @Test
+    fun thePublicCopyHasNoDescriptionColorBrandOrCustody() {
+        val full = item("fi-1").copy(description = "Funda azul con stickers", color = "Azul", brand = "Casio")
+        val public = full.toPublicDto().toEntity("fi-1")
+        assertEquals("", public?.description)
+        assertNull(public?.color)
+        assertNull(public?.brand)
+        assertEquals(PUBLIC_REGISTRAR, public?.registeredBy)
+        assertEquals(full.controlQuestions, public?.controlQuestions)
+        assertFalse("Funda azul" in full.toPublicDto().toString())
+    }
+
+    @Test
+    fun aStudentOnlyReadsThePublicCopyAndNeverWritesItems() = runTest {
+        publicItems.docs.value = mapOf("fi-1" to item("fi-1").toPublicDto())
+        signIn(estudiante)
+        items.upsert(listOf(items.byId("fi-1")!!.copy(status = ItemStatus.RECLAMADO)))
+        runCurrent()
+        assertFalse(remoteItems.observing)
+        assertTrue(publicItems.observing)
+        assertEquals(emptyList(), publicItems.pushes + remoteItems.pushes)
+    }
+
+    @Test
+    fun staffKeepsThePublicCopyUpToDate() = runTest {
+        signIn(staff)
+        items.upsert(listOf(item("fi-nuevo").copy(description = "Privada")))
+        runCurrent()
+        assertEquals(listOf("fi-nuevo"), publicItems.pushes)
+        assertEquals(item("fi-nuevo").toPublicDto(), publicItems.docs.value["fi-nuevo"])
+        // Un cambio que no se ve en la copia pública (la custodia) no la vuelve a escribir.
+        items.upsert(listOf(item("fi-nuevo").copy(description = "Privada", custodyDetail = "Locker 3")))
+        runCurrent()
+        assertEquals(listOf("fi-nuevo"), publicItems.pushes)
+    }
+
 }

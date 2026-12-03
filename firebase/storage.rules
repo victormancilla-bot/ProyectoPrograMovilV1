@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// S04 · Reglas de Storage por rol. El proyecto está en plan Spark (sin Storage): hoy las fotos van comprimidas en
+// Firestore (Plan B, H06). Estas reglas quedan listas para cuando se active Storage:
+//   found_items/{itemId}/thumb_*.jpg     → miniatura difuminada (S06): la lee cualquier cuenta UCB.
+//   found_items/{itemId}/original_*.jpg  → foto original: solo staff.
+//   lost_reports/{uid}/{file}            → foto de referencia del estudiante: el dueño y el staff.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isUcb() {
+      return request.auth != null && request.auth.token.email.matches('.*@ucb[.]edu[.]bo$');
+    }
+
+    function isStaff() {
+      return isUcb() && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['STAFF', 'ADMIN'];
+    }
+
+    function smallImage() {
+      return request.resource.size < 2 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+    }
+
+    match /found_items/{itemId}/{file} {
+      allow read: if file.matches('thumb_.*') ? isUcb() : isStaff();
+      allow write: if isStaff() && smallImage();
+    }
+
+    match /lost_reports/{uid}/{file} {
+      allow read: if isUcb() && (request.auth.uid == uid || isStaff());
+      allow write: if isUcb() && request.auth.uid == uid && smallImage();
+    }
+  }
+}

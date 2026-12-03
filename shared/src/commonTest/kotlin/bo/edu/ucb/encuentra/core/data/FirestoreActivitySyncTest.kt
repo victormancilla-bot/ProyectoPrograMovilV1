@@ -17,6 +17,8 @@ import bo.edu.ucb.encuentra.core.data.sync.FirestoreActivitySync
 import bo.edu.ucb.encuentra.core.data.sync.LocalTable
 import bo.edu.ucb.encuentra.core.domain.model.AuditAction
 import bo.edu.ucb.encuentra.core.domain.model.ClaimStatus
+import bo.edu.ucb.encuentra.core.domain.model.ItemStatus
+
 import bo.edu.ucb.encuentra.core.domain.model.MatchStatus
 import bo.edu.ucb.encuentra.core.domain.model.Role
 import bo.edu.ucb.encuentra.core.domain.model.UserModel
@@ -213,6 +215,19 @@ class FirestoreActivitySyncTest {
         signIn(alumno)
         assertFalse(remoteSecrets.observing)
         assertEquals(emptyList(), items.byId("fi-1")?.expectedAnswers)
+    }
+
+    @Test
+    fun anOpenClaimFromAnotherPhoneMarksTheItemAsClaimedOnTheStaffPhone() = runTest {
+        items.upsert(listOf(item("fi-1"), item("fi-2")))
+        signIn(encargada)
+        remoteClaims.docs.value = mapOf(
+            "cl-1" to claim("cl-1", alumno.id).toDto(),
+            "cl-2" to claim("cl-2", otroAlumno.id, number = 10_003, status = ClaimStatus.RECHAZADO).toDto().copy(foundItemId = "fi-2")
+        )
+        runCurrent()
+        assertEquals(ItemStatus.RECLAMADO, items.byId("fi-1")?.status)
+        assertEquals(ItemStatus.DISPONIBLE, items.byId("fi-2")?.status)
     }
 
     @Test

@@ -19,6 +19,8 @@ import bo.edu.ucb.encuentra.core.data.remote.dto.AuditLogDto
 import bo.edu.ucb.encuentra.core.data.remote.dto.ClaimDto
 import bo.edu.ucb.encuentra.core.data.remote.dto.FoundItemSecretDto
 import bo.edu.ucb.encuentra.core.data.remote.dto.MatchDto
+import bo.edu.ucb.encuentra.core.data.remote.dto.PublicFoundItemDto
+
 import bo.edu.ucb.encuentra.core.data.sync.LocalTable
 import bo.edu.ucb.encuentra.core.domain.repository.RemoteSync
 import bo.edu.ucb.encuentra.core.data.remote.FirestoreUserStore
@@ -109,7 +111,11 @@ val coreModule = module {
                     foundItemTable = foundItemTable,
                     remoteAuth = get(),
                     lostReports = FirestoreCollection(FirestoreCollection.LOST_REPORTS, LostReportDto.serializer()),
-                    foundItems = FirestoreCollection(FirestoreCollection.FOUND_ITEMS, FoundItemDto.serializer())
+                    foundItems = FirestoreCollection(FirestoreCollection.FOUND_ITEMS, FoundItemDto.serializer()),
+                    publicFoundItems = FirestoreCollection(
+                        FirestoreCollection.FOUND_ITEMS_PUBLIC,
+                        PublicFoundItemDto.serializer()
+                    )
                 ),
                 FirestoreActivitySync(
                     claimTable = get<ClaimDao>().let { LocalTable(it.observeAll(), it::upsertAll) },
