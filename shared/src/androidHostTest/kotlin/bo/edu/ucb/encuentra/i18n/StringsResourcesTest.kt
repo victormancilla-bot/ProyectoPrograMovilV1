@@ -23,6 +23,14 @@ class StringsResourcesTest {
         assertTrue(es.values.none { it.isBlank() } && en.values.none { it.isBlank() })
     }
 
+    /** Compose Multiplatform no interpreta \' ni \" (se verían con la barra): se escribe ' y " directo. */
+    @Test
+    fun noBackslashEscapedQuotes() {
+        val escaped = (keys("values") + keys("values-en").mapKeys { "en:${it.key}" })
+            .filterValues { it.contains("\\'") || it.contains("\\\"") }.keys
+        assertEquals(emptySet(), escaped)
+    }
+
     @Test
     fun everyStringUsedInTheCodeExists() {
         val defined = keys("values").keys
