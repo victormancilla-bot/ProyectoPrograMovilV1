@@ -723,6 +723,31 @@ Room exporta el esquema de cada versión en `shared/schemas/bo.edu.ucb.encuentra
 
 No necesita secretos: sin `google-services.json` ni `local.properties` la app compila igual (Firebase, Maps y Sentry quedan apagados).
 
+## Conectividad REST con Ktor: feriados (Nager.Date)
+
+Objetos Perdidos no atiende en los feriados nacionales. La app los consulta en la API REST pública **Nager.Date** (sin clave):
+
+```
+GET https://date.nager.at/api/v3/PublicHolidays/2026/BO
+```
+
+| Capa | Clase | Qué hace |
+|---|---|---|
+| data · dto | `HolidayDto` (`@Serializable`) | JSON de la API (`date`, `localName`, `name`, `global`) |
+| data · mapper | `HolidayDto.toDomain()` | DTO → `Holiday` |
+| data · datasource | `HolidayRemoteDataSource` | interfaz del origen remoto |
+| data · service | `NagerDateApiService` | `HttpClient` de Ktor + `ContentNegotiation` (JSON), `expectSuccess` |
+| data · repository | `HolidayRepositoryImpl` | solo feriados nacionales, caché por año, `Result` |
+| domain | `Holiday`, `HolidayRepository`, `GetUpcomingHolidaysUseCase`, `FindHolidayUseCase` | próximos feriados (cruza al año siguiente) y "¿ese día es feriado?" |
+| presentation | `HolidaysViewModel` + `UpcomingHolidaysCard` | tarjeta "Días sin atención" en *Cómo funciona*; aviso en la entrega |
+| di | `holidaysModule` (Koin) | `single<HolidayRemoteDataSource> { NagerDateApiService() }` … |
+
+- **Dónde se ve:** *Cómo funciona* (estudiante) muestra los próximos feriados; en *Confirmación de entrega* (staff), si se elige un feriado aparece "El 25 de diciembre de 2026 es feriado (Navidad): Objetos Perdidos está cerrado".
+- El nombre sale en el idioma de la app (la API trae español e inglés).
+- Sin conexión: la tarjeta muestra el error con *Reintentar* y la entrega no se bloquea.
+- Tests: `HolidaysTest` (con `MockEngine` de Ktor: URL llamada, JSON con campos extra, filtro de nacionales, caché, sin conexión, cruce de año, ViewModel) y el aviso en `DeliveryViewModelTest`.
+- Ktor también se usa en el matching semántico opcional (`KtorSemanticSimilarity`, M03) cuando Remote Config trae la URL del proxy.
+
 ## Reglas de arquitectura (Clean Architecture)
 
 Cada feature (`shared/.../feature/<x>/`) tiene sus **3 capas** más su módulo de Koin:
