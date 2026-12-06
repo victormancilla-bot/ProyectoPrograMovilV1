@@ -181,6 +181,42 @@ wire {
     }
 }
 
+// F09 · Baja las traducciones de Localise.biz a composeResources (values = español, values-en = inglés).
+// Usa la clave de exportación (solo lectura) LOCALISE_KEY de local.properties. Si Localise no tiene alguna clave
+// del código, no escribe nada: primero hay que subir los strings.xml en Localise (Import).
+val localiseProps = rootProject.file("local.properties")
+val localiseResDir = file("src/commonMain/composeResources")
+tasks.register("localisePull") {
+    group = "localization"
+    description = "Descarga es/en desde Localise.biz (necesita LOCALISE_KEY en local.properties)"
+    doLast {
+        val props = Properties()
+        if (localiseProps.exists()) localiseProps.inputStream().use { props.load(it) }
+        val key = props.getProperty("LOCALISE_KEY")?.trim().orEmpty()
+        require(key.isNotEmpty()) { "Falta LOCALISE_KEY en local.properties" }
+        val keyRegex = Regex("""<string name="([^"]+)">""")
+        val downloads = mapOf("es" to "values", "en" to "values-en").mapValues { (locale, _) ->
+            URI("https://localise.biz/api/export/locale/$locale.xml?format=android&key=$key").toURL().readText()
+                .replace(Regex("<!--.*?-->\\s*", RegexOption.DOT_MATCHES_ALL), "")
+                .replace(" xmlns:xliff=\"urn:oasis:names:tc:xliff:document:1.2\"", "")
+        }
+        downloads.forEach { (locale, xml) ->
+            val dir = if (locale == "es") "values" else "values-en"
+            val local = keyRegex.findAll(localiseResDir.resolve("$dir/strings.xml").readText()).map { it.groupValues[1] }.toSet()
+            val remote = keyRegex.findAll(xml).map { it.groupValues[1] }.toSet()
+            val missing = local - remote
+            require(missing.isEmpty()) {
+                "Localise ($locale) no tiene ${missing.size} claves (ej. ${missing.take(3)}). Sube primero values/strings.xml y values-en/strings.xml en Localise."
+            }
+        }
+        downloads.forEach { (locale, xml) ->
+            val dir = if (locale == "es") "values" else "values-en"
+            localiseResDir.resolve("$dir/strings.xml").writeText(xml)
+            println("Localise → $dir/strings.xml")
+        }
+    }
+}
+
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))
