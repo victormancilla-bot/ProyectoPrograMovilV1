@@ -723,6 +723,25 @@ Room exporta el esquema de cada versión en `shared/schemas/bo.edu.ucb.encuentra
 
 No necesita secretos: sin `google-services.json` ni `local.properties` la app compila igual (Firebase, Maps y Sentry quedan apagados).
 
+## Pruebas de UI (Compose, Q01)
+
+Tests de interfaz con `createComposeRule` que corren en el emulador o en un teléfono. Cada pantalla recibe su ViewModel armado con los mismos fakes de los tests de unidad (`commonTest`), así no dependen de Firebase ni de la red.
+
+```bash
+# con el emulador encendido
+./gradlew :shared:connectedAndroidDeviceTest
+```
+
+| Test (`shared/src/androidDeviceTest/.../ui`) | Qué prueba |
+|---|---|
+| `LoginScreenUiTest` (4) | pantalla de ingreso; correo que no es @ucb.edu.bo muestra el error; cuenta demo + contraseña entra al inicio y guarda la sesión; textos en inglés |
+| `HomeScreenUiTest` (4) | saludo y actividad del estudiante; la actividad se actualiza en vivo; "Reportar objeto" abre el wizard; textos del dominio traducidos al inglés |
+| `ReportWizardUiTest` (2) | empieza en "Paso 1 de 4" con Siguiente deshabilitado; Cancelar sale del wizard |
+| `HolidaysUiTest` (3) | tarjeta de feriados (Ktor REST): lista, nombre en inglés, error sin conexión con Reintentar |
+| `BottomNavBarUiTest` (1) | barra del Design System: pestañas, badge y navegación |
+
+El mismo comando también corre en el dispositivo todos los tests de `commonTest`: **396 tests, 0 fallas**. Los tests de unidad en la JVM siguen siendo `./gradlew :shared:testAndroidHostTest`.
+
 ## Conectividad REST con Ktor: feriados (Nager.Date)
 
 Objetos Perdidos no atiende en los feriados nacionales. La app los consulta en la API REST pública **Nager.Date** (sin clave):
