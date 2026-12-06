@@ -1,8 +1,8 @@
 package bo.edu.ucb.encuentra.feature.login
 
 import bo.edu.ucb.encuentra.core.InMemoryUsers
-import bo.edu.ucb.encuentra.core.data.remote.UserDocument
-import bo.edu.ucb.encuentra.core.data.remote.toModel
+import bo.edu.ucb.encuentra.feature.login.data.UserDocument
+import bo.edu.ucb.encuentra.feature.login.data.toModel
 import bo.edu.ucb.encuentra.core.domain.model.Role
 import bo.edu.ucb.encuentra.core.domain.model.UserModel
 import bo.edu.ucb.encuentra.core.domain.repository.RemoteAccount
