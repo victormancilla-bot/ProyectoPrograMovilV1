@@ -1,5 +1,6 @@
 package bo.edu.ucb.encuentra.core.presentation
 
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import bo.edu.ucb.encuentra.resources.Res
 import bo.edu.ucb.encuentra.resources.*
@@ -21,22 +22,21 @@ import edu.ucb.ds.theme.UcbEncuentraTheme
  * F11 · Permisos que usa la app, con su justificación (clase "Permisos en Android": pedir solo lo necesario,
  * explicar para qué y ofrecer una alternativa si se niega).
  */
-enum class AppPermission(val title: String, val why: String, val fallback: String) {
+enum class AppPermission(val title: StringResource, val why: StringResource, val fallback: StringResource) {
     NOTIFICATIONS(
-        "Avisos",
-        "Te avisamos cuando aparece un objeto parecido al que perdiste, cuando cambia tu reclamo y, si eres staff, " +
-            "cuando un objeto está por vencer. No enviamos publicidad.",
-        "Sin este permiso, los avisos igual quedan en tu bandeja de Alertas."
+        Res.string.avisos,
+        Res.string.te_avisamos_cuando_aparece_un_objeto,
+        Res.string.sin_este_permiso_los_avisos_igual
     ),
     CAMERA(
-        "Cámara",
-        "Se usa solo para fotografiar los objetos encontrados, así su dueño puede reconocerlo. Las fotos se guardan en la app.",
-        "Sin este permiso puedes subir las fotos desde la galería."
+        Res.string.camara,
+        Res.string.se_usa_solo_para_fotografiar_los,
+        Res.string.sin_este_permiso_puedes_subir_las
     ),
     LOCATION(
-        "Ubicación",
-        "Sirve para marcar en el mapa dónde perdiste o encontraste algo. Solo se usa mientras eliges el lugar.",
-        "Sin este permiso eliges la zona del campus de una lista."
+        Res.string.ubicacion,
+        Res.string.sirve_para_marcar_en_el_mapa,
+        Res.string.sin_este_permiso_eliges_la_zona
     );
 
     val icon: ImageVector
@@ -77,19 +77,19 @@ fun PermissionRationaleDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(permission.icon, contentDescription = null, tint = colors.primary) },
-        title = { AppTitle(if (permanentlyDenied) "${permission.title} desactivado" else "Permiso de ${permission.title.lowercase()}") },
+        title = { AppTitle(if (permanentlyDenied) stringResource(Res.string.permiso_desactivado, stringResource(permission.title)) else stringResource(Res.string.permiso_de, stringResource(permission.title).lowercase())) },
         text = {
             AppBody(
                 listOfNotNull(
-                    permission.why,
-                    if (permanentlyDenied) "Actívalo en Ajustes > Permisos de UCB Encuentra." else null,
-                    permission.fallback
+                    stringResource(permission.why),
+                    if (permanentlyDenied) stringResource(Res.string.activalo_en_ajustes_permisos_de_ucb) else null,
+                    stringResource(permission.fallback)
                 ).joinToString("\n\n")
             )
         },
         confirmButton = {
             TextButton(onClick = onContinue) {
-                AppLabel(if (permanentlyDenied) "Abrir ajustes" else "Permitir", color = colors.primary)
+                AppLabel(if (permanentlyDenied) stringResource(Res.string.abrir_ajustes) else stringResource(Res.string.permitir), color = colors.primary)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { AppLabel(stringResource(Res.string.ahora_no), color = colors.primary) } }

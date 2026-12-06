@@ -35,6 +35,7 @@ import edu.ucb.ds.components.label.AppLabel
 import edu.ucb.ds.components.label.AppTitle
 import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /**
  * Pantalla de éxito del envío (no existe en el PDF/Figma): se arma solo con componentes y tokens del DS.
@@ -65,15 +66,15 @@ internal fun ReportSuccessContent(report: LostReport, onGoToMyReports: () -> Uni
             }
             AppHeading(stringResource(Res.string.reporte_enviado), textAlign = TextAlign.Center)
             AppBody(
-                stringResource(Res.string.tu_reporte_ya_esta_activo_lo) +
-                    "te avisaremos si hay coincidencias.",
+                stringResource(Res.string.tu_reporte_ya_esta_activo_lo) + " " +
+                    stringResource(Res.string.te_avisaremos_si_hay_coincidencias),
                 textAlign = TextAlign.Center
             )
 
             AppCard(modifier = Modifier.fillMaxWidth()) {
                 AppLabel(stringResource(Res.string.reportaste))
                 AppTitle(report.title)
-                AppBody("${report.category.label} / ${report.subcategory.label} · ${report.zone.label}")
+                AppBody("${report.category.label.tr()} / ${report.subcategory.label.tr()} · ${report.zone.label.tr()}")
             }
 
             Column(

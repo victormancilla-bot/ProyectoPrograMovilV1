@@ -54,8 +54,8 @@ private fun PermissionRow(permission: AppPermission, refresh: Int, onChanged: ()
     Row(horizontalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.itemGap), verticalAlignment = Alignment.CenterVertically) {
         Icon(permission.icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(24.dp))
         Column(Modifier.weight(1f)) {
-            AppTitle(permission.title)
-            AppLabel(permission.why, color = colors.onSurfaceVariant)
+            AppTitle(stringResource(permission.title))
+            AppLabel(stringResource(permission.why), color = colors.onSurfaceVariant)
         }
         if (granted) {
             StatusChip(text = stringResource(Res.string.activado), tone = StatusTone.Success)

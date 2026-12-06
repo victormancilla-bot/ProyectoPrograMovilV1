@@ -1,5 +1,4 @@
 import java.util.Properties
-import java.net.HttpURLConnection
 import java.net.URI
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -181,6 +180,43 @@ wire {
     }
 }
 
+// F09 · Baja las traducciones de Localise.biz a composeResources (values = español, values-en = inglés).
+// Uso: `./gradlew :shared:downloadTranslations` con la clave de exportación (solo lectura) LOCALISE_KEY en
+// local.properties (también acepta el nombre anterior `localize.api.key`). Si Localise no tiene alguna clave
+// del código, no escribe nada: primero hay que subir los strings.xml en Localise (Import).
+val localiseProps = rootProject.file("local.properties")
+val localiseResDir = file("src/commonMain/composeResources")
+tasks.register("downloadTranslations") {
+    group = "localization"
+    description = "Descarga es/en desde Localise.biz (necesita LOCALISE_KEY en local.properties)"
+    doLast {
+        val props = Properties()
+        if (localiseProps.exists()) localiseProps.inputStream().use { props.load(it) }
+        val key = (props.getProperty("LOCALISE_KEY") ?: props.getProperty("localize.api.key"))?.trim().orEmpty()
+        require(key.isNotEmpty()) { "Falta LOCALISE_KEY en local.properties" }
+        val keyRegex = Regex("""<string name="([^"]+)">""")
+        val downloads = mapOf("es" to "values", "en" to "values-en").mapValues { (locale, _) ->
+            URI("https://localise.biz/api/export/locale/$locale.xml?format=android&key=$key").toURL().readText()
+                .replace(Regex("<!--.*?-->\\s*", RegexOption.DOT_MATCHES_ALL), "")
+                .replace(" xmlns:xliff=\"urn:oasis:names:tc:xliff:document:1.2\"", "")
+        }
+        downloads.forEach { (locale, xml) ->
+            val dir = if (locale == "es") "values" else "values-en"
+            val local = keyRegex.findAll(localiseResDir.resolve("$dir/strings.xml").readText()).map { it.groupValues[1] }.toSet()
+            val remote = keyRegex.findAll(xml).map { it.groupValues[1] }.toSet()
+            val missing = local - remote
+            require(missing.isEmpty()) {
+                "Localise ($locale) no tiene ${missing.size} claves (ej. ${missing.take(3)}). Sube primero values/strings.xml y values-en/strings.xml en Localise."
+            }
+        }
+        downloads.forEach { (locale, xml) ->
+            val dir = if (locale == "es") "values" else "values-en"
+            localiseResDir.resolve("$dir/strings.xml").writeText(xml)
+            println("Localise → $dir/strings.xml")
+        }
+    }
+}
+
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))
@@ -194,29 +230,3 @@ detekt {
     ignoreFailures = true
 }
 
-// F09 · Traducciones desde Localise.biz (idea de la rama feature/proyecto-base-localise, ahora hacia composeResources).
-// Uso: poner `localize.api.key=...` en local.properties y correr `./gradlew :shared:downloadTranslations`.
-// es-BO es la base (values) y en-US va a values-en. Sin clave no hace nada y se usan los archivos del repo.
-tasks.register("downloadTranslations") {
-    group = "localization"
-    description = "Descarga strings.xml de Localise.biz a src/commonMain/composeResources"
-    val apiKey = localProperties.getProperty("localize.api.key", "")
-    val resDir = layout.projectDirectory.dir("src/commonMain/composeResources").asFile
-    doLast {
-        if (apiKey.isBlank()) {
-            println("Falta localize.api.key en local.properties: se usan las traducciones del repo.")
-            return@doLast
-        }
-        mapOf("es-BO" to "values", "en-US" to "values-en").forEach { (locale, folder) ->
-            val url = URI("https://localise.biz/api/export/locale/$locale.xml?format=android&key=$apiKey").toURL()
-            val connection = url.openConnection() as HttpURLConnection
-            if (connection.responseCode == HttpURLConnection.HTTP_OK) {
-                val target = resDir.resolve("$folder/strings.xml").apply { parentFile.mkdirs() }
-                connection.inputStream.use { input -> target.outputStream().use { input.copyTo(it) } }
-                println("Traducciones $locale → $folder/strings.xml")
-            } else {
-                println("No se pudo descargar $locale (HTTP ${connection.responseCode})")
-            }
-        }
-    }
-}

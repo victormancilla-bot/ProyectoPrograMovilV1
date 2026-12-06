@@ -52,6 +52,7 @@ import edu.ucb.ds.components.textfields.AppTextField
 import edu.ucb.ds.components.textfields.SelectField
 import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /**
  * Paso 3 (Figma "Reportar - Ubicación y Foto") con las correcciones de L03: rango de fechas dd/mm/aaaa
@@ -75,10 +76,10 @@ private fun WhereWhenCard(state: ReportDraftState, onEvent: (ReportWizardEvent) 
 
     AppCard {
         SelectField(
-            options = CampusZone.entries.map { it.label },
+            options = CampusZone.entries.map { it.label.tr() },
             selected = draft.zone?.label,
             onSelect = { label ->
-                CampusZone.entries.firstOrNull { it.label == label }?.let { onEvent(ReportWizardEvent.OnZoneSelected(it)) }
+                CampusZone.entries.firstOrNull { it.label.tr() == label }?.let { onEvent(ReportWizardEvent.OnZoneSelected(it)) }
             },
             label = stringResource(Res.string.donde_lo_perdiste),
             placeholder = stringResource(Res.string.selecciona_una_ubicacion)
@@ -120,10 +121,10 @@ private fun WhereWhenCard(state: ReportDraftState, onEvent: (ReportWizardEvent) 
 
         AppLabel(stringResource(Res.string.franja_horaria))
         AppChipGroup(
-            options = TimeSlot.entries.map { it.label },
+            options = TimeSlot.entries.map { it.label.tr() },
             selected = draft.timeSlot?.label.orEmpty(),
             onSelect = { label ->
-                TimeSlot.entries.firstOrNull { it.label == label }?.let { onEvent(ReportWizardEvent.OnTimeSlotSelected(it)) }
+                TimeSlot.entries.firstOrNull { it.label.tr() == label }?.let { onEvent(ReportWizardEvent.OnTimeSlotSelected(it)) }
             }
         )
     }
@@ -228,5 +229,6 @@ private fun ContactCard(state: ReportDraftState, onEvent: (ReportWizardEvent) ->
  * Errores que se muestran apenas aparecen (los provoca lo que el usuario eligió o escribió).
  * Lo que falta elegir (zona, franja) no se marca: basta con Siguiente deshabilitado.
  */
+@Composable
 private fun ReportDraftState.errorIfAny(vararg candidates: ReportFieldError): String? =
-    candidates.firstOrNull { it in errors }?.message
+    candidates.firstOrNull { it in errors }?.message?.tr()

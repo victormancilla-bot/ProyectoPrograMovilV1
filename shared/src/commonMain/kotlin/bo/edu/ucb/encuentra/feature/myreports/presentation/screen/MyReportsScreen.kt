@@ -37,6 +37,7 @@ import edu.ucb.ds.components.surfaces.AppSurface
 import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import org.koin.compose.viewmodel.koinViewModel
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /** Mis reportes (L05, PDF "Mis Reportes"): lista con filtros y, al tocar uno, su detalle en la misma pantalla. */
 @Composable
@@ -88,7 +89,7 @@ private fun ReportListContent(state: MyReportsState, onEvent: (MyReportsEvent) -
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     state.loading -> LoadingState(message = stringResource(Res.string.cargando_tus_reportes))
-                    state.error != null -> ErrorState(message = state.error, onRetry = { onEvent(MyReportsEvent.OnRetry) })
+                    state.error != null -> ErrorState(message = state.error.tr(), onRetry = { onEvent(MyReportsEvent.OnRetry) })
                     state.isEmpty -> EmptyState(
                         title = stringResource(Res.string.aun_no_reportaste_nada),
                         message = stringResource(Res.string.si_perdiste_algo_en_el_campus),
@@ -103,24 +104,24 @@ private fun ReportListContent(state: MyReportsState, onEvent: (MyReportsEvent) -
                         verticalArrangement = Arrangement.spacedBy(spacing.large)
                     ) {
                         AppChipGroup(
-                            options = ReportFilter.entries.map { it.label },
-                            selected = state.filter.label,
+                            options = ReportFilter.entries.map { it.label.tr() },
+                            selected = state.filter.label.tr(),
                             onSelect = { label ->
-                                ReportFilter.entries.firstOrNull { it.label == label }
+                                ReportFilter.entries.firstOrNull { it.label.tr() == label }
                                     ?.let { onEvent(MyReportsEvent.OnFilterSelected(it)) }
                             }
                         )
                         if (state.visibleReports.isEmpty()) {
                             EmptyState(
-                                title = "Nada en \"${state.filter.label}\"",
+                                title = stringResource(Res.string.nada_en, state.filter.label.tr()),
                                 message = stringResource(Res.string.no_tienes_reportes_con_este_estado)
                             )
                         }
                         state.visibleReports.forEach { report ->
                             ItemCard(
-                                category = report.category.label,
+                                category = report.category.label.tr(),
                                 title = report.title,
-                                date = "Reportado: ${report.createdAt.toLocalDate().formatShort()}",
+                                date = stringResource(Res.string.reportado, report.createdAt.toLocalDate().formatShort()),
                                 location = report.locationText,
                                 status = report.status.statusChip(),
                                 actionText = stringResource(Res.string.ver_detalles),

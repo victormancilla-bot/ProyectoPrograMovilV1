@@ -26,6 +26,8 @@ import edu.ucb.ds.theme.UcbEncuentraTheme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.*
 
 /** Tipo de mensaje: define el color y el ícono del snackbar. */
 enum class MessageKind { INFO, SUCCESS, ERROR }
@@ -85,7 +87,7 @@ fun AppSnackbar(data: SnackbarData) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(icon, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(20.dp))
-        AppBody(data.visuals.message, color = colors.onPrimary)
+        AppBody(data.visuals.message.tr(), color = colors.onPrimary)
     }
 }
 
@@ -101,10 +103,10 @@ fun OfflineBanner(onRetry: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         Icon(Icons.Outlined.WifiOff, contentDescription = null, tint = colors.error, modifier = Modifier.size(20.dp))
         AppLabel(
-            "Sin conexión. Puedes seguir usando lo guardado en el teléfono.",
+            stringResource(Res.string.sin_conexion_puedes_seguir_usando_lo),
             color = colors.onSurface,
             modifier = Modifier.weight(1f)
         )
-        TextButton(onClick = onRetry) { AppLabel("Reintentar", color = colors.primary) }
+        TextButton(onClick = onRetry) { AppLabel(stringResource(Res.string.reintentar), color = colors.primary) }
     }
 }

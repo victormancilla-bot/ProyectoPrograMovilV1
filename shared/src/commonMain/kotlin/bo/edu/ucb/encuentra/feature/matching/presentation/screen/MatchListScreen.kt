@@ -54,6 +54,7 @@ import edu.ucb.ds.components.surfaces.AppSurface
 import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import org.koin.compose.viewmodel.koinViewModel
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /** Figma "Resultados de Matching" (M04): candidatos con su % de parecido, nunca un "es / no es". */
 @Composable
@@ -95,7 +96,7 @@ private fun MatchListContent(state: MatchListState, onEvent: (MatchListEvent) ->
                 val selected = state.selected
                 when {
                     state.loading -> LoadingState(message = stringResource(Res.string.buscando_coincidencias))
-                    state.error != null -> ErrorState(message = state.error, onRetry = { onEvent(MatchListEvent.OnRetry) })
+                    state.error != null -> ErrorState(message = state.error.tr(), onRetry = { onEvent(MatchListEvent.OnRetry) })
                     selected == null -> EmptyState(
                         title = stringResource(Res.string.aun_no_hay_coincidencias),
                         message = stringResource(Res.string.cuando_el_staff_registre_un_objeto),
@@ -156,9 +157,9 @@ private fun MatchResults(
         val count = selected.candidates.size
         AppBody(
             if (count == 1) {
-                "Para \"${selected.report.title}\": 1 candidato."
+                stringResource(Res.string.para_1_candidato, selected.report.title)
             } else {
-                "Para \"${selected.report.title}\": $count candidatos, del más parecido al menos parecido."
+                stringResource(Res.string.para_candidatos_del_mas_parecido_al, selected.report.title, count)
             }
         )
 
@@ -189,14 +190,14 @@ private fun CandidateCard(rank: Int, candidate: MatchCandidate, onClick: () -> U
     val proposed = candidate.match.status == MatchStatus.PROPUESTO
     val item = candidate.item
     ItemCard(
-        category = "#$rank · ${item.category.label}",
+        category = "#$rank · ${item.category.label.tr()}",
         title = item.title,
         // El estado va en la línea de fecha: la esquina superior derecha es del badge de score.
-        date = "Encontrado: ${item.foundAt.toLocalDate().formatShort()}" +
-            if (candidate.match.status == MatchStatus.CONFIRMADO) " · Confirmado" else "",
+        date = stringResource(Res.string.encontrado_2, item.foundAt.toLocalDate().formatShort()) +
+            if (candidate.match.status == MatchStatus.CONFIRMADO) " " + stringResource(Res.string.confirmado) else "",
         image = { ItemPhoto(item.photoUrls.firstOrNull()) },
         score = candidate.match.score,
-        actionText = if (proposed) "No es mío" else null,
+        actionText = if (proposed) stringResource(Res.string.no_es_mio) else null,
         onAction = onReject,
         variant = AppCardVariant.Filled,
         onClick = onClick

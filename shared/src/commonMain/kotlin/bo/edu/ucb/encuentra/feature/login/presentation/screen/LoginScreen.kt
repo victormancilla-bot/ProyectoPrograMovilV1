@@ -58,6 +58,7 @@ import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /** Login institucional (Figma "Login Estudiante"): correo → Continuar → contraseña → Continuar. */
 @Composable
@@ -145,14 +146,14 @@ private fun LoginCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(spacing.medium)
         ) {
-            AppHeading("Iniciar Sesión", textAlign = TextAlign.Center)
-            AppBody("Ingresa con tu correo institucional\n@ucb.edu.bo", textAlign = TextAlign.Center)
+            AppHeading(stringResource(Res.string.iniciar_sesion), textAlign = TextAlign.Center)
+            AppBody(stringResource(Res.string.ingresa_con_tu_correo_institucional_n), textAlign = TextAlign.Center)
         }
 
         // S02: la cuenta Google de la UCB es el ingreso principal.
         if (state.step == LoginStep.EMAIL) {
             PrimaryButton(
-                text = if (state.googleLoading) "Conectando con Google…" else "Continuar con Google",
+                text = if (state.googleLoading) stringResource(Res.string.conectando_con_google) else stringResource(Res.string.continuar_con_google),
                 onClick = onGoogle,
                 enabled = !busy,
                 leadingIcon = Icons.Outlined.AccountCircle,
@@ -160,7 +161,7 @@ private fun LoginCard(
             )
             state.googleError?.let { AppLabel(it, color = UcbEncuentraTheme.colors.error, textAlign = TextAlign.Center) }
             AppLabel(
-                "o con una cuenta de prueba",
+                stringResource(Res.string.o_con_una_cuenta_de_prueba),
                 color = UcbEncuentraTheme.colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(vertical = spacing.small)
@@ -181,7 +182,7 @@ private fun LoginCard(
         }
 
         SecondaryButton(
-            text = if (state.loading) "Ingresando…" else "Continuar",
+            text = if (state.loading) stringResource(Res.string.ingresando) else stringResource(Res.string.continuar),
             onClick = { onEvent(LoginEvent.OnContinue) },
             enabled = !busy,
             trailingIcon = if (state.loading) null else DsIcons.ArrowForward,

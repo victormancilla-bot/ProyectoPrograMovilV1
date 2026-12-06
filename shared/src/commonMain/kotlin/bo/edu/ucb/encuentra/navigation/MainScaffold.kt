@@ -18,6 +18,7 @@ import bo.edu.ucb.encuentra.core.presentation.OfflineBanner
 import edu.ucb.ds.components.navigation.BottomNavBar
 import edu.ucb.ds.components.navigation.BottomNavCenterAction
 import edu.ucb.ds.components.navigation.BottomNavItem
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /**
  * Scaffold con la barra inferior del rol (BottomNavBar del Design System, F04).
@@ -55,7 +56,7 @@ fun MainScaffold(
                     BottomNavBar(
                         items = tabs.map { tab ->
                             BottomNavItem(
-                                label = tab.label,
+                                label = tab.label.tr(),
                                 icon = tab.icon,
                                 selected = currentDestination.isOn(tab.route),
                                 onClick = { onTabClick(tab.route) },
@@ -63,7 +64,7 @@ fun MainScaffold(
                             )
                         },
                         centerAction = centerAction?.let { action ->
-                            BottomNavCenterAction(action.icon, action.label) { onTabClick(action.route) }
+                            BottomNavCenterAction(action.icon, action.label.tr()) { onTabClick(action.route) }
                         }
                     )
                 }

@@ -60,6 +60,7 @@ import edu.ucb.ds.components.textfields.AppTextField
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import kotlinx.coroutines.delay
 import org.koin.compose.viewmodel.koinViewModel
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /**
  * S07 · Perfil y Ajustes (pestaña Perfil; no está en el PDF, se arma con el DS como el UserState de ucbp1):
@@ -180,9 +181,9 @@ private fun UserCard(user: UserModel) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.small)) {
                 AppTitle(user.fullName)
                 AppLabel(user.email.value, color = colors.onSurfaceVariant)
-                AppLabel(listOfNotNull(user.faculty, user.campus.label).joinToString(" • "), color = colors.onSurfaceVariant)
+                AppLabel(listOfNotNull(user.faculty, user.campus.label.tr()).joinToString(" • "), color = colors.onSurfaceVariant)
                 StatusChip(
-                    text = user.role.label,
+                    text = user.role.label.tr(),
                     tone = when (user.role) {
                         Role.ESTUDIANTE -> StatusTone.Neutral
                         Role.STAFF -> StatusTone.Info
@@ -220,15 +221,15 @@ private fun AppearanceSection(state: ProfileState, onEvent: (ProfileEvent) -> Un
     Section(stringResource(Res.string.apariencia_e_idioma)) {
         AppLabel(stringResource(Res.string.tema))
         AppChipGroup(
-            options = ThemeMode.entries.map { it.label },
-            selected = state.device.theme.label,
-            onSelect = { label -> ThemeMode.entries.firstOrNull { it.label == label }?.let { onEvent(ProfileEvent.OnThemeSelected(it)) } }
+            options = ThemeMode.entries.map { it.label.tr() },
+            selected = state.device.theme.label.tr(),
+            onSelect = { label -> ThemeMode.entries.firstOrNull { it.label.tr() == label }?.let { onEvent(ProfileEvent.OnThemeSelected(it)) } }
         )
         AppLabel(stringResource(Res.string.idioma))
         AppChipGroup(
-            options = AppLanguage.entries.map { it.label },
-            selected = state.device.language.label,
-            onSelect = { label -> AppLanguage.entries.firstOrNull { it.label == label }?.let { onEvent(ProfileEvent.OnLanguageSelected(it)) } }
+            options = AppLanguage.entries.map { it.label.tr() },
+            selected = state.device.language.label.tr(),
+            onSelect = { label -> AppLanguage.entries.firstOrNull { it.label.tr() == label }?.let { onEvent(ProfileEvent.OnLanguageSelected(it)) } }
         )
         if (state.device.language != AppLanguage.ES) {
             AppLabel(stringResource(Res.string.la_traduccion_al_ingles_esta_en), color = UcbEncuentraTheme.colors.onSurfaceVariant)
@@ -250,9 +251,10 @@ private fun NotificationsSection(state: ProfileState, onEvent: (ProfileEvent) ->
     }
 }
 
+@Composable
 private fun NotificationType.description(): String = when (this) {
-    NotificationType.NEW_MATCH -> "Coincidencias: apareció algo parecido a lo que reportaste"
-    NotificationType.CLAIM_UPDATE -> "Reclamos: aprobado, rechazado o fecha de entrega"
-    NotificationType.RETENTION -> "Retención: objetos vencidos o por vencer"
-    NotificationType.GENERAL -> "Avisos generales"
+    NotificationType.NEW_MATCH -> stringResource(Res.string.coincidencias_aparecio_algo_parecido_a_lo)
+    NotificationType.CLAIM_UPDATE -> stringResource(Res.string.reclamos_aprobado_rechazado_o_fecha_de)
+    NotificationType.RETENTION -> stringResource(Res.string.retencion_objetos_vencidos_o_por_vencer)
+    NotificationType.GENERAL -> stringResource(Res.string.avisos_generales)
 }

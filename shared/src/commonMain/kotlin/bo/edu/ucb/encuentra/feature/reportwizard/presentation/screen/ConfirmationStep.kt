@@ -41,6 +41,7 @@ import edu.ucb.ds.components.label.AppLabel
 import edu.ucb.ds.components.label.AppOverline
 import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /** Paso 4 (Figma "Reportar - Confirmación"): resumen con "Editar" por sección, que vuelve a ese paso. */
 @Composable
@@ -83,7 +84,7 @@ internal fun ConfirmationStep(state: ReportDraftState, onEvent: (ReportWizardEve
                 if (from != null && to != null) {
                     SummaryRow(
                         icon = DsIcons.Calendar,
-                        label = if (from == to) "Fecha de pérdida" else "Entre",
+                        label = if (from == to) stringResource(Res.string.fecha_de_perdida) else stringResource(Res.string.entre),
                         value = listOfNotNull(formatDateRange(from, to), draft.timeSlot?.label).joinToString(" · ")
                     )
                 }
@@ -106,12 +107,12 @@ internal fun ConfirmationStep(state: ReportDraftState, onEvent: (ReportWizardEve
                 SummaryRow(
                     icon = Icons.Filled.Phone,
                     label = null,
-                    value = draft.contactPhone.trim().ifEmpty { "Sin teléfono" }
+                    value = draft.contactPhone.trim().ifEmpty { stringResource(Res.string.sin_telefono) }
                 )
             }
         }
 
-        InfoNote("Al enviar, tu reporte será comparado automáticamente con los objetos encontrados registrados. Recibirás una notificación si hay una coincidencia.")
+        InfoNote(stringResource(Res.string.al_enviar_tu_reporte_sera_comparado))
 
         state.submitError?.let { AppLabel(it, color = UcbEncuentraTheme.colors.error) }
     }
@@ -134,7 +135,7 @@ private fun Section(
                 horizontalArrangement = Arrangement.spacedBy(spacing.small)
             ) {
                 Icon(Icons.Filled.Edit, contentDescription = null, tint = UcbEncuentraTheme.colors.tertiary, modifier = Modifier.size(14.dp))
-                AppLabel("Editar", color = UcbEncuentraTheme.colors.tertiary)
+                AppLabel(stringResource(Res.string.editar_2), color = UcbEncuentraTheme.colors.tertiary)
             }
         }
         content()

@@ -50,6 +50,7 @@ import edu.ucb.ds.components.textfields.SelectField
 import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import org.koin.compose.viewmodel.koinViewModel
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /** "Registrar - Formulario de Objeto" (H03): el staff registra un objeto encontrado, queda DISPONIBLE. */
 @Composable
@@ -126,10 +127,10 @@ private fun FoundFormContent(
                 )
 
                 SelectField(
-                    options = CampusZone.entries.map { it.label },
+                    options = CampusZone.entries.map { it.label.tr() },
                     selected = draft.foundZone?.label,
                     onSelect = { label ->
-                        CampusZone.entries.firstOrNull { it.label == label }?.let { onEvent(FoundFormEvent.OnFoundZoneSelected(it)) }
+                        CampusZone.entries.firstOrNull { it.label.tr() == label }?.let { onEvent(FoundFormEvent.OnFoundZoneSelected(it)) }
                     },
                     label = stringResource(Res.string.ubicacion_del_hallazgo),
                     placeholder = stringResource(Res.string.selecciona_un_area_del_campus),
@@ -139,10 +140,10 @@ private fun FoundFormContent(
                 CampusMapSection(draft.foundLocation) { onEvent(FoundFormEvent.OnMapPointPicked(it)) }
 
                 SelectField(
-                    options = CustodyPlace.entries.map { it.label },
+                    options = CustodyPlace.entries.map { it.label.tr() },
                     selected = draft.custodyPlace?.label,
                     onSelect = { label ->
-                        CustodyPlace.entries.firstOrNull { it.label == label }?.let { onEvent(FoundFormEvent.OnCustodySelected(it)) }
+                        CustodyPlace.entries.firstOrNull { it.label.tr() == label }?.let { onEvent(FoundFormEvent.OnCustodySelected(it)) }
                     },
                     label = stringResource(Res.string.ubicacion_de_custodia_actual),
                     placeholder = stringResource(Res.string.donde_se_encuentra_el_objeto_ahora),
@@ -172,10 +173,10 @@ private fun FoundFormContent(
                 verticalArrangement = Arrangement.spacedBy(spacing.medium)
             ) {
                 FieldError(
-                    state.error ?: if (state.showErrors && state.errors.isNotEmpty()) "Revisa los campos marcados" else null
+                    state.error?.tr() ?: if (state.showErrors && state.errors.isNotEmpty()) stringResource(Res.string.revisa_los_campos_marcados) else null
                 )
                 PrimaryButton(
-                    text = if (state.saving) "Registrando..." else "Registrar en base de datos",
+                    text = if (state.saving) stringResource(Res.string.registrando) else stringResource(Res.string.registrar_en_base_de_datos),
                     onClick = { onEvent(FoundFormEvent.OnSubmit) },
                     enabled = !state.saving,
                     size = AppButtonSize.Large,
@@ -191,7 +192,7 @@ private fun FoundFormContent(
 @Composable
 private fun CapturedPhotosRow(photos: List<String>, error: String?) {
     Column(verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.medium)) {
-        AppOverline("Fotos (${photos.size})", color = UcbEncuentraTheme.colors.onSurface)
+        AppOverline(stringResource(Res.string.fotos_2, photos.size), color = UcbEncuentraTheme.colors.onSurface)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.medium)) {
             photos.forEach { photo ->
                 AsyncImage(

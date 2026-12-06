@@ -59,6 +59,7 @@ import edu.ucb.ds.components.surfaces.AppSurface
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Instant
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /** Figma "Verificación de Reclamos" (V03): reclamos por revisar, primero los que ya respondieron las preguntas. */
 @Composable
@@ -88,7 +89,7 @@ private fun ClaimsContent(state: ClaimsState, onEvent: (ClaimsEvent) -> Unit) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     state.loading -> LoadingState(message = stringResource(Res.string.cargando_reclamos))
-                    state.error != null -> ErrorState(message = state.error, onRetry = { onEvent(ClaimsEvent.OnRetry) })
+                    state.error != null -> ErrorState(message = state.error.tr(), onRetry = { onEvent(ClaimsEvent.OnRetry) })
                     else -> LazyColumn(
                         contentPadding = PaddingValues(spacing.screenPadding),
                         verticalArrangement = Arrangement.spacedBy(spacing.large)
@@ -132,15 +133,15 @@ private fun ClaimCard(review: ClaimReview, now: Instant?, expanded: Boolean, onT
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
                 ItemThumbnail(review)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    AppOverline("Reclamo #${review.claim.number}", color = UcbEncuentraTheme.colors.onSurface)
+                    AppOverline(stringResource(Res.string.reclamo, review.claim.number), color = UcbEncuentraTheme.colors.onSurface)
                     AppTitle(review.item.title)
-                    AppBody("Reclamado por: ${review.claimantName ?: review.claim.claimantId}")
-                    now?.let { ElapsedChip(formatRelative(review.claim.createdAt, it)) }
+                    AppBody(stringResource(Res.string.reclamado_por_2, review.claimantName ?: review.claim.claimantId))
+                    now?.let { ElapsedChip(formatRelative(review.claim.createdAt, it).tr()) }
                 }
                 IconButton(onClick = onToggle, modifier = Modifier.size(32.dp)) {
                     Icon(
                         if (expanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
-                        contentDescription = if (expanded) "Ocultar resumen" else "Ver resumen"
+                        contentDescription = if (expanded) stringResource(Res.string.ocultar_resumen) else stringResource(Res.string.ver_resumen)
                     )
                 }
             }
@@ -149,13 +150,13 @@ private fun ClaimCard(review: ClaimReview, now: Instant?, expanded: Boolean, onT
                     HorizontalDivider(color = UcbEncuentraTheme.colors.outlineVariant)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         AppLabel(stringResource(Res.string.estado), modifier = Modifier.weight(1f))
-                        StatusChip(review.claim.status.label, review.claim.status.tone())
+                        StatusChip(review.claim.status.label.tr(), review.claim.status.tone())
                     }
                     AppBody(answersSummary(review))
                     if (review.claim.failedAttempts > 0) {
-                        AppBody("Intentos fallidos: ${review.claim.failedAttempts} de ${Claim.MAX_ANSWER_ATTEMPTS}")
+                        AppBody(stringResource(Res.string.intentos_fallidos_de, review.claim.failedAttempts, Claim.MAX_ANSWER_ATTEMPTS))
                     }
-                    review.matchScore?.let { AppBody("Parecido con su reporte: $it %") }
+                    review.matchScore?.let { AppBody(stringResource(Res.string.parecido_con_su_reporte, it)) }
                     PrimaryButton(
                         text = stringResource(Res.string.revisar_reclamo),
                         onClick = onReview,
@@ -168,12 +169,13 @@ private fun ClaimCard(review: ClaimReview, now: Instant?, expanded: Boolean, onT
     }
 }
 
+@Composable
 private fun answersSummary(review: ClaimReview): String {
     val answered = review.answers.count { it.answer != null }
     return if (answered == 0) {
-        "Aún no respondió las preguntas de control."
+        stringResource(Res.string.aun_no_respondio_las_preguntas_de)
     } else {
-        "Sugerencia: ${review.matchingAnswers} de ${review.answers.size} respuestas coinciden."
+        stringResource(Res.string.sugerencia_de_respuestas_coinciden, review.matchingAnswers, review.answers.size)
     }
 }
 

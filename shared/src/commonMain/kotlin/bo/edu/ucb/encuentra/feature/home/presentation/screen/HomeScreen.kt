@@ -56,6 +56,7 @@ import edu.ucb.ds.components.surfaces.AppSurface
 import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import org.koin.compose.viewmodel.koinViewModel
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /** Home del estudiante (Figma "Home Estudiante", L01). */
 @Composable
@@ -89,7 +90,7 @@ private fun HomeContent(state: HomeState, onEvent: (HomeEvent) -> Unit) {
     val spacing = UcbEncuentraTheme.spacing
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            CurvedHeader(title = state.greeting, subtitle = state.subtitle)
+            CurvedHeader(title = state.greeting.tr(), subtitle = state.subtitle.tr())
 
             Column(
                 modifier = Modifier.padding(horizontal = spacing.screenPadding, vertical = spacing.large),
@@ -141,7 +142,7 @@ private fun ActivityCard(state: HomeState, onEvent: (HomeEvent) -> Unit) {
     val c = UcbEncuentraTheme.colors
     AppCard(variant = AppCardVariant.Filled) {
         ActivityRow(
-            text = if (state.loading) "Cargando…" else state.activeReportsText,
+            text = if (state.loading) stringResource(Res.string.cargando) else state.activeReportsText.tr(),
             icon = Icons.Filled.Description,
             iconBackground = c.tertiary,
             iconTint = c.onTertiary,
@@ -150,7 +151,7 @@ private fun ActivityCard(state: HomeState, onEvent: (HomeEvent) -> Unit) {
         )
         HorizontalDivider(color = c.outlineVariant.copy(alpha = DIVIDER_ALPHA))
         ActivityRow(
-            text = if (state.loading) "Cargando…" else state.newMatchesText,
+            text = if (state.loading) stringResource(Res.string.cargando) else state.newMatchesText.tr(),
             icon = Icons.Filled.TravelExplore,
             iconBackground = c.surfaceVariant,
             iconTint = c.onSurfaceVariant,

@@ -52,6 +52,7 @@ import edu.ucb.ds.components.states.LoadingState
 import edu.ucb.ds.components.surfaces.AppSurface
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import org.koin.compose.viewmodel.koinViewModel
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 private const val ALL = "Todas"
 
@@ -77,17 +78,17 @@ fun FoundCatalogScreen(
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             CurvedHeader(
-                title = "Objetos encontrados",
+                title = stringResource(Res.string.objetos_encontrados),
                 subtitle = when (state.items.size) {
-                    0 -> "En Objetos Perdidos"
-                    1 -> "1 objeto en Objetos Perdidos"
-                    else -> "${state.items.size} objetos en Objetos Perdidos"
+                    0 -> stringResource(Res.string.en_objetos_perdidos)
+                    1 -> stringResource(Res.string.n1_objeto_en_objetos_perdidos)
+                    else -> stringResource(Res.string.objetos_en_objetos_perdidos, state.items.size)
                 }
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
-                    state.loading -> LoadingState(message = "Cargando objetos encontrados...")
-                    state.error != null -> ErrorState(message = state.error!!)
+                    state.loading -> LoadingState(message = stringResource(Res.string.cargando_objetos_encontrados))
+                    state.error != null -> ErrorState(message = state.error!!.tr())
                     else -> CatalogList(state, viewModel::handleEvent)
                 }
             }
@@ -141,8 +142,8 @@ private fun PrivacyNote() {
         ) {
             Icon(Icons.Outlined.Lock, contentDescription = null, tint = UcbEncuentraTheme.colors.primary)
             AppBody(
-                stringResource(Res.string.para_proteger_a_los_duenos_solo) +
-                    "Si algo es tuyo, repórtalo: te avisamos con la coincidencia y lo verificas con preguntas de control."
+                stringResource(Res.string.para_proteger_a_los_duenos_solo) + " " +
+                    stringResource(Res.string.si_algo_es_tuyo_reportalo_te)
             )
         }
     }
@@ -161,15 +162,15 @@ private fun Filters(state: FoundCatalogState, onEvent: (FoundCatalogEvent) -> Un
             }
         }
         AppChipGroup(
-            options = listOf(ALL) + state.categories.map { it.label },
+            options = listOf(ALL) + state.categories.map { it.label.tr() },
             selected = state.filter.category?.label ?: ALL,
-            onSelect = { label -> onEvent(FoundCatalogEvent.OnCategorySelected(state.categories.firstOrNull { it.label == label })) }
+            onSelect = { label -> onEvent(FoundCatalogEvent.OnCategorySelected(state.categories.firstOrNull { it.label.tr() == label })) }
         )
         AppOverline(stringResource(Res.string.zona))
         AppChipGroup(
-            options = listOf(ALL) + state.zones.map { it.label },
+            options = listOf(ALL) + state.zones.map { it.label.tr() },
             selected = state.filter.zone?.label ?: ALL,
-            onSelect = { label -> onEvent(FoundCatalogEvent.OnZoneSelected(state.zones.firstOrNull { it.label == label })) }
+            onSelect = { label -> onEvent(FoundCatalogEvent.OnZoneSelected(state.zones.firstOrNull { it.label.tr() == label })) }
         )
     }
 }
@@ -177,10 +178,10 @@ private fun Filters(state: FoundCatalogState, onEvent: (FoundCatalogEvent) -> Un
 @Composable
 private fun CatalogCard(item: CatalogItem, onEvent: (FoundCatalogEvent) -> Unit) {
     ItemCard(
-        category = item.category.label,
-        title = item.subcategory.label,
-        date = "Encontrado: ${item.foundAt.toLocalDate().formatShort()}",
-        location = item.zone.label,
+        category = item.category.label.tr(),
+        title = item.subcategory.label.tr(),
+        date = stringResource(Res.string.encontrado_2, item.foundAt.toLocalDate().formatShort()),
+        location = item.zone.label.tr(),
         image = { BlurredPhoto(item) },
         actionText = stringResource(Res.string.es_tuyo_reportalo),
         onAction = { onEvent(FoundCatalogEvent.OnReport) },
@@ -199,7 +200,7 @@ private fun BlurredPhoto(item: CatalogItem) {
         if (item.photoUrl != null) {
             AsyncImage(
                 model = item.photoUrl,
-                contentDescription = "Foto difuminada de ${item.subcategory.label}",
+                contentDescription = stringResource(Res.string.foto_difuminada_de, item.subcategory.label.tr()),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize().blur(16.dp)
             )

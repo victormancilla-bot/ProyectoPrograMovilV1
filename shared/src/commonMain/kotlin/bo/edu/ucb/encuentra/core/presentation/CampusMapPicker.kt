@@ -13,6 +13,8 @@ import bo.edu.ucb.encuentra.core.domain.model.GeoPoint
 import edu.ucb.ds.components.buttons.SecondaryButton
 import edu.ucb.ds.components.label.AppBody
 import edu.ucb.ds.theme.UcbEncuentraTheme
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.*
 
 /** H04 · ¿Hay mapa en esta plataforma/build? (Android con MAPS_API_KEY). Si no, se elige la zona de la lista. */
 expect val mapsAvailable: Boolean
@@ -31,14 +33,14 @@ fun CampusMapSection(selected: GeoPoint?, onPick: (GeoPoint) -> Unit) {
     var open by rememberSaveable { mutableStateOf(selected != null) }
     Column(verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.small)) {
         SecondaryButton(
-            text = if (open) "Ocultar mapa" else "Marcar en el mapa",
+            text = if (open) stringResource(Res.string.ocultar_mapa) else stringResource(Res.string.marcar_en_el_mapa),
             onClick = { open = !open }
         )
         if (open) {
             CampusMapPicker(selected, onPick)
             AppBody(
-                selected?.let { "Zona más cercana: ${CampusMap.nearestZone(it).label}" }
-                    ?: "Toca el mapa donde fue, o usa \"Mi ubicación\"."
+                selected?.let { stringResource(Res.string.zona_mas_cercana, CampusMap.nearestZone(it).label) }
+                    ?: stringResource(Res.string.toca_el_mapa_donde_fue_o)
             )
         }
     }

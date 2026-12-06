@@ -49,6 +49,7 @@ import edu.ucb.ds.components.surfaces.AppSurface
 import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import org.koin.compose.viewmodel.koinViewModel
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 private const val ALL = "Todos"
 private const val CSV_MIME = "text/csv"
@@ -74,16 +75,16 @@ fun ExportScreen(
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             CurvedHeader(
-                title = "Exportar datos",
-                subtitle = "CSV para Excel o Google Sheets",
+                title = stringResource(Res.string.exportar_datos),
+                subtitle = stringResource(Res.string.csv_para_excel_o_google_sheets),
                 navigationIcon = DsIcons.ArrowBack,
-                navigationContentDescription = "Volver",
+                navigationContentDescription = stringResource(Res.string.volver),
                 onNavigationClick = { viewModel.handleEvent(ExportEvent.OnBack) }
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
-                    state.loading -> LoadingState(message = "Cargando datos...")
-                    state.error != null -> ErrorState(message = state.error!!)
+                    state.loading -> LoadingState(message = stringResource(Res.string.cargando_datos))
+                    state.error != null -> ErrorState(message = state.error!!.tr())
                     else -> ExportBody(state, viewModel::handleEvent)
                 }
             }
@@ -103,31 +104,31 @@ private fun ExportBody(state: ExportState, onEvent: (ExportEvent) -> Unit) {
         ) {
             AppOverline(stringResource(Res.string.que_exportar))
             AppChipGroup(
-                options = ExportKind.entries.map { it.label },
-                selected = state.kind.label,
-                onSelect = { label -> ExportKind.entries.firstOrNull { it.label == label }?.let { onEvent(ExportEvent.OnKindSelected(it)) } }
+                options = ExportKind.entries.map { it.label.tr() },
+                selected = state.kind.label.tr(),
+                onSelect = { label -> ExportKind.entries.firstOrNull { it.label.tr() == label }?.let { onEvent(ExportEvent.OnKindSelected(it)) } }
             )
             AppLabel(
-                if (state.kind == ExportKind.INVENTARIO) "Objetos encontrados con estado, retención y custodia."
-                else "Quién hizo qué y cuándo (registro inalterable).",
+                if (state.kind == ExportKind.INVENTARIO) stringResource(Res.string.objetos_encontrados_con_estado_retencion_y)
+                else stringResource(Res.string.quien_hizo_que_y_cuando_registro),
                 color = colors.onSurfaceVariant
             )
 
-            AppOverline(if (state.kind == ExportKind.INVENTARIO) "Encontrados en" else "Fecha", modifier = Modifier.padding(top = spacing.medium))
+            AppOverline(if (state.kind == ExportKind.INVENTARIO) stringResource(Res.string.encontrados_en) else stringResource(Res.string.fecha), modifier = Modifier.padding(top = spacing.medium))
             AppChipGroup(
-                options = MetricsPeriod.entries.map { it.label },
-                selected = state.period.label,
-                onSelect = { label -> MetricsPeriod.entries.firstOrNull { it.label == label }?.let { onEvent(ExportEvent.OnPeriodSelected(it)) } }
+                options = MetricsPeriod.entries.map { it.label.tr() },
+                selected = state.period.label.tr(),
+                onSelect = { label -> MetricsPeriod.entries.firstOrNull { it.label.tr() == label }?.let { onEvent(ExportEvent.OnPeriodSelected(it)) } }
             )
             if (state.period == MetricsPeriod.PERSONALIZADO) {
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
-                    ClickableField(state.custom.from?.formatShort() ?: "Elegir", "Desde", { picking = "from" }, Modifier.weight(1f), Icons.Outlined.CalendarMonth)
-                    ClickableField(state.custom.to?.formatShort() ?: "Elegir", "Hasta", { picking = "to" }, Modifier.weight(1f), Icons.Outlined.CalendarMonth)
+                    ClickableField(state.custom.from?.formatShort() ?: stringResource(Res.string.elegir), stringResource(Res.string.desde), { picking = "from" }, Modifier.weight(1f), Icons.Outlined.CalendarMonth)
+                    ClickableField(state.custom.to?.formatShort() ?: stringResource(Res.string.elegir), stringResource(Res.string.hasta), { picking = "to" }, Modifier.weight(1f), Icons.Outlined.CalendarMonth)
                 }
             } else {
                 val range = state.range
                 AppLabel(
-                    if (range.from == null) "Todos los registros" else "Del ${range.from.formatShort()} al ${range.to?.formatShort()}",
+                    if (range.from == null) stringResource(Res.string.todos_los_registros) else stringResource(Res.string.del_al, range.from.formatShort(), range.to?.formatShort().orEmpty()),
                     color = colors.onSurfaceVariant
                 )
             }
@@ -135,15 +136,15 @@ private fun ExportBody(state: ExportState, onEvent: (ExportEvent) -> Unit) {
             if (state.kind == ExportKind.INVENTARIO) {
                 AppOverline(stringResource(Res.string.estado), modifier = Modifier.padding(top = spacing.medium))
                 AppChipGroup(
-                    options = listOf(ALL) + ItemStatus.entries.map { it.label },
+                    options = listOf(ALL) + ItemStatus.entries.map { it.label.tr() },
                     selected = state.status?.label ?: ALL,
-                    onSelect = { label -> onEvent(ExportEvent.OnStatusSelected(ItemStatus.entries.firstOrNull { it.label == label })) }
+                    onSelect = { label -> onEvent(ExportEvent.OnStatusSelected(ItemStatus.entries.firstOrNull { it.label.tr() == label })) }
                 )
             }
 
             AppCard(Modifier.fillMaxWidth().padding(top = spacing.medium)) {
                 Column(Modifier.padding(spacing.large), verticalArrangement = Arrangement.spacedBy(spacing.small)) {
-                    AppTitle(if (state.rows == 1) "1 fila" else "${state.rows} filas")
+                    AppTitle(if (state.rows == 1) stringResource(Res.string.n1_fila) else "${state.rows} filas")
                     AppBody(stringResource(Res.string.separado_por_punto_y_coma_y))
                 }
             }

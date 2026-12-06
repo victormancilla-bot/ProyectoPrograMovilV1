@@ -66,6 +66,7 @@ import edu.ucb.ds.theme.UcbEncuentraTheme
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /** Detalle del objeto para el staff (H07): fotos, datos, retención, custodia (editable) e historial. */
 @Composable
@@ -79,7 +80,7 @@ internal fun InventoryDetail(state: InventoryState, onEvent: (InventoryEvent) ->
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             CurvedHeader(
-                title = detail?.entry?.item?.title ?: "Detalle del objeto",
+                title = detail?.entry?.item?.title ?: stringResource(Res.string.detalle_del_objeto),
                 subtitle = detail?.entry?.item?.code,
                 navigationIcon = DsIcons.ArrowBack,
                 navigationContentDescription = stringResource(Res.string.volver_al_inventario),
@@ -131,8 +132,8 @@ private fun RetentionBanner(detail: InventoryItemDetail) {
     val until = item.retentionUntil.toLocalDate().formatShort()
     val days = (item.retentionUntil - Clock.System.now()).inWholeDays
     val (text, color) = when (detail.entry.retention) {
-        RetentionState.VENCIDO -> "Retención vencida desde el $until: corresponde donarlo o descartarlo (D04)." to colors.error
-        RetentionState.POR_VENCER -> (if (days <= 0) "La retención vence hoy ($until)." else "La retención vence en $days día(s), el $until.") to colors.warning
+        RetentionState.VENCIDO -> stringResource(Res.string.retencion_vencida_desde_el_corresponde_donarlo, until) to colors.error
+        RetentionState.POR_VENCER -> (if (days <= 0) stringResource(Res.string.la_retencion_vence_hoy, until) else stringResource(Res.string.la_retencion_vence_en_dia_s, days, until)) to colors.warning
         RetentionState.VIGENTE -> return
     }
     Row(
@@ -176,18 +177,18 @@ private fun DataCard(detail: InventoryItemDetail) {
     AppCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(UcbEncuentraTheme.spacing.large), verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.medium)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                AppOverline("${item.category.label} · ${item.subcategory.label}", modifier = Modifier.weight(1f))
+                AppOverline("${item.category.label.tr()} · ${item.subcategory.label.tr()}", modifier = Modifier.weight(1f))
                 EntryChip(detail.entry)
             }
             AppTitle(item.title)
             Field(stringResource(Res.string.codigo), item.code)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 swatchFor(item.color)?.let { Box(Modifier.size(12.dp).background(it.color, CircleShape)) }
-                Field(stringResource(Res.string.color), item.color ?: "No indicado")
+                Field(stringResource(Res.string.color), item.color ?: stringResource(Res.string.no_indicado))
             }
-            Field(stringResource(Res.string.marca), item.brand ?: "No indicada")
-            Field(stringResource(Res.string.descripcion), item.description.ifBlank { "Sin descripción" })
-            Field(stringResource(Res.string.encontrado), "${found.date.formatShort()}, ${found.time.formatHm()} · ${item.foundZone.label}" + (item.foundDetail?.let { " · $it" } ?: ""))
+            Field(stringResource(Res.string.marca), item.brand ?: stringResource(Res.string.no_indicada))
+            Field(stringResource(Res.string.descripcion), item.description.ifBlank { stringResource(Res.string.sin_descripcion) })
+            Field(stringResource(Res.string.encontrado), "${found.date.formatShort()}, ${found.time.formatHm()} · ${item.foundZone.label.tr()}" + (item.foundDetail?.let { " · $it" } ?: ""))
             Field(stringResource(Res.string.registrado_por), detail.registeredByName ?: item.registeredBy)
             Field(stringResource(Res.string.retencion_hasta), item.retentionUntil.toLocalDate().formatShort())
         }
@@ -207,7 +208,7 @@ private fun CustodyCard(detail: InventoryItemDetail, state: InventoryState, onEv
     val item = detail.entry.item
     Section(stringResource(Res.string.custodia_actual), Icons.Outlined.Inventory2) {
         AppBody(
-            item.custodyPlace.label + item.custodyDetail.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
+            item.custodyPlace.label.tr() + item.custodyDetail.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
             color = UcbEncuentraTheme.colors.onSurface
         )
         if (detail.canEditCustody) {
@@ -218,7 +219,7 @@ private fun CustodyCard(detail: InventoryItemDetail, state: InventoryState, onEv
                 modifier = Modifier.fillMaxWidth()
             )
         } else {
-            AppLabel("El objeto ya salió de custodia (${item.status.label.lowercase()}).")
+            AppLabel(stringResource(Res.string.el_objeto_ya_salio_de_custodia, item.status.label.tr().lowercase()))
         }
         state.info?.let { AppLabel(it, color = UcbEncuentraTheme.colors.success) }
     }
@@ -236,13 +237,13 @@ private fun HistoryCard(history: List<CustodyEntry>) {
                     .padding(UcbEncuentraTheme.spacing.medium),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                AppLabel(if (index == 0) "Actual" else "Anterior")
+                AppLabel(if (index == 0) stringResource(Res.string.actual) else stringResource(Res.string.anterior))
                 AppBody(
-                    entry.event.place.label + entry.event.detail.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
+                    entry.event.place.label.tr() + entry.event.detail.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
                     color = UcbEncuentraTheme.colors.onSurface
                 )
                 AppLabel("${at.date.formatShort()}, ${at.time.formatHm()} · ${entry.changedByName ?: entry.event.changedBy}")
-                entry.event.note?.let { AppLabel("Nota: $it") }
+                entry.event.note?.let { AppLabel(stringResource(Res.string.nota, it)) }
             }
         }
     }
@@ -259,10 +260,10 @@ private fun CustodyDialog(draft: CustodyDraft, state: InventoryState, onEvent: (
             Column(verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.medium)) {
                 AppLabel(stringResource(Res.string.donde_queda_guardado))
                 AppChipGroup(
-                    options = CustodyPlace.entries.map { it.label },
-                    selected = draft.place.label,
+                    options = CustodyPlace.entries.map { it.label.tr() },
+                    selected = draft.place.label.tr(),
                     onSelect = { label ->
-                        CustodyPlace.entries.firstOrNull { it.label == label }?.let { onEvent(InventoryEvent.OnCustodyPlaceSelected(it)) }
+                        CustodyPlace.entries.firstOrNull { it.label.tr() == label }?.let { onEvent(InventoryEvent.OnCustodyPlaceSelected(it)) }
                     }
                 )
                 AppTextField(
@@ -284,7 +285,7 @@ private fun CustodyDialog(draft: CustodyDraft, state: InventoryState, onEvent: (
         },
         confirmButton = {
             TextButton(onClick = { onEvent(InventoryEvent.OnSaveCustody) }, enabled = !state.working) {
-                AppLabel(if (state.working) "Guardando..." else "Guardar", color = colors.primary)
+                AppLabel(if (state.working) stringResource(Res.string.guardando) else stringResource(Res.string.guardar), color = colors.primary)
             }
         },
         dismissButton = {

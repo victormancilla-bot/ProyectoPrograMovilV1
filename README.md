@@ -268,15 +268,27 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 - **Mezcla con M02:** `score = (1 − peso) · M02 + peso · semántica · 100`, con `matching_semantic_weight` (por defecto 0.3).
 - Tests: `SemanticMatchingTest` (7, incluye un mini dataset de M06).
 
-## Idiomas español / inglés (F09)
+## Idiomas español / inglés con Localise.biz (F09)
 
-
-- **Recursos de Compose Multiplatform:** `shared/src/commonMain/composeResources/values/strings.xml` (español, base) y `values-en/strings.xml` (inglés). En las pantallas: `stringResource(Res.string.clave)`.
+- **Recursos de Compose Multiplatform:** `shared/src/commonMain/composeResources/values/strings.xml` (español, base) y `values-en/strings.xml` (inglés), **711 textos** con las mismas claves. En las pantallas: `stringResource(Res.string.clave, datos...)` (los datos van como `%1$s`, `%2$s`).
 - **Idioma de la app** = el elegido en *Perfil → Apariencia e idioma* (S07), aunque el teléfono esté en otro. Se aplica al instante (`LocalAppLocale`, receta oficial de CMP).
-- **Localise.biz:** `./gradlew :shared:downloadTranslations` con `localize.api.key` en `local.properties` baja `es-BO` → `values` y `en-US` → `values-en` (idea de la rama `feature/proyecto-base-localise`). Sin clave se usan los archivos del repo.
-- **Fechas** en dd/mm/aaaa (ya desde L03).
-- Test: `StringsResourcesTest` (mismas claves en los dos idiomas, sin textos vacíos, toda clave usada existe).
-- **Cobertura:** 282 textos de 34 pantallas. Quedan en español los textos que llevan datos (`"Reclamo #$n"`), los mensajes de los ViewModels y casos de uso, y las etiquetas de los estados (enums).
+- **Textos que nacen fuera de la UI** (etiquetas de enums del dominio, mensajes de validación y de los ViewModels): catálogo estilo *gettext* en `core/presentation/Tr.kt`. El texto en español es la clave y la pantalla lo traduce al mostrarlo con `texto.tr()`; los que llevan datos ("Se avisó a 2 del staff…") se reconocen con un patrón y se traducen con sus datos. Así el dominio no depende de Compose.
+- **Quedan en español a propósito** los datos guardados: notas de auditoría, notificaciones ya enviadas, columnas del CSV, nombres de colores (los compara el matching) y lo que escribe el usuario.
+
+### Flujo con Localise.biz
+
+1. Proyecto **UCB Encuentra** en Localise.biz con **Spanish (es)** como base y **English (en)**.
+2. **Subir** (Import) `values/strings.xml` como Spanish y `values-en/strings.xml` como English cada vez que se agregan claves en el código.
+3. Traducir o corregir en la web (el equipo entra como *Translator*).
+4. **Bajar** a la app: poner la clave de exportación (solo lectura) en `local.properties` como `LOCALISE_KEY=...` y correr
+
+   ```bash
+   ./gradlew :shared:downloadTranslations
+   ```
+
+   Reescribe `values/` y `values-en/`. Si a Localise le falta alguna clave del código, **no escribe nada** y avisa cuáles (paso 2).
+
+- Tests: `StringsResourcesTest` (mismas claves en los dos idiomas, sin textos vacíos, toda clave usada existe) y `HardcodedTextTest` (ninguna pantalla tiene texto escrito a mano; toda etiqueta y mensaje del dominio tiene traducción; los mensajes con datos se reconocen).
 
 ## Logs remotos por gRPC (G01)
 
@@ -430,7 +442,7 @@ Pantallas que el PDF no tiene pero toda app real necesita (clases "Permisos en A
 Pestaña **Perfil** de ambos roles (no está en el PDF; se armó con el DS siguiendo el UserState de ucbp1).
 
 - **Datos del usuario:** iniciales, nombre, correo, facultad • sede y chip del rol.
-- **Preferencias en DataStore** (la misma de la sesión): del **teléfono** — tema (Sistema/Claro/Oscuro, se aplica en vivo en `App.kt`) e idioma (Español/English; los textos en inglés llegan con F09) —; y por **usuario** (varios comparten el teléfono en la demo) — qué avisos mostrar en el sistema (estudiante: Coincidencias y Reclamos; staff: Retención) y el WhatsApp de contacto.
+- **Preferencias en DataStore** (la misma de la sesión): del **teléfono** — tema (Sistema/Claro/Oscuro, se aplica en vivo en `App.kt`) e idioma (Español/English, F09) —; y por **usuario** (varios comparten el teléfono en la demo) — qué avisos mostrar en el sistema (estudiante: Coincidencias y Reclamos; staff: Retención) y el WhatsApp de contacto.
 - **Avisos apagados:** el `NotificationCenter` (N01) ya no los muestra en la barra, pero siguen llegando a la bandeja de Alertas (N04).
 - **WhatsApp de contacto:** celular boliviano (8 dígitos, +591 opcional); se prellena en el paso 3 del wizard de reporte.
 - **Cerrar sesión** con confirmación: borra el token push (`PushTokenRegistry`, hoy `NoPushToken`; N02 lo implementa) y la sesión.

@@ -54,6 +54,7 @@ import edu.ucb.ds.components.textfields.AppTextField
 import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import org.koin.compose.viewmodel.koinViewModel
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /** Figma "Inventario" (H07): buscar por texto o código, chips por estado y detalle de cada objeto. */
 @Composable
@@ -91,7 +92,7 @@ private fun InventoryList(state: InventoryState, onEvent: (InventoryEvent) -> Un
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     state.loading -> LoadingState(message = stringResource(Res.string.cargando_inventario))
-                    state.error != null -> ErrorState(message = state.error, onRetry = { onEvent(InventoryEvent.OnRetry) })
+                    state.error != null -> ErrorState(message = state.error.tr(), onRetry = { onEvent(InventoryEvent.OnRetry) })
                     else -> LazyColumn(
                         contentPadding = PaddingValues(spacing.screenPadding),
                         verticalArrangement = Arrangement.spacedBy(spacing.large)
@@ -107,10 +108,10 @@ private fun InventoryList(state: InventoryState, onEvent: (InventoryEvent) -> Un
                         }
                         item {
                             AppChipGroup(
-                                options = InventoryFilter.entries.map { it.label },
-                                selected = state.filter.label,
+                                options = InventoryFilter.entries.map { it.label.tr() },
+                                selected = state.filter.label.tr(),
                                 onSelect = { label ->
-                                    InventoryFilter.entries.firstOrNull { it.label == label }?.let { onEvent(InventoryEvent.OnFilterSelected(it)) }
+                                    InventoryFilter.entries.firstOrNull { it.label.tr() == label }?.let { onEvent(InventoryEvent.OnFilterSelected(it)) }
                                 }
                             )
                         }
@@ -123,12 +124,12 @@ private fun InventoryList(state: InventoryState, onEvent: (InventoryEvent) -> Un
                             )
                         }
                         val visible = state.visible
-                        item { AppOverline("Inventario reciente · ${visible.size}") }
+                        item { AppOverline(stringResource(Res.string.inventario_reciente, visible.size)) }
                         if (visible.isEmpty()) {
                             item {
                                 EmptyState(
                                     title = stringResource(Res.string.sin_resultados),
-                                    message = if (state.query.isBlank()) "No hay objetos en \"${state.filter.label}\"." else "Ningún objeto coincide con \"${state.query}\"."
+                                    message = if (state.query.isBlank()) stringResource(Res.string.no_hay_objetos_en, state.filter.label.tr()) else stringResource(Res.string.ningun_objeto_coincide_con, state.query)
                                 )
                             }
                         }
@@ -146,11 +147,11 @@ private fun InventoryList(state: InventoryState, onEvent: (InventoryEvent) -> Un
 private fun InventoryCard(entry: InventoryEntry, onClick: () -> Unit) {
     val item = entry.item
     ItemCard(
-        category = item.category.label,
+        category = item.category.label.tr(),
         title = item.title,
-        date = "Encontrado: ${item.foundAt.toLocalDate().formatShort()}",
+        date = stringResource(Res.string.encontrado_2, item.foundAt.toLocalDate().formatShort()),
         image = { ItemPhoto(item) },
-        location = item.foundZone.label,
+        location = item.foundZone.label.tr(),
         // "Resaltar por vencer": el chip va arriba de la tarjeta en naranja o rojo.
         status = { EntryChip(entry) },
         variant = AppCardVariant.Filled,
@@ -166,9 +167,9 @@ private val InventoryEntry.inCustody: Boolean
 @Composable
 internal fun EntryChip(entry: InventoryEntry) {
     when (entry.retention) {
-        RetentionState.VENCIDO -> StatusChip("Vencido", StatusTone.Error)
-        RetentionState.POR_VENCER -> StatusChip("Por vencer", StatusTone.Warning)
-        RetentionState.VIGENTE -> StatusChip(entry.item.status.label, entry.item.status.tone())
+        RetentionState.VENCIDO -> StatusChip(stringResource(Res.string.vencido), StatusTone.Error)
+        RetentionState.POR_VENCER -> StatusChip(stringResource(Res.string.por_vencer), StatusTone.Warning)
+        RetentionState.VIGENTE -> StatusChip(entry.item.status.label.tr(), entry.item.status.tone())
     }
 }
 

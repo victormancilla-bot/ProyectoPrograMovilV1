@@ -62,6 +62,7 @@ import edu.ucb.ds.components.surfaces.AppSurface
 import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import org.koin.compose.viewmodel.koinViewModel
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /** Figma "Registrar – Captura de Foto" (H01): paso 1 del registro de un objeto encontrado. */
 @Composable
@@ -113,12 +114,12 @@ private fun CaptureContent(state: FoundCaptureState, camera: CameraLauncher, gal
                 AppBody(stringResource(Res.string.toma_al_menos_una_foto_clara))
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
                     if (camera.isAvailable) {
-                        SourceTile("Tomar\nFoto", Icons.Outlined.PhotoCamera, highlighted = true, enabled = state.canAddPhoto, Modifier.weight(1f)) {
+                        SourceTile(stringResource(Res.string.tomar_nfoto), Icons.Outlined.PhotoCamera, highlighted = true, enabled = state.canAddPhoto, Modifier.weight(1f)) {
                             camera.launch()
                         }
                     }
                     if (gallery.isAvailable) {
-                        SourceTile("Subir\nGalería", Icons.Outlined.Image, highlighted = false, enabled = state.canAddPhoto, Modifier.weight(1f)) {
+                        SourceTile(stringResource(Res.string.subir_ngaleria), Icons.Outlined.Image, highlighted = false, enabled = state.canAddPhoto, Modifier.weight(1f)) {
                             gallery.launch()
                         }
                     }
@@ -171,7 +172,7 @@ private fun CapturedPhotos(state: FoundCaptureState, onAdd: () -> Unit, onEvent:
         Modifier.fillMaxWidth().background(colors.surface, UcbEncuentraTheme.shapes.extraLarge).padding(UcbEncuentraTheme.spacing.large),
         verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.itemGap)
     ) {
-        AppOverline("Fotos capturadas (${state.photos.size})")
+        AppOverline(stringResource(Res.string.fotos_capturadas, state.photos.size))
         if (state.photos.isEmpty()) {
             AppBody(stringResource(Res.string.todavia_no_hay_fotos_se_necesita))
         }
@@ -183,7 +184,7 @@ private fun CapturedPhotos(state: FoundCaptureState, onAdd: () -> Unit, onEvent:
                 }
             }
         }
-        if (!state.canAddPhoto) AppLabel("Máximo ${FoundCaptureState.MAX_PHOTOS} fotos.")
+        if (!state.canAddPhoto) AppLabel(stringResource(Res.string.maximo_fotos, FoundCaptureState.MAX_PHOTOS))
     }
 }
 

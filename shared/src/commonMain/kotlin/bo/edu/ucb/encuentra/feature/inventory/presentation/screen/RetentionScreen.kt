@@ -58,6 +58,7 @@ import edu.ucb.ds.theme.UcbEncuentraTheme
 import kotlinx.coroutines.delay
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Instant
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /**
  * D04 · Retención (staff). No hay mockup: se arma con el DS como el Inventario. Vencidos con Donar / Descartar
@@ -89,13 +90,13 @@ private fun RetentionContent(state: RetentionState, onEvent: (RetentionEvent) ->
         Column(Modifier.fillMaxSize()) {
             CurvedHeader(
                 title = stringResource(Res.string.retencion),
-                subtitle = (if (overview.expired.size == 1) "1 vencido" else "${overview.expired.size} vencidos") +
-                    " · ${overview.expiring.size} por vencer",
+                subtitle = (if (overview.expired.size == 1) stringResource(Res.string.n1_vencido) else "${overview.expired.size} vencidos") +
+                    " " + stringResource(Res.string.por_vencer_2, overview.expiring.size),
                 navigationIcon = DsIcons.ArrowBack,
                 navigationContentDescription = stringResource(Res.string.volver),
                 onNavigationClick = { onEvent(RetentionEvent.OnBack) },
                 actions = {
-                    HeaderAction(Icons.Outlined.NotificationsActive, "Revisar ahora y avisar al staff") {
+                    HeaderAction(Icons.Outlined.NotificationsActive, stringResource(Res.string.revisar_ahora_y_avisar_al_staff)) {
                         onEvent(RetentionEvent.OnCheckNow)
                     }
                 }
@@ -103,7 +104,7 @@ private fun RetentionContent(state: RetentionState, onEvent: (RetentionEvent) ->
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     state.loading -> LoadingState(message = stringResource(Res.string.revisando_retencion))
-                    state.error != null -> ErrorState(message = state.error)
+                    state.error != null -> ErrorState(message = state.error.tr())
                     else -> RetentionList(state, onEvent)
                 }
             }
@@ -150,7 +151,7 @@ private fun ItemSummary(item: FoundItem, chip: String, tone: StatusTone, line: S
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.small)) {
             AppTitle(item.title)
             // Dónde está guardado: el detalle de custodia ya nombra el lugar ("Oficina de Objetos Perdidos · Bloque A").
-            AppLabel("${item.code} · ${item.custodyDetail.ifBlank { item.custodyPlace.label }}", color = colors.onSurfaceVariant)
+            AppLabel("${item.code} · ${item.custodyDetail.ifBlank { item.custodyPlace.label.tr() }}", color = colors.onSurfaceVariant)
             AppLabel(line, color = colors.onSurfaceVariant)
         }
         StatusChip(text = chip, tone = tone)
@@ -163,17 +164,17 @@ private fun ExpiredCard(item: FoundItem, state: RetentionState, onEvent: (Retent
     val colors = UcbEncuentraTheme.colors
     AppCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(spacing.large), verticalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
-            ItemSummary(item, "Vencido", StatusTone.Error, "Venció ${daysText(item.retentionUntil, state.now, past = true)}")
+            ItemSummary(item, stringResource(Res.string.vencido), StatusTone.Error, stringResource(Res.string.vencio, daysText(item.retentionUntil, state.now, past = true)))
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
                 SecondaryButton(
-                    text = RetentionAction.DONATE.label,
+                    text = RetentionAction.DONATE.label.tr(),
                     onClick = { onEvent(RetentionEvent.OnRequest(item, RetentionAction.DONATE)) },
                     enabled = !state.working,
                     leadingIcon = Icons.Outlined.VolunteerActivism,
                     modifier = Modifier.weight(1f)
                 )
                 SecondaryButton(
-                    text = RetentionAction.DISCARD.label,
+                    text = RetentionAction.DISCARD.label.tr(),
                     onClick = { onEvent(RetentionEvent.OnRequest(item, RetentionAction.DISCARD)) },
                     enabled = !state.working,
                     color = colors.error,
@@ -189,7 +190,7 @@ private fun ExpiredCard(item: FoundItem, state: RetentionState, onEvent: (Retent
 private fun ExpiringCard(item: FoundItem, now: Instant) {
     AppCard(Modifier.fillMaxWidth()) {
         Box(Modifier.padding(UcbEncuentraTheme.spacing.large)) {
-            ItemSummary(item, "Por vencer", StatusTone.Warning, "Vence ${daysText(item.retentionUntil, now, past = false)}")
+            ItemSummary(item, stringResource(Res.string.por_vencer), StatusTone.Warning, stringResource(Res.string.vence, daysText(item.retentionUntil, now, past = false)))
         }
     }
 }
@@ -206,21 +207,21 @@ private fun ConfirmDialog(state: RetentionState, item: FoundItem, action: Retent
                 tint = if (action == RetentionAction.DONATE) colors.primary else colors.error
             )
         },
-        title = { AppTitle("¿${action.label} \"${item.title}\"?") },
+        title = { AppTitle("¿${action.label.tr()} \"${item.title}\"?") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.itemGap)) {
                 AppBody(stringResource(Res.string.sale_de_custodia_y_ya_no))
                 AppTextField(
                     value = state.note,
                     onValueChange = { onEvent(RetentionEvent.OnNoteChanged(it)) },
-                    placeholder = if (action == RetentionAction.DONATE) "Nota: a quién se donó (opcional)" else "Nota (opcional)",
+                    placeholder = if (action == RetentionAction.DONATE) stringResource(Res.string.nota_a_quien_se_dono_opcional) else stringResource(Res.string.nota_opcional),
                     enabled = !state.working
                 )
             }
         },
         confirmButton = {
             TextButton(onClick = { onEvent(RetentionEvent.OnConfirm) }, enabled = !state.working) {
-                AppLabel(action.label, color = if (action == RetentionAction.DONATE) colors.primary else colors.error)
+                AppLabel(action.label.tr(), color = if (action == RetentionAction.DONATE) colors.primary else colors.error)
             }
         },
         dismissButton = {
@@ -230,13 +231,14 @@ private fun ConfirmDialog(state: RetentionState, item: FoundItem, action: Retent
 }
 
 /** "hace 3 días (12 oct 2026)" / "en 2 días (5 nov 2026)" / "hoy". */
+@Composable
 private fun daysText(until: Instant, now: Instant, past: Boolean): String {
     val days = (if (past) now - until else until - now).inWholeDays
     val date = until.toLocalDate().formatShort()
     val relative = when {
         days == 0L -> "hoy"
-        past -> if (days == 1L) "hace 1 día" else "hace $days días"
-        else -> if (days == 1L) "en 1 día" else "en $days días"
+        past -> if (days == 1L) stringResource(Res.string.hace_1_dia_2) else stringResource(Res.string.hace_dias_2, days)
+        else -> if (days == 1L) stringResource(Res.string.en_1_dia) else stringResource(Res.string.en_dias, days)
     }
     return "$relative ($date)"
 }

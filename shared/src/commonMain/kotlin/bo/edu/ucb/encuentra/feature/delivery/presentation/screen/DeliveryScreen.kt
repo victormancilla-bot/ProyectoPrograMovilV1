@@ -67,6 +67,7 @@ import kotlinx.datetime.toLocalDateTime
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import kotlin.time.Duration.Companion.minutes
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /** Duración de la cita que se muestra ("14:30 - 15:00", como el mockup). */
 private val SLOT = 30.minutes
@@ -106,7 +107,7 @@ private fun DeliveryContent(state: DeliveryState, onEvent: (DeliveryEvent) -> Un
                 when {
                     review != null -> DeliveryBody(review, state, onEvent)
                     state.loading -> LoadingState(message = stringResource(Res.string.cargando_entrega))
-                    state.error != null -> ErrorState(message = state.error, onRetry = { onEvent(DeliveryEvent.OnRetry) })
+                    state.error != null -> ErrorState(message = state.error.tr(), onRetry = { onEvent(DeliveryEvent.OnRetry) })
                     else -> EmptyState(title = stringResource(Res.string.reclamo_no_disponible), message = stringResource(Res.string.no_existe_o_no_tienes_permiso))
                 }
             }
@@ -169,19 +170,19 @@ private fun SummaryCard(review: ClaimReview, state: DeliveryState) {
     val spacing = UcbEncuentraTheme.spacing
     Card {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            AppTitle(if (state.delivered) "Entregado" else "Listo para entrega", modifier = Modifier.weight(1f))
-            StatusChip(review.claim.status.label.uppercase(), review.claim.status.tone())
+            AppTitle(if (state.delivered) stringResource(Res.string.entregado) else stringResource(Res.string.listo_para_entrega), modifier = Modifier.weight(1f))
+            StatusChip(review.claim.status.label.tr().uppercase(), review.claim.status.tone())
         }
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap), verticalAlignment = Alignment.CenterVertically) {
             ItemThumbnail(review, size = 56)
             Column(Modifier.weight(1f)) {
                 AppBody(review.item.title, color = UcbEncuentraTheme.colors.onSurface)
-                AppLabel("Ref: Reclamo #${review.claim.number}")
+                AppLabel(stringResource(Res.string.ref_reclamo, review.claim.number))
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.large)) {
-            Person("Reclamado por", review.claimantName ?: review.claim.claimantId, "Estudiante", Modifier.weight(1f))
-            Person("Aprobado por", review.reviewerName ?: "—", "Staff", Modifier.weight(1f))
+            Person(stringResource(Res.string.reclamado_por), review.claimantName ?: review.claim.claimantId, stringResource(Res.string.estudiante), Modifier.weight(1f))
+            Person(stringResource(Res.string.aprobado_por), review.reviewerName ?: "—", stringResource(Res.string.staff), Modifier.weight(1f))
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             AppOverline(stringResource(Res.string.fecha_y_hora_programada))
@@ -202,8 +203,9 @@ private fun Person(label: String, name: String, role: String, modifier: Modifier
     }
 }
 
+@Composable
 private fun scheduleText(review: ClaimReview): String {
-    val at = review.claim.scheduledDeliveryAt ?: return "Sin programar"
+    val at = review.claim.scheduledDeliveryAt ?: return stringResource(Res.string.sin_programar)
     val zone = TimeZone.currentSystemDefault()
     val start = at.toLocalDateTime(zone)
     val end = (at + SLOT).toLocalDateTime(zone)
@@ -284,10 +286,10 @@ private fun StatusNote(review: ClaimReview, state: DeliveryState) {
     val colors = UcbEncuentraTheme.colors
     val text = if (state.delivered) {
         val at = review.claim.deliveredAt?.toLocalDateTime(TimeZone.currentSystemDefault())
-        "Objeto entregado" + (at?.let { " el ${it.date.formatShort()} a las ${it.time.formatHm()}" } ?: "") +
-            ". Quedó registrado en la auditoría y avisamos al estudiante."
+        stringResource(Res.string.objeto_entregado) + (at?.let { " " + stringResource(Res.string.el_a_las, it.date.formatShort(), it.time.formatHm()) } ?: "") +
+            stringResource(Res.string.quedo_registrado_en_la_auditoria_y)
     } else {
-        "Este reclamo está ${review.claim.status.label.lowercase()}: solo se entregan reclamos aprobados."
+        stringResource(Res.string.este_reclamo_esta_solo_se_entregan, review.claim.status.label.tr().lowercase())
     }
     Row(
         Modifier.fillMaxWidth().background(colors.secondary, UcbEncuentraTheme.shapes.large).padding(UcbEncuentraTheme.spacing.large),
