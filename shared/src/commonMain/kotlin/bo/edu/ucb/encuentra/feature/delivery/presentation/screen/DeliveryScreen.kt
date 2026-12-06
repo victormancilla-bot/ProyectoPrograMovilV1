@@ -68,6 +68,9 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import kotlin.time.Duration.Companion.minutes
 import bo.edu.ucb.encuentra.core.presentation.tr
+import bo.edu.ucb.encuentra.feature.holidays.presentation.screen.displayName
+import bo.edu.ucb.encuentra.core.presentation.formatLong
+import androidx.compose.ui.platform.testTag
 
 /** Duración de la cita que se muestra ("14:30 - 15:00", como el mockup). */
 private val SLOT = 30.minutes
@@ -241,6 +244,13 @@ private fun ScheduleCard(state: DeliveryState, onEvent: (DeliveryEvent) -> Unit)
             enabled = state.canSchedule,
             modifier = Modifier.fillMaxWidth()
         )
+        state.holiday?.let { holiday ->
+            AppLabel(
+                stringResource(Res.string.feriado_aviso_entrega, holiday.date.formatLong(), holiday.displayName()),
+                color = UcbEncuentraTheme.colors.error,
+                modifier = Modifier.testTag("holiday_warning")
+            )
+        }
         state.info?.let { AppLabel(it, color = UcbEncuentraTheme.colors.success) }
     }
     when (picker) {

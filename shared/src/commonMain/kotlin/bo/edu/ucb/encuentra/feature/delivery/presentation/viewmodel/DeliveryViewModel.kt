@@ -16,10 +16,12 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import bo.edu.ucb.encuentra.feature.holidays.domain.usecase.FindHolidayUseCase
 
 /**
  * Confirmación de Entrega (V04). Programar es opcional (puede ser una entrega sin cita); confirmar exige el
@@ -30,7 +32,8 @@ class DeliveryViewModel(
     private val observeReview: ObserveClaimReviewUseCase,
     private val schedule: ScheduleDeliveryUseCase,
     private val confirmDelivery: ConfirmDeliveryUseCase,
-    private val timeZone: TimeZone
+    private val timeZone: TimeZone,
+    private val findHoliday: FindHolidayUseCase? = null
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(DeliveryState())
@@ -50,7 +53,10 @@ class DeliveryViewModel(
         when (event) {
             DeliveryEvent.OnBack -> viewModelScope.launch { _effects.emit(DeliveryEffect.NavigateBack) }
             DeliveryEvent.OnRetry -> load()
-            is DeliveryEvent.OnDatePicked -> _state.value = current.copy(date = event.date, info = null, actionError = null)
+            is DeliveryEvent.OnDatePicked -> {
+                _state.value = current.copy(date = event.date, holiday = null, info = null, actionError = null)
+                checkHoliday(event.date)
+            }
             is DeliveryEvent.OnTimePicked -> _state.value = current.copy(time = event.time, info = null, actionError = null)
             DeliveryEvent.OnSchedule -> scheduleDelivery()
             is DeliveryEvent.OnIdentityVerified ->
@@ -78,6 +84,15 @@ class DeliveryViewModel(
                         time = current.time ?: scheduled?.time
                     )
                 }
+        }
+    }
+
+    /** Ktor REST: si el día elegido es feriado, Objetos Perdidos está cerrado (se avisa al staff). */
+    private fun checkHoliday(date: LocalDate) {
+        val find = findHoliday ?: return
+        viewModelScope.launch {
+            val holiday = find(date)
+            if (state.value.date == date) _state.value = state.value.copy(holiday = holiday)
         }
     }
 

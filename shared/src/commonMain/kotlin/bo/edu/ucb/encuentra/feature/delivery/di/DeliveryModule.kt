@@ -17,5 +17,5 @@ val deliveryModule = module {
     singleOf(::ScheduleDeliveryUseCase)
     singleOf(::ConfirmDeliveryUseCase)
     // El id llega desde la ruta: koinViewModel { parametersOf(claimId) }.
-    viewModel { (claimId: String) -> DeliveryViewModel(ItemId(claimId), get(), get(), get(), get()) }
+    viewModel { (claimId: String) -> DeliveryViewModel(ItemId(claimId), get(), get(), get(), get(), get()) }
 }

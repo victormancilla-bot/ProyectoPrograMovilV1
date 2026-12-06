@@ -37,6 +37,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import bo.edu.ucb.encuentra.feature.delivery.data.ClaimDeliveryRepository
+import bo.edu.ucb.encuentra.feature.holidays.FakeHolidayRepository
+import bo.edu.ucb.encuentra.feature.holidays.domain.model.Holiday
+import bo.edu.ucb.encuentra.feature.holidays.domain.usecase.FindHolidayUseCase
+import kotlin.test.assertNull
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeliveryViewModelTest {
@@ -56,12 +60,16 @@ class DeliveryViewModelTest {
     private val change = ChangeClaimStatusUseCase(store, ItemsOf(store), audit, Direct, user, FixedClock, notifier)
 
     /** #1024 de Ana (seed, en verificación); approve1024() lo deja listo para entrega. */
+    /** Navidad 2026: Objetos Perdidos cerrado (en la app sale de la API REST de feriados). */
+    private val christmas = Holiday(LocalDate(2026, 12, 25), "Navidad", "Christmas Day")
+
     private fun viewModel(): DeliveryViewModel = DeliveryViewModel(
         ItemId("c-1024"),
         ObserveClaimReviewUseCase(store, user),
         ScheduleDeliveryUseCase(ClaimDeliveryRepository(store, ItemsOf(store)), audit, Direct, user, FixedClock, BoliviaTime, notifier),
         ConfirmDeliveryUseCase(DeliverClaimUseCase(change)),
-        BoliviaTime
+        BoliviaTime,
+        FindHolidayUseCase(FakeHolidayRepository(listOf(christmas)))
     )
 
     private suspend fun approve1024() {
@@ -79,6 +87,21 @@ class DeliveryViewModelTest {
         assertEquals("Ana Gómez", state.review?.claimantName)
         assertEquals("Ana Staff", state.review?.reviewerName)
         assertFalse(state.canConfirm)
+    }
+
+    @Test
+    fun pickingAHolidayWarnsThatLostAndFoundIsClosed() = runTest(dispatcher) {
+        approve1024()
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        vm.handleEvent(DeliveryEvent.OnDatePicked(LocalDate(2026, 12, 25)))
+        advanceUntilIdle()
+        assertEquals(christmas, vm.state.value.holiday)
+
+        vm.handleEvent(DeliveryEvent.OnDatePicked(LocalDate(2026, 12, 26)))
+        advanceUntilIdle()
+        assertNull(vm.state.value.holiday)
     }
 
     @Test
