@@ -739,8 +739,10 @@ Tests de interfaz con `createComposeRule` que corren en el emulador o en un tel�
 | `ReportWizardUiTest` (2) | empieza en "Paso 1 de 4" con Siguiente deshabilitado; Cancelar sale del wizard |
 | `HolidaysUiTest` (3) | tarjeta de feriados (Ktor REST): lista, nombre en inglés, error sin conexión con Reintentar |
 | `BottomNavBarUiTest` (1) | barra del Design System: pestañas, badge y navegación |
+| `MatchDetailUiTest` (1) | detalle de coincidencia: puntaje y botones "Esto es mío — verificar" / "No es lo mío" |
+| `StaffScreensUiTest` (4) | **staff**: Panel (contadores, últimos reclamos, registrar objeto); Verificación de reclamos (lista y resumen); Entrega (no se confirma sin la verificación física; aviso de feriado de la API REST) |
 
-El mismo comando también corre en el dispositivo todos los tests de `commonTest`: **396 tests, 0 fallas**. Los tests de unidad en la JVM siguen siendo `./gradlew :shared:testAndroidHostTest`.
+El mismo comando también corre en el dispositivo todos los tests de `commonTest`: **401 tests (19 de UI), 0 fallas**. Los tests de unidad en la JVM siguen siendo `./gradlew :shared:testAndroidHostTest`.
 
 ## Conectividad REST con Ktor: feriados (Nager.Date)
 
