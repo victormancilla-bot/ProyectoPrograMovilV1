@@ -152,6 +152,8 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
+            // Ktor: probar los servicios REST sin red (MockEngine).
+            implementation(libs.ktor.client.mock)
         }
     }
 }
