@@ -1,17 +1,12 @@
 package bo.edu.ucb.encuentra.core.presentation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import bo.edu.ucb.encuentra.resources.*
 import bo.edu.ucb.encuentra.feature.foundform.domain.usecase.ValidateFoundItemUseCase
 import bo.edu.ucb.encuentra.feature.reportwizard.domain.usecase.ValidateReportStepUseCase
 import org.jetbrains.compose.resources.StringResource
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import org.jetbrains.compose.resources.ExperimentalResourceApi
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.rememberResourceEnvironment
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * F09 · Catálogo estilo gettext para los textos que nacen fuera de la UI (etiquetas de enums del dominio, mensajes de
@@ -20,6 +15,84 @@ import org.jetbrains.compose.resources.rememberResourceEnvironment
  */
 private val catalog: Map<String, Pair<StringResource, List<Any>>> by lazy {
     mapOf(
+        "enero" to (Res.string.mes_enero to emptyList<Any>()),
+        "ene" to (Res.string.mes_corto_ene to emptyList<Any>()),
+        "febrero" to (Res.string.mes_febrero to emptyList<Any>()),
+        "feb" to (Res.string.mes_corto_feb to emptyList<Any>()),
+        "marzo" to (Res.string.mes_marzo to emptyList<Any>()),
+        "mar" to (Res.string.mes_corto_mar to emptyList<Any>()),
+        "abril" to (Res.string.mes_abril to emptyList<Any>()),
+        "abr" to (Res.string.mes_corto_abr to emptyList<Any>()),
+        "mayo" to (Res.string.mes_mayo to emptyList<Any>()),
+        "may" to (Res.string.mes_corto_may to emptyList<Any>()),
+        "junio" to (Res.string.mes_junio to emptyList<Any>()),
+        "jun" to (Res.string.mes_corto_jun to emptyList<Any>()),
+        "julio" to (Res.string.mes_julio to emptyList<Any>()),
+        "jul" to (Res.string.mes_corto_jul to emptyList<Any>()),
+        "agosto" to (Res.string.mes_agosto to emptyList<Any>()),
+        "ago" to (Res.string.mes_corto_ago to emptyList<Any>()),
+        "septiembre" to (Res.string.mes_septiembre to emptyList<Any>()),
+        "sep" to (Res.string.mes_corto_sep to emptyList<Any>()),
+        "octubre" to (Res.string.mes_octubre to emptyList<Any>()),
+        "oct" to (Res.string.mes_corto_oct to emptyList<Any>()),
+        "noviembre" to (Res.string.mes_noviembre to emptyList<Any>()),
+        "nov" to (Res.string.mes_corto_nov to emptyList<Any>()),
+        "diciembre" to (Res.string.mes_diciembre to emptyList<Any>()),
+        "dic" to (Res.string.mes_corto_dic to emptyList<Any>()),
+        "Categoría" to (Res.string.categoria to emptyList<Any>()),
+        "La coincidencia ya no existe." to (Res.string.la_coincidencia_ya_no_existe to emptyList<Any>()),
+        "El reclamo no existe." to (Res.string.el_reclamo_no_existe to emptyList<Any>()),
+        "Solo el dueño del reporte puede reclamar este objeto." to (Res.string.solo_el_dueno_del_reporte_puede to emptyList<Any>()),
+        "Solo quien hizo el reclamo puede responder sus preguntas." to (Res.string.solo_quien_hizo_el_reclamo_puede to emptyList<Any>()),
+        "Esta coincidencia ya no se puede reclamar." to (Res.string.esta_coincidencia_ya_no_se_puede to emptyList<Any>()),
+        "Este objeto ya no está en custodia." to (Res.string.este_objeto_ya_no_esta_en to emptyList<Any>()),
+        "Responde todas las preguntas de control." to (Res.string.responde_todas_las_preguntas_de_control to emptyList<Any>()),
+        "Ya hay otro reclamo aprobado para este objeto." to (Res.string.ya_hay_otro_reclamo_aprobado_para to emptyList<Any>()),
+        "Escribe el motivo de la decisión: queda en la auditoría." to (Res.string.escribe_el_motivo_de_la_decision to emptyList<Any>()),
+        "No pudimos cargar el reclamo." to (Res.string.no_pudimos_cargar_el_reclamo to emptyList<Any>()),
+        "No se pudo guardar la decisión, intenta de nuevo." to (Res.string.no_se_pudo_guardar_la_decision to emptyList<Any>()),
+        "No pudimos cargar los reclamos." to (Res.string.no_pudimos_cargar_los_reclamos to emptyList<Any>()),
+        "Solo el staff puede exportar datos." to (Res.string.solo_el_staff_puede_exportar_datos to emptyList<Any>()),
+        "No pudimos cargar el panel." to (Res.string.no_pudimos_cargar_el_panel to emptyList<Any>()),
+        "Solo se puede entregar un reclamo aprobado." to (Res.string.solo_se_puede_entregar_un_reclamo to emptyList<Any>()),
+        "La fecha y hora de entrega no pueden estar en el pasado." to (Res.string.la_fecha_y_hora_de_entrega to emptyList<Any>()),
+        "Completa la verificación física antes de confirmar la entrega." to (Res.string.completa_la_verificacion_fisica_antes_de to emptyList<Any>()),
+        "No se pudo guardar, intenta de nuevo." to (Res.string.no_se_pudo_guardar_intenta_de to emptyList<Any>()),
+        "Entrega programada. Le avisamos al estudiante." to (Res.string.entrega_programada_le_avisamos_al_estudiante to emptyList<Any>()),
+        "Tu sesión expiró, vuelve a ingresar" to (Res.string.tu_sesion_expiro_vuelve_a_ingresar to emptyList<Any>()),
+        "Solo el staff puede registrar objetos encontrados" to (Res.string.solo_el_staff_puede_registrar_objetos to emptyList<Any>()),
+        "No se pudo registrar el objeto, intenta de nuevo" to (Res.string.no_se_pudo_registrar_el_objeto to emptyList<Any>()),
+        "Solo el staff puede decidir sobre objetos vencidos." to (Res.string.solo_el_staff_puede_decidir_sobre to emptyList<Any>()),
+        "El objeto no existe." to (Res.string.el_objeto_no_existe to emptyList<Any>()),
+        "Este objeto todavía no venció: solo se donan o descartan los vencidos." to (Res.string.este_objeto_todavia_no_vencio_solo to emptyList<Any>()),
+        "No pudimos cargar el inventario." to (Res.string.no_pudimos_cargar_el_inventario to emptyList<Any>()),
+        "No se pudo guardar la custodia, intenta de nuevo." to (Res.string.no_se_pudo_guardar_la_custodia to emptyList<Any>()),
+        "Custodia actualizada y registrada en el historial." to (Res.string.custodia_actualizada_y_registrada_en_el to emptyList<Any>()),
+        "Correo o contraseña incorrectos" to (Res.string.correo_o_contrasena_incorrectos to emptyList<Any>()),
+        "Usa tu cuenta institucional @ucb.edu.bo" to (Res.string.usa_tu_cuenta_institucional_ucb_edu to emptyList<Any>()),
+        "No se pudo ingresar con Google. Revisa tu conexión e inténtalo de nuevo." to (Res.string.no_se_pudo_ingresar_con_google to emptyList<Any>()),
+        "Ingresa tu correo institucional" to (Res.string.ingresa_tu_correo_institucional to emptyList<Any>()),
+        "Usa tu correo institucional @ucb.edu.bo" to (Res.string.usa_tu_correo_institucional_ucb_edu to emptyList<Any>()),
+        "Ingresa tu contraseña" to (Res.string.ingresa_tu_contrasena to emptyList<Any>()),
+        "No hay sesión iniciada" to (Res.string.no_hay_sesion_iniciada to emptyList<Any>()),
+        "La coincidencia no existe" to (Res.string.la_coincidencia_no_existe to emptyList<Any>()),
+        "No pudimos cargar esta coincidencia." to (Res.string.no_pudimos_cargar_esta_coincidencia to emptyList<Any>()),
+        "No se pudo enviar el reclamo, intenta de nuevo." to (Res.string.no_se_pudo_enviar_el_reclamo to emptyList<Any>()),
+        "No se pudo marcar como \"No es mío\", intenta de nuevo." to (Res.string.no_se_pudo_marcar_como_no to emptyList<Any>()),
+        "No se pudieron enviar tus respuestas, intenta de nuevo." to (Res.string.no_se_pudieron_enviar_tus_respuestas to emptyList<Any>()),
+        "No pudimos cargar tus coincidencias." to (Res.string.no_pudimos_cargar_tus_coincidencias to emptyList<Any>()),
+        "El reporte no existe" to (Res.string.el_reporte_no_existe to emptyList<Any>()),
+        "Solo puedes cerrar tus propios reportes" to (Res.string.solo_puedes_cerrar_tus_propios_reportes to emptyList<Any>()),
+        "Este reporte ya está en verificación o cerrado" to (Res.string.este_reporte_ya_esta_en_verificacion to emptyList<Any>()),
+        "No pudimos cargar tus reportes." to (Res.string.no_pudimos_cargar_tus_reportes to emptyList<Any>()),
+        "No se pudo cerrar el reporte, intenta de nuevo." to (Res.string.no_se_pudo_cerrar_el_reporte to emptyList<Any>()),
+        "Solo un administrador puede cambiar roles." to (Res.string.solo_un_administrador_puede_cambiar_roles to emptyList<Any>()),
+        "No hay una cuenta con ese correo. La persona debe ingresar una vez a la app." to (Res.string.no_hay_una_cuenta_con_ese to emptyList<Any>()),
+        "Las cuentas de administrador no se cambian desde la app." to (Res.string.las_cuentas_de_administrador_no_se_2 to emptyList<Any>()),
+        "Desde la app solo se asigna Estudiante o Staff." to (Res.string.desde_la_app_solo_se_asigna to emptyList<Any>()),
+        "Ingresa el correo institucional." to (Res.string.ingresa_el_correo_institucional to emptyList<Any>()),
+        "Usa un correo institucional @ucb.edu.bo." to (Res.string.usa_un_correo_institucional_ucb_edu to emptyList<Any>()),
+        "No se pudo enviar el reporte, intenta de nuevo" to (Res.string.no_se_pudo_enviar_el_reporte to emptyList<Any>()),
         "Hace un momento" to (Res.string.hace_un_momento to emptyList<Any>()),
         "Hace 1 hora" to (Res.string.hace_1_hora to emptyList<Any>()),
         "Hace 1 día" to (Res.string.hace_1_dia to emptyList<Any>()),
@@ -277,25 +350,20 @@ private val patterns: List<Pair<Regex, StringResource>> by lazy {
 }
 
 /**
- * Traducciones del catálogo en el idioma actual. Es estado observable: lo que lee [tr] durante la composición se
- * recompone solo cuando [LoadTranslations] termina de cargar el idioma elegido.
+ * Traducciones del catálogo en el idioma actual. Las llena [LoadTranslations] en la raíz de la app ANTES de dibujar las
+ * pantallas; al cambiar el idioma, `key(idioma)` en App.kt reconstruye todo y se vuelven a llenar.
  */
-private object TranslationCache {
-    var templates by mutableStateOf<Map<StringResource, String>>(emptyMap())
-}
+private var templates: Map<StringResource, String> = emptyMap()
 
-/** Carga (o recarga al cambiar el idioma) las traducciones del catálogo. Va en la raíz de la app. */
-@OptIn(ExperimentalResourceApi::class)
+/** Carga las traducciones del catálogo en el idioma actual. Va en la raíz de la app, antes del contenido. */
 @Composable
-fun LoadTranslations(languageKey: Any?) {
-    val environment = rememberResourceEnvironment()
-    LaunchedEffect(languageKey, environment) {
-        val all = (catalog.values.map { it.first } + patterns.map { it.second }).toSet()
-        TranslationCache.templates = all.associateWith { getString(environment, it) }
-    }
+fun LoadTranslations() {
+    val all = remember { (catalog.values.map { it.first } + patterns.map { it.second }).distinct() }
+    templates = all.associateWith { stringResource(it) }
 }
 
-private fun format(template: String, args: List<Any>): String =
+/** Pone los datos en %1$s, %2$s… (no se llama `format`: dentro de `String.tr()` se confundiría con `String.format`). */
+private fun fillTemplate(template: String, args: List<Any>): String =
     args.foldIndexed(template) { i, acc, arg -> acc.replace("%${i + 1}\$s", arg.toString()).replace("%${i + 1}\$d", arg.toString()) }
 
 /**
@@ -303,14 +371,18 @@ private fun format(template: String, args: List<Any>): String =
  * No es @Composable, así sirve también dentro de lambdas (por ejemplo, para comparar la opción elegida en un chip).
  */
 fun String.tr(): String {
-    val templates = TranslationCache.templates
-    catalog[this]?.let { (res, args) -> return templates[res]?.let { format(it, args) } ?: this }
+    catalog[this]?.let { (res, args) -> return templates[res]?.let { fillTemplate(it, args) } ?: this }
     for ((regex, res) in patterns) {
         val match = regex.matchEntire(this) ?: continue
         val template = templates[res] ?: return this
-        return format(template, match.groupValues.drop(1).map { it.tr() })
+        return fillTemplate(template, match.groupValues.drop(1).map { it.tr() })
     }
     return this
+}
+
+/** Para los tests: carga traducciones sin Compose. */
+internal fun loadTranslationsForTest(values: Map<StringResource, String>) {
+    templates = values
 }
 
 /** Para los tests: ¿este texto del dominio tiene traducción? */

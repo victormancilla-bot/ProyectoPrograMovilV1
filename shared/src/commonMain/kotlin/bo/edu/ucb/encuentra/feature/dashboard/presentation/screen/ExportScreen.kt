@@ -51,7 +51,7 @@ import edu.ucb.ds.theme.UcbEncuentraTheme
 import org.koin.compose.viewmodel.koinViewModel
 import bo.edu.ucb.encuentra.core.presentation.tr
 
-private const val ALL = "Todos"
+private val ALL: String get() = "Todos".tr()  // i18n: tr
 private const val CSV_MIME = "text/csv"
 
 /** D03 · Exportar a CSV (staff). Sin mockup: filtros con chips del DS y un botón que abre "Compartir". */

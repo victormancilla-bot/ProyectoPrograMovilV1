@@ -17,7 +17,7 @@ import bo.edu.ucb.encuentra.core.presentation.tr
  */
 internal data class ComparisonLine(val label: String, val reported: String, val found: String, val matches: Boolean?)
 
-private const val NOT_GIVEN = "No indicado"
+private val NOT_GIVEN: String get() = "No indicado".tr()  // i18n: tr
 
 /** Días después de la pérdida en que un hallazgo todavía cuenta como "fecha compatible" (como el filtro de M01). */
 private const val DAYS_TO_FIND = 30

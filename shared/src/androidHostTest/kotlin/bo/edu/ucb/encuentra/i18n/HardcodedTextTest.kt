@@ -15,6 +15,12 @@ import bo.edu.ucb.encuentra.core.domain.model.Role
 import bo.edu.ucb.encuentra.core.domain.model.Subcategory
 import bo.edu.ucb.encuentra.core.domain.model.ThemeMode
 import bo.edu.ucb.encuentra.core.presentation.hasTranslation
+import bo.edu.ucb.encuentra.core.presentation.loadTranslationsForTest
+import bo.edu.ucb.encuentra.core.presentation.tr
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.hola
+import bo.edu.ucb.encuentra.resources.inicio
+import bo.edu.ucb.encuentra.resources.reportes_activos
 import bo.edu.ucb.encuentra.feature.audit.domain.model.AuditPeriod
 import bo.edu.ucb.encuentra.feature.audit.domain.model.AuditTargetKind
 import bo.edu.ucb.encuentra.feature.claims.domain.model.AnswerVerdict
@@ -94,5 +100,17 @@ class HardcodedTextTest {
     fun messagesWithDataAreRecognized() {
         listOf("¡Hola, Mateo!", "3 reportes activos", "Se avisó a 2 del staff: 1 objeto vencido y 2 por vencer.", "Ana Gómez ahora es Staff.")
             .forEach { assertEquals(true, hasTranslation(it), it) }
+    }
+
+    @Test
+    fun trUsesTheLoadedLanguage() {
+        loadTranslationsForTest(
+            mapOf(Res.string.inicio to "Home", Res.string.hola to "Hi, %1\$s!", Res.string.reportes_activos to "%1\$s active reports")
+        )
+        assertEquals("Home", "Inicio".tr())
+        assertEquals("Hi, Mateo!", "¡Hola, Mateo!".tr())
+        assertEquals("3 active reports", "3 reportes activos".tr())
+        assertEquals("Calculadora Casio", "Calculadora Casio".tr()) // dato del usuario: queda igual
+        loadTranslationsForTest(emptyMap())
     }
 }

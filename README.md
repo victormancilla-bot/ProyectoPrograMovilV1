@@ -270,7 +270,7 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 
 ## Idiomas español / inglés con Localise.biz (F09)
 
-- **Recursos de Compose Multiplatform:** `shared/src/commonMain/composeResources/values/strings.xml` (español, base) y `values-en/strings.xml` (inglés), **711 textos** con las mismas claves. En las pantallas: `stringResource(Res.string.clave, datos...)` (los datos van como `%1$s`, `%2$s`).
+- **Recursos de Compose Multiplatform:** `shared/src/commonMain/composeResources/values/strings.xml` (español, base) y `values-en/strings.xml` (inglés), **794 textos** con las mismas claves. En las pantallas: `stringResource(Res.string.clave, datos...)` (los datos van como `%1$s`, `%2$s`).
 - **Idioma de la app** = el elegido en *Perfil → Apariencia e idioma* (S07), aunque el teléfono esté en otro. Se aplica al instante (`LocalAppLocale`, receta oficial de CMP).
 - **Textos que nacen fuera de la UI** (etiquetas de enums del dominio, mensajes de validación y de los ViewModels): catálogo estilo *gettext* en `core/presentation/Tr.kt`. El texto en español es la clave y la pantalla lo traduce al mostrarlo con `texto.tr()`; los que llevan datos ("Se avisó a 2 del staff…") se reconocen con un patrón y se traducen con sus datos. Así el dominio no depende de Compose.
 - **Quedan en español a propósito** los datos guardados: notas de auditoría, notificaciones ya enviadas, columnas del CSV, nombres de colores (los compara el matching) y lo que escribe el usuario.

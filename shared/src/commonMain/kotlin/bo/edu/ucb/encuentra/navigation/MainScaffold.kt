@@ -19,6 +19,8 @@ import edu.ucb.ds.components.navigation.BottomNavBar
 import edu.ucb.ds.components.navigation.BottomNavCenterAction
 import edu.ucb.ds.components.navigation.BottomNavItem
 import bo.edu.ucb.encuentra.core.presentation.tr
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.*
 
 /**
  * Scaffold con la barra inferior del rol (BottomNavBar del Design System, F04).
@@ -60,7 +62,8 @@ fun MainScaffold(
                                 icon = tab.icon,
                                 selected = currentDestination.isOn(tab.route),
                                 onClick = { onTabClick(tab.route) },
-                                badgeCount = badges[tab.route] ?: 0
+                                badgeCount = badges[tab.route] ?: 0,
+                                badgeDescription = stringResource(Res.string.sin_leer, badges[tab.route] ?: 0)
                             )
                         },
                         centerAction = centerAction?.let { action ->

@@ -137,6 +137,7 @@ internal fun DetectedDataCard(state: FoundFormState, onEvent: (FoundFormEvent) -
         )
         if (editing == DetectedEditor.COLOR) {
             ColorSwatchPicker(
+            addColorDescription = stringResource(Res.string.agregar_color),
                 selected = draft.color,
                 onSelect = {
                     onEvent(FoundFormEvent.OnColorSelected(it.name))

@@ -90,7 +90,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import bo.edu.ucb.encuentra.core.presentation.tr
 
-private const val NOT_GIVEN = "No indicado"
+private val NOT_GIVEN: String get() = "No indicado".tr()  // i18n: tr
 
 /** Figma "Detalle de Match" (M05): lo que reportaste vs lo que se encontró, con ✔ / ?. */
 @Composable
@@ -232,7 +232,7 @@ private fun Hero(detail: MatchDetail, onBack: () -> Unit) {
             Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 44.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            ScoreBadge(score = detail.score, size = 72.dp)
+            ScoreBadge(score = detail.score, size = 72.dp, contentDescription = stringResource(Res.string.coincidencia_por_ciento, detail.score))
             AppOverline(stringResource(Res.string.parecido), color = HeaderContent)
         }
     }
