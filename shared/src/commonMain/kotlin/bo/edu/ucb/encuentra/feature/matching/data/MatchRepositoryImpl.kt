@@ -33,11 +33,20 @@ class MatchRepositoryImpl(
     ) { reports, matches, items ->
         val itemsById = items.associateBy { it.id }
         val matchesByReport = matches.groupBy { it.lostReportId }
-        reports.map { report ->
+        reports.map { reportEntity ->
+            val report = reportEntity.toModel()
             ReportMatches(
-                report = report.toModel(),
-                candidates = matchesByReport[report.id].orEmpty().mapNotNull { match ->
-                    itemsById[match.foundItemId]?.let { MatchCandidate(match.toModel(), it.toModel()) }
+                report = report,
+                candidates = matchesByReport[report.id.value].orEmpty().mapNotNull { match ->
+                    itemsById[match.foundItemId]?.let { itemEntity ->
+                        val item = itemEntity.toModel()
+                        // Solo la misma categoría y la misma subcategoría
+                        if (report.category != item.category || report.subcategory != item.subcategory) {
+                            null
+                        } else {
+                            MatchCandidate(match.toModel(), item)
+                        }
+                    }
                 }
             )
         }

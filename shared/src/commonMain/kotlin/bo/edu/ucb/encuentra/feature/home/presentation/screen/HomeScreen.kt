@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import bo.edu.ucb.encuentra.core.presentation.tr
 import bo.edu.ucb.encuentra.feature.home.presentation.viewmodel.HomeEffect
 import bo.edu.ucb.encuentra.feature.home.presentation.viewmodel.HomeEvent
 import bo.edu.ucb.encuentra.feature.home.presentation.viewmodel.HomeState
@@ -142,7 +143,7 @@ private fun ActivityCard(state: HomeState, onEvent: (HomeEvent) -> Unit) {
     val c = UcbEncuentraTheme.colors
     AppCard(variant = AppCardVariant.Filled) {
         ActivityRow(
-            text = if (state.loading) stringResource(Res.string.cargando) else state.activeReportsText.tr(),
+            text = if (state.loading) stringResource(Res.string.cargando_puntos) else state.activeReportsText.tr(),
             icon = Icons.Filled.Description,
             iconBackground = c.tertiary,
             iconTint = c.onTertiary,
@@ -151,7 +152,7 @@ private fun ActivityCard(state: HomeState, onEvent: (HomeEvent) -> Unit) {
         )
         HorizontalDivider(color = c.outlineVariant.copy(alpha = DIVIDER_ALPHA))
         ActivityRow(
-            text = if (state.loading) stringResource(Res.string.cargando) else state.newMatchesText.tr(),
+            text = if (state.loading) stringResource(Res.string.cargando_puntos) else state.newMatchesText.tr(),
             icon = Icons.Filled.TravelExplore,
             iconBackground = c.surfaceVariant,
             iconTint = c.onSurfaceVariant,

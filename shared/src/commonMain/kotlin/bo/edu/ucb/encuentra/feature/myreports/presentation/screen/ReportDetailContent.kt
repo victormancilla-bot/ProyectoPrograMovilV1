@@ -3,8 +3,10 @@ package bo.edu.ucb.encuentra.feature.myreports.presentation.screen
 import org.jetbrains.compose.resources.stringResource
 import bo.edu.ucb.encuentra.resources.Res
 import bo.edu.ucb.encuentra.resources.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import bo.edu.ucb.encuentra.core.domain.model.ReportStatus
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -108,6 +110,9 @@ private fun ReportSummary(detail: ReportDetail) {
             }
             report.status.statusChip()?.invoke()
         }
+
+        StatusExplanationBanner(report.status)
+
         DetailRow(
             icon = Icons.Filled.Palette,
             label = stringResource(Res.string.color_y_marca),
@@ -130,6 +135,34 @@ private fun ReportSummary(detail: ReportDetail) {
             )
         }
         AppLabel(stringResource(Res.string.reportado_el, report.createdAt.toLocalDate().formatShort()))
+    }
+}
+
+@Composable
+private fun StatusExplanationBanner(status: ReportStatus) {
+    val colors = UcbEncuentraTheme.colors
+    val (text, tone) = when (status) {
+        ReportStatus.BUSCANDO ->
+            stringResource(Res.string.buscando_coincidencias_banner) to colors.primary
+        ReportStatus.EN_VERIFICACION ->
+            stringResource(Res.string.reclamo_en_revision_banner) to colors.tertiary
+        ReportStatus.MATCH_CONFIRMADO ->
+            stringResource(Res.string.match_confirmado_banner) to colors.primary
+        ReportStatus.RECUPERADO ->
+            stringResource(Res.string.objeto_recuperado_banner) to colors.secondary
+        ReportStatus.CERRADO ->
+            stringResource(Res.string.reporte_cerrado_banner) to colors.onSurfaceVariant
+        ReportStatus.VENCIDO ->
+            stringResource(Res.string.reporte_vencido_banner) to colors.onSurfaceVariant
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(tone.copy(alpha = 0.10f), UcbEncuentraTheme.shapes.medium)
+            .padding(UcbEncuentraTheme.spacing.medium)
+    ) {
+        AppBody(text = text, color = colors.onSurface)
     }
 }
 

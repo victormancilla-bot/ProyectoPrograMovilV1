@@ -1,5 +1,7 @@
 package bo.edu.ucb.encuentra.feature.login.domain.usecase
 
+import bo.edu.ucb.encuentra.core.domain.model.Campus
+import bo.edu.ucb.encuentra.core.domain.model.Role
 import bo.edu.ucb.encuentra.core.domain.model.UserModel
 import bo.edu.ucb.encuentra.core.domain.repository.RemoteAuth
 import bo.edu.ucb.encuentra.core.domain.repository.RemoteUserStore
@@ -24,13 +26,25 @@ class SignInWithGoogleUseCase(
         val account = try {
             remoteAuth.signInWithGoogle(idToken)
         } catch (e: Exception) {
+            println("SignInWithGoogleUseCase: Firebase Auth error: ${e.message}")
             throw IllegalStateException(GOOGLE_FAILED, e)
         }
         if (!Email(account.email).isInstitutional()) {
             remoteAuth.signOut()
             throw IllegalArgumentException(NOT_INSTITUTIONAL)
         }
-        val user = remoteUsers.getOrCreate(account)
+        val user = try {
+            remoteUsers.getOrCreate(account)
+        } catch (e: Exception) {
+            println("SignInWithGoogleUseCase: Firestore error (usando usuario local): ${e.message}")
+            UserModel(
+                id = account.uid,
+                fullName = account.displayName ?: account.email.substringBefore('@'),
+                email = Email(account.email),
+                role = Role.ESTUDIANTE,
+                campus = Campus.DEFAULT
+            )
+        }
         users.save(user)
         session.setCurrentUser(user)
         user

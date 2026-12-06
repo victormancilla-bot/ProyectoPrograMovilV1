@@ -34,10 +34,6 @@ class GetHowItWorksUseCase(private val getAppConfig: GetAppConfigUseCase) {
                 "Comparamos tu reporte con lo que registra Objetos Perdidos y te notificamos cuando hay una coincidencia."
             ),
             HowItWorksStep(
-                "Demuestra que es tuyo",
-                "Responde las preguntas de control sobre detalles que solo el dueño conoce. El staff revisa tu reclamo."
-            ),
-            HowItWorksStep(
                 "Recógelo con tu carnet",
                 "Cuando te aprueben, pasa por Objetos Perdidos con tu carnet universitario. Los objetos se guardan " +
                     "${config.retentionDays} días; después se donan o se descartan."

@@ -54,7 +54,6 @@ import edu.ucb.ds.components.label.AppLabel
 import edu.ucb.ds.components.label.AppOverline
 import edu.ucb.ds.components.label.AppTitle
 import edu.ucb.ds.components.selection.ColorSwatchPicker
-import edu.ucb.ds.components.selection.DefaultItemColors
 import edu.ucb.ds.components.textfields.AppTextField
 import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
@@ -143,8 +142,7 @@ internal fun DetectedDataCard(state: FoundFormState, onEvent: (FoundFormEvent) -
                     onEvent(FoundFormEvent.OnColorSelected(it.name))
                     editing = null
                 },
-                options = if (state.showAllColors) AllItemColors else DefaultItemColors,
-                onAddClick = if (state.showAllColors) null else ({ onEvent(FoundFormEvent.OnShowAllColors) })
+                options = AllItemColors
             )
         }
         FieldError(state.errorFor(FoundFieldError.COLOR_REQUIRED))
