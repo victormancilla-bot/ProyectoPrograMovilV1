@@ -121,20 +121,20 @@ private val MONTHS = listOf(
 )
 
 /** "12 oct 2026" (tarjetas de listas, como "Encontrado: 12 Oct 2023" del mockup). */
-fun LocalDate.formatShort() = "$day ${MONTHS[month.number - 1].take(3)} $year"
+fun LocalDate.formatShort() = "$day ${MONTHS[month.number - 1].take(3).tr()} $year"
 
 /** Fecha local de un instante, en la zona del dispositivo. */
 fun Instant.toLocalDate(): LocalDate = toLocalDateTime(TimeZone.currentSystemDefault()).date
 
 /** "2 de noviembre de 2026" (resúmenes y detalle). */
 @Composable
-fun LocalDate.formatLong() = stringResource(Res.string.de_de, day, MONTHS[month.number - 1], year)
+fun LocalDate.formatLong() = stringResource(Res.string.de_de, day, MONTHS[month.number - 1].tr(), year)
 
 /** Rango legible: "2 de noviembre de 2026" si es un día, "30 de octubre al 2 de noviembre de 2026" si son varios. */
 @Composable
 fun formatDateRange(from: LocalDate, to: LocalDate): String = when {
     from == to -> from.formatLong()
-    from.year == to.year -> stringResource(Res.string.de_al, from.day, MONTHS[from.month.number - 1], to.formatLong())
+    from.year == to.year -> stringResource(Res.string.de_al, from.day, MONTHS[from.month.number - 1].tr(), to.formatLong())
     else -> "${from.formatLong()} al ${to.formatLong()}"
 }
 
@@ -156,7 +156,7 @@ fun formatRelative(then: Instant, now: Instant): String {
 
 /** Rango compacto para columnas angostas: "12 oct 2026", "10–11 oct 2026", "30 oct – 2 nov 2026". */
 fun formatShortRange(from: LocalDate, to: LocalDate): String {
-    val fromMonth = MONTHS[from.month.number - 1].take(3)
+    val fromMonth = MONTHS[from.month.number - 1].take(3).tr()
     return when {
         from == to -> to.formatShort()
         from.year == to.year && from.month == to.month -> "${from.day}–${to.formatShort()}"

@@ -36,6 +36,7 @@ internal fun AttributesStep(state: ReportDraftState, onEvent: (ReportWizardEvent
         )
 
         ColorSwatchPicker(
+            addColorDescription = stringResource(Res.string.agregar_color),
             selected = draft.color,
             onSelect = { onEvent(ReportWizardEvent.OnColorSelected(it.name)) },
             options = if (state.showAllColors) AllItemColors else DefaultItemColors,

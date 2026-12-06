@@ -175,7 +175,7 @@ private fun ClaimantCard(review: ClaimReview, state: ClaimDetailState) {
                 }
             }
             // % de parecido de la coincidencia (M02), solo si el reclamo viene de su propio reporte.
-            review.matchScore?.let { ScoreBadge(score = it, size = 56.dp) }
+            review.matchScore?.let { ScoreBadge(score = it, contentDescription = stringResource(Res.string.coincidencia_por_ciento, it), size = 56.dp) }
         }
     }
 }

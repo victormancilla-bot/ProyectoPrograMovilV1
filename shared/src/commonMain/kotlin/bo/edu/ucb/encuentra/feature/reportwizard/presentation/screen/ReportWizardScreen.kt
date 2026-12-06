@@ -36,6 +36,7 @@ import edu.ucb.ds.components.surfaces.AppSurface
 import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import org.koin.compose.viewmodel.koinViewModel
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /**
  * Wizard "Reportar objeto" (L02-L04). El ViewModel queda ligado a la entrada del back stack del wizard:
@@ -87,8 +88,9 @@ private fun ReportWizardContent(state: ReportDraftState, onEvent: (ReportWizardE
                     StepProgressBar(
                         currentStep = state.step,
                         totalSteps = state.totalSteps,
-                        stepName = state.stepName,
-                        onDark = true
+                        stepName = state.stepName.tr(),
+                        onDark = true,
+                        progressText = stringResource(Res.string.paso_de, state.step, state.totalSteps)
                     )
                 }
             )

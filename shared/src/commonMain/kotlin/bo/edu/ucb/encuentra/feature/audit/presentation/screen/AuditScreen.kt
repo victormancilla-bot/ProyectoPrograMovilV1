@@ -69,7 +69,7 @@ import kotlinx.datetime.toLocalDateTime
 import org.koin.compose.viewmodel.koinViewModel
 import bo.edu.ucb.encuentra.core.presentation.tr
 
-private const val ALL = "Todas"
+private val ALL: String get() = "Todas".tr()  // i18n: tr
 
 /**
  * S05 · Visor de auditoría (staff). Sin mockup en el PDF: lista agrupada por día con el DS. Solo lectura: quién

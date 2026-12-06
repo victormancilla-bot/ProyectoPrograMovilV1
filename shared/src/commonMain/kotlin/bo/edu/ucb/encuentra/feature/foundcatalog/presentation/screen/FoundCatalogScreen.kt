@@ -54,7 +54,7 @@ import edu.ucb.ds.theme.UcbEncuentraTheme
 import org.koin.compose.viewmodel.koinViewModel
 import bo.edu.ucb.encuentra.core.presentation.tr
 
-private const val ALL = "Todas"
+private val ALL: String get() = "Todas".tr()  // i18n: tr
 
 /**
  * L07 · Objetos encontrados (pestaña Buscar del estudiante). El PDF no tiene esta pantalla: se arma con el DS

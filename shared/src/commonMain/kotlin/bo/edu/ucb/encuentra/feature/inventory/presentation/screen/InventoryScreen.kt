@@ -86,7 +86,7 @@ private fun InventoryList(state: InventoryState, onEvent: (InventoryEvent) -> Un
         Column(Modifier.fillMaxSize()) {
             CurvedHeader(
                 title = stringResource(Res.string.inventario_de_objetos),
-                subtitle = state.campus.takeIf { it.isNotEmpty() }?.let { "UCB $it" },
+                subtitle = state.campus.takeIf { it.isNotEmpty() }?.let { "UCB ${it.tr()}" },
                 centerTitle = true
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
