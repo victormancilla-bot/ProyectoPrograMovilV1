@@ -22,6 +22,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import bo.edu.ucb.encuentra.feature.foundcapture.data.InMemoryCapturedPhotosStore
+import bo.edu.ucb.encuentra.feature.foundcapture.domain.usecase.AddCapturedPhotoUseCase
+import bo.edu.ucb.encuentra.feature.foundcapture.domain.usecase.DiscardCapturedPhotosUseCase
+import bo.edu.ucb.encuentra.feature.foundcapture.domain.usecase.ObserveCapturedPhotosUseCase
+import bo.edu.ucb.encuentra.feature.foundcapture.domain.usecase.RemoveCapturedPhotoUseCase
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class FoundCaptureViewModelTest {
@@ -34,11 +39,11 @@ class FoundCaptureViewModelTest {
     @AfterTest
     fun tearDown() = Dispatchers.resetMain()
 
-    private val store = CapturedPhotosStore()
+    private val store = InMemoryCapturedPhotosStore()
 
     @Test
     fun needsAtLeastOnePhotoToContinue() = runTest(dispatcher) {
-        val vm = FoundCaptureViewModel(store)
+        val vm = FoundCaptureViewModel(ObserveCapturedPhotosUseCase(store), AddCapturedPhotoUseCase(store), RemoveCapturedPhotoUseCase(store), DiscardCapturedPhotosUseCase(store))
         advanceUntilIdle()
         assertFalse(vm.state.value.canContinue)
 
@@ -56,7 +61,7 @@ class FoundCaptureViewModelTest {
 
     @Test
     fun photosCanBeRemovedAndAreLimited() = runTest(dispatcher) {
-        val vm = FoundCaptureViewModel(store)
+        val vm = FoundCaptureViewModel(ObserveCapturedPhotosUseCase(store), AddCapturedPhotoUseCase(store), RemoveCapturedPhotoUseCase(store), DiscardCapturedPhotosUseCase(store))
         repeat(FoundCaptureState.MAX_PHOTOS + 2) { vm.handleEvent(FoundCaptureEvent.OnPhotoAdded("file:///$it.jpg")) }
         advanceUntilIdle()
         assertEquals(FoundCaptureState.MAX_PHOTOS, vm.state.value.photos.size)
@@ -72,7 +77,7 @@ class FoundCaptureViewModelTest {
     fun photosSurviveGoingBackFromTheFormButCancelDiscardsThem() = runTest(dispatcher) {
         store.add("file:///1.jpg")
         // Volver desde el formulario recrea la pantalla: las fotos siguen.
-        val vm = FoundCaptureViewModel(store)
+        val vm = FoundCaptureViewModel(ObserveCapturedPhotosUseCase(store), AddCapturedPhotoUseCase(store), RemoveCapturedPhotoUseCase(store), DiscardCapturedPhotosUseCase(store))
         advanceUntilIdle()
         assertEquals(listOf("file:///1.jpg"), vm.state.value.photos)
 
@@ -85,7 +90,7 @@ class FoundCaptureViewModelTest {
 
     @Test
     fun permissionResultsShowAndHideTheDialog() = runTest(dispatcher) {
-        val vm = FoundCaptureViewModel(store)
+        val vm = FoundCaptureViewModel(ObserveCapturedPhotosUseCase(store), AddCapturedPhotoUseCase(store), RemoveCapturedPhotoUseCase(store), DiscardCapturedPhotosUseCase(store))
         vm.handleEvent(FoundCaptureEvent.OnPermissionResult(CameraPermissionResult.PERMANENTLY_DENIED))
         assertEquals(CameraPermissionResult.PERMANENTLY_DENIED, vm.state.value.permission)
         vm.handleEvent(FoundCaptureEvent.OnDismissPermission)

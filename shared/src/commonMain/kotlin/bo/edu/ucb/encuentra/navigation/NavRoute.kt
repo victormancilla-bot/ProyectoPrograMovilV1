@@ -31,9 +31,6 @@ sealed class NavRoute {
     @Serializable
     data class MatchDetail(val matchId: String) : NavRoute()
 
-    @Serializable
-    data class Verify(val matchId: String) : NavRoute()
-
     // ----- Staff / Admin -----
     @Serializable
     data object Dashboard : NavRoute()

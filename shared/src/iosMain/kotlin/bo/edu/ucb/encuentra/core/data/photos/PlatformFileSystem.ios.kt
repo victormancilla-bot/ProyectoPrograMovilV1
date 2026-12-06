@@ -1,4 +1,4 @@
-package bo.edu.ucb.encuentra.core.presentation
+package bo.edu.ucb.encuentra.core.data.photos
 
 import okio.FileSystem
 

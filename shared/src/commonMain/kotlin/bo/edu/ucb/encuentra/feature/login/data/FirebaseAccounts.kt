@@ -1,4 +1,4 @@
-package bo.edu.ucb.encuentra.core.data.remote
+package bo.edu.ucb.encuentra.feature.login.data
 
 import bo.edu.ucb.encuentra.core.domain.model.Campus
 import bo.edu.ucb.encuentra.core.domain.model.Role

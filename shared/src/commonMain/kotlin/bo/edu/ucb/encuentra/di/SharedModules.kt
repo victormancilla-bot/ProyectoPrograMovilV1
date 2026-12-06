@@ -17,7 +17,6 @@ import bo.edu.ucb.encuentra.feature.matching.di.matchingModule
 import bo.edu.ucb.encuentra.feature.myreports.di.myReportsModule
 import bo.edu.ucb.encuentra.feature.profile.di.profileModule
 import bo.edu.ucb.encuentra.feature.reportwizard.di.reportWizardModule
-import bo.edu.ucb.encuentra.feature.verify.di.verifyModule
 import org.koin.core.module.Module
 
 // ⚠️ Archivo congelado desde F01: cada feature registra lo suyo en su propio XxxModule.kt.
@@ -29,7 +28,6 @@ fun sharedModules(): List<Module> = listOf(
     claimsModule,
     // B · Acceso, seguridad y verificación
     loginModule,
-    verifyModule,
     deliveryModule,
     auditModule,
     // C · Reporte de perdido y notificaciones

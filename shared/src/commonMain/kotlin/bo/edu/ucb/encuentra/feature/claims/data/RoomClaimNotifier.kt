@@ -7,8 +7,8 @@ import bo.edu.ucb.encuentra.core.domain.model.NotificationType
 import bo.edu.ucb.encuentra.core.domain.repository.ClaimNotifier
 import bo.edu.ucb.encuentra.core.domain.usecase.NotificationCenter
 import bo.edu.ucb.encuentra.core.domain.vo.ItemId
-import bo.edu.ucb.encuentra.core.presentation.formatHm
-import bo.edu.ucb.encuentra.core.presentation.formatShort
+import bo.edu.ucb.encuentra.core.util.storedHm
+import bo.edu.ucb.encuentra.core.util.storedShort
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
@@ -35,7 +35,7 @@ class RoomClaimNotifier(
                 userId = claim.claimantId,
                 type = NotificationType.CLAIM_UPDATE,
                 title = "Entrega programada",
-                body = "Recoge \"$itemTitle\" el ${local.date.formatShort()} a las ${local.time.formatHm()} en Objetos " +
+                body = "Recoge \"$itemTitle\" el ${local.date.storedShort()} a las ${local.time.storedHm()} en Objetos " +
                     "Perdidos. Lleva tu carnet universitario.",
                 deepLink = claim.matchId?.let { "ucbencuentra://match/${it.value}" },
                 read = false,

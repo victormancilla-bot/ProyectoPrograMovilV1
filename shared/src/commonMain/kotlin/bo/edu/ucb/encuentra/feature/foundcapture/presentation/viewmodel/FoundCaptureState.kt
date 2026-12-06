@@ -1,5 +1,6 @@
 package bo.edu.ucb.encuentra.feature.foundcapture.presentation.viewmodel
 
+import bo.edu.ucb.encuentra.feature.foundcapture.domain.usecase.CapturePhotoRules
 import bo.edu.ucb.encuentra.core.presentation.CameraPermissionResult
 
 /** Paso 1 del registro (H01, mockup "Registrar – Captura de Foto"): evidencia fotográfica. */
@@ -13,7 +14,7 @@ data class FoundCaptureState(
 
     companion object {
         /** Mínimo 1 foto; varias ángulos ayudan a identificarlo, pero más de 6 no aporta y pesa. */
-        const val MAX_PHOTOS = 6
+        const val MAX_PHOTOS = CapturePhotoRules.MAX_PHOTOS
     }
 }
 

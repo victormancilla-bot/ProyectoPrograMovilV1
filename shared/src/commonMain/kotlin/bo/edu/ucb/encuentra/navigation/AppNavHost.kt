@@ -39,7 +39,7 @@ import bo.edu.ucb.encuentra.feature.dashboard.presentation.screen.DashboardScree
 import bo.edu.ucb.encuentra.feature.dashboard.presentation.screen.ExportScreen
 import bo.edu.ucb.encuentra.feature.dashboard.presentation.screen.MetricsScreen
 import bo.edu.ucb.encuentra.feature.delivery.presentation.screen.DeliveryScreen
-import bo.edu.ucb.encuentra.feature.designsystem.presentation.screen.DesignSystemDemoScreen
+import bo.edu.ucb.encuentra.core.presentation.designsystem.DesignSystemDemoScreen
 import bo.edu.ucb.encuentra.feature.foundcapture.presentation.screen.FoundCaptureScreen
 import bo.edu.ucb.encuentra.feature.foundcatalog.presentation.screen.FoundCatalogScreen
 import bo.edu.ucb.encuentra.feature.foundcatalog.presentation.screen.HowItWorksScreen
@@ -54,7 +54,6 @@ import bo.edu.ucb.encuentra.feature.myreports.presentation.screen.MyReportsScree
 import bo.edu.ucb.encuentra.feature.profile.presentation.screen.ProfileScreen
 import bo.edu.ucb.encuentra.feature.profile.presentation.screen.UserRolesScreen
 import bo.edu.ucb.encuentra.feature.reportwizard.presentation.screen.ReportWizardScreen
-import bo.edu.ucb.encuentra.feature.verify.presentation.screen.VerifyScreen
 import org.koin.compose.koinInject
 import org.jetbrains.compose.resources.stringResource
 import bo.edu.ucb.encuentra.resources.*
@@ -204,9 +203,6 @@ private fun NavGraphBuilder.appRoutes(navController: NavHostController, getCurre
         deepLinks = listOf(navDeepLink<NavRoute.MatchDetail>(basePath = DeepLinks.MATCH_BASE))
     ) { route ->
         MatchDetailScreen(matchId = route.matchId, onNavigateBack = back)
-    }
-    guarded<NavRoute.Verify>(navController, getCurrentUser) { route ->
-        VerifyScreen(matchId = route.matchId, onNavigateBack = back)
     }
 
     // Staff / Admin

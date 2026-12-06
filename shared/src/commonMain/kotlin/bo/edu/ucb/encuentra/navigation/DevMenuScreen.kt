@@ -27,7 +27,6 @@ private val devRoutes: List<Pair<String, NavRoute>> = listOf(
     "Coincidencias (E)" to NavRoute.MatchList,
     "Detalle de match (E)" to NavRoute.MatchDetail(matchId = "demo"),
     "Perfil (E)" to NavRoute.Profile,
-    "Verificación (B)" to NavRoute.Verify(matchId = "demo"),
     "Entrega (B)" to NavRoute.Delivery(claimId = "demo"),
     "Auditoría (B)" to NavRoute.Audit,
     "Dashboard (A)" to NavRoute.Dashboard,

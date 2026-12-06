@@ -35,13 +35,14 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import bo.edu.ucb.encuentra.feature.foundcapture.data.InMemoryCapturedPhotosStore
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class FoundFormViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
     private val repository = FakeFoundItemRepository()
-    private val photos = CapturedPhotosStore()
+    private val photos = InMemoryCapturedPhotosStore()
     private lateinit var viewModel: FoundFormViewModel
 
     @BeforeTest

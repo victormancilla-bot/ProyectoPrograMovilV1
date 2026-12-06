@@ -1,11 +1,8 @@
-package bo.edu.ucb.encuentra.core.presentation
+package bo.edu.ucb.encuentra.core.data.photos
 
-import androidx.compose.runtime.Composable
-import bo.edu.ucb.encuentra.core.data.photos.PhotoRef
-import bo.edu.ucb.encuentra.core.data.photos.RemotePhotoLoader
 import coil3.ImageLoader
+import coil3.PlatformContext
 import coil3.Uri
-import coil3.compose.setSingletonImageLoaderFactory
 import coil3.decode.DataSource
 import coil3.decode.ImageSource
 import coil3.fetch.FetchResult
@@ -14,7 +11,6 @@ import coil3.fetch.SourceFetchResult
 import coil3.request.Options
 import okio.FileSystem
 import okio.Path.Companion.toPath
-import org.koin.compose.koinInject
 
 /**
  * H06 · Coil carga `fsphoto://colección/id`: la foto se baja una vez de Firestore y queda en la caché local; las
@@ -44,12 +40,8 @@ class RemotePhotoFetcher(
 /** Sistema de archivos de la plataforma (okio). */
 expect fun platformFileSystem(): FileSystem
 
-/** Registra el ImageLoader de la app con el fetcher de fotos remotas. Va una vez, en [bo.edu.ucb.encuentra.App]. */
-@Composable
-fun RemotePhotosImageLoader(loader: RemotePhotoLoader = koinInject()) {
-    setSingletonImageLoaderFactory { context ->
-        ImageLoader.Builder(context)
-            .components { add(RemotePhotoFetcher.Factory(loader, platformFileSystem())) }
-            .build()
-    }
-}
+/** ImageLoader de la app con el fetcher de fotos remotas. Lo registra [bo.edu.ucb.encuentra.App] una vez. */
+fun remotePhotosImageLoader(context: PlatformContext, loader: RemotePhotoLoader): ImageLoader =
+    ImageLoader.Builder(context)
+        .components { add(RemotePhotoFetcher.Factory(loader, platformFileSystem())) }
+        .build()

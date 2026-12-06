@@ -6,19 +6,18 @@ import bo.edu.ucb.encuentra.core.domain.model.ClaimStatus
 import bo.edu.ucb.encuentra.core.domain.repository.AuditRecorder
 import bo.edu.ucb.encuentra.core.domain.repository.ClaimNotifier
 import bo.edu.ucb.encuentra.core.domain.repository.ClaimRequestException
-import bo.edu.ucb.encuentra.core.domain.repository.FoundItemLifecycleRepository
 import bo.edu.ucb.encuentra.core.domain.repository.TransactionRunner
 import bo.edu.ucb.encuentra.core.domain.usecase.GetCurrentUserUseCase
 import bo.edu.ucb.encuentra.core.domain.usecase.item.ItemErrors
 import bo.edu.ucb.encuentra.core.domain.vo.ItemId
 import bo.edu.ucb.encuentra.feature.claims.domain.model.ClaimErrors
-import bo.edu.ucb.encuentra.feature.claims.domain.repository.ClaimRepository
 import bo.edu.ucb.encuentra.feature.claims.domain.usecase.DeliverClaimUseCase
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import bo.edu.ucb.encuentra.feature.delivery.domain.repository.DeliveryRepository
 
 /** Checklist de verificación física del mockup "Confirmación de Entrega": ambos son obligatorios. */
 data class PhysicalChecks(
@@ -41,8 +40,7 @@ object DeliveryErrors {
  * aprobados y en el futuro; se puede reprogramar. Queda en la auditoría (S05) y se avisa al estudiante (N01).
  */
 class ScheduleDeliveryUseCase(
-    private val claims: ClaimRepository,
-    private val items: FoundItemLifecycleRepository,
+    private val deliveries: DeliveryRepository,
     private val audit: AuditRecorder,
     private val transaction: TransactionRunner,
     private val getCurrentUser: GetCurrentUserUseCase,
@@ -56,16 +54,15 @@ class ScheduleDeliveryUseCase(
         // Un minuto de tolerancia: elegir "ahora" en el reloj no debe fallar por los segundos.
         if (at < clock.now() - TOLERANCE) throw ClaimRequestException(DeliveryErrors.PAST_DATE)
         transaction.run {
-            val claim = claims.getById(claimId) ?: throw ClaimRequestException(ClaimErrors.CLAIM_NOT_FOUND)
+            val claim = deliveries.getClaim(claimId) ?: throw ClaimRequestException(ClaimErrors.CLAIM_NOT_FOUND)
             if (claim.status != ClaimStatus.APROBADO) throw ClaimRequestException(DeliveryErrors.NOT_APPROVED)
-            val scheduled = claim.copy(scheduledDeliveryAt = at)
-            claims.update(scheduled)
+            val scheduled = deliveries.saveSchedule(claim, at)
             val local = at.toLocalDateTime(timeZone)
             audit.record(
                 AuditAction.DELIVERY_SCHEDULED, user.id, claim.id.value,
                 "Reclamo #${claim.number} · entrega programada para ${local.date} ${local.time}"
             )
-            notifier.onDeliveryScheduled(scheduled, items.getById(claim.foundItemId)?.title ?: "tu objeto")
+            notifier.onDeliveryScheduled(scheduled, deliveries.itemTitle(claim.foundItemId) ?: "tu objeto")
             scheduled
         }
     }

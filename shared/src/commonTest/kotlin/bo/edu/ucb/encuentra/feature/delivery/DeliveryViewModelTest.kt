@@ -36,6 +36,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import bo.edu.ucb.encuentra.feature.delivery.data.ClaimDeliveryRepository
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeliveryViewModelTest {
@@ -58,7 +59,7 @@ class DeliveryViewModelTest {
     private fun viewModel(): DeliveryViewModel = DeliveryViewModel(
         ItemId("c-1024"),
         ObserveClaimReviewUseCase(store, user),
-        ScheduleDeliveryUseCase(store, ItemsOf(store), audit, Direct, user, FixedClock, BoliviaTime, notifier),
+        ScheduleDeliveryUseCase(ClaimDeliveryRepository(store, ItemsOf(store)), audit, Direct, user, FixedClock, BoliviaTime, notifier),
         ConfirmDeliveryUseCase(DeliverClaimUseCase(change)),
         BoliviaTime
     )

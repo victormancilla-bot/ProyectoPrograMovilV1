@@ -1,4 +1,4 @@
-package bo.edu.ucb.encuentra.core.data
+package bo.edu.ucb.encuentra.feature.profile.data
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences

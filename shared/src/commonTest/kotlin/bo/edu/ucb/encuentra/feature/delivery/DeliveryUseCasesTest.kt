@@ -33,6 +33,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
+import bo.edu.ucb.encuentra.feature.delivery.data.ClaimDeliveryRepository
 
 /** Qué se le avisó al estudiante (hook de N01). */
 internal class DeliveryNotifier : ClaimNotifier {
@@ -54,7 +55,7 @@ class DeliveryUseCasesTest {
     private val session = FakeSession(mateo)
     private val user = GetCurrentUserUseCase(session)
     private val change = ChangeClaimStatusUseCase(store, ItemsOf(store), audit, Direct, user, FixedClock, notifier)
-    private val schedule = ScheduleDeliveryUseCase(store, ItemsOf(store), audit, Direct, user, FixedClock, BoliviaTime, notifier)
+    private val schedule = ScheduleDeliveryUseCase(ClaimDeliveryRepository(store, ItemsOf(store)), audit, Direct, user, FixedClock, BoliviaTime, notifier)
     private val confirm = ConfirmDeliveryUseCase(DeliverClaimUseCase(change))
 
     /** Mateo reclama el llavero, responde bien y el staff aprueba: queda listo para entrega. */

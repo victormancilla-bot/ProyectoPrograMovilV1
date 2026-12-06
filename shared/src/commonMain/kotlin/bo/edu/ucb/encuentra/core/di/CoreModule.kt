@@ -2,8 +2,6 @@ package bo.edu.ucb.encuentra.core.di
 
 import bo.edu.ucb.encuentra.core.data.FoundItemLifecycleRepositoryImpl
 import bo.edu.ucb.encuentra.core.data.RoomAuditRecorder
-import bo.edu.ucb.encuentra.core.data.DataStorePreferencesRepository
-import bo.edu.ucb.encuentra.core.data.remote.FirebaseRemoteAuth
 import bo.edu.ucb.encuentra.core.data.remote.FirestoreCollection
 import bo.edu.ucb.encuentra.core.data.remote.dto.FoundItemDto
 import bo.edu.ucb.encuentra.core.data.remote.dto.LostReportDto
@@ -35,7 +33,7 @@ import bo.edu.ucb.encuentra.core.domain.repository.PhotoCodec
 import bo.edu.ucb.encuentra.core.domain.repository.PhotoFiles
 import bo.edu.ucb.encuentra.core.domain.repository.PhotoRedactor
 
-import bo.edu.ucb.encuentra.core.presentation.platformFileSystem
+import bo.edu.ucb.encuentra.core.data.photos.platformFileSystem
 
 import bo.edu.ucb.encuentra.core.data.sync.PendingStore
 import bo.edu.ucb.encuentra.core.data.sync.RoomPendingQueue
@@ -52,7 +50,6 @@ import bo.edu.ucb.encuentra.core.data.remote.dto.PublicFoundItemDto
 
 import bo.edu.ucb.encuentra.core.data.sync.LocalTable
 import bo.edu.ucb.encuentra.core.domain.repository.RemoteSync
-import bo.edu.ucb.encuentra.core.data.remote.FirestoreUserStore
 import bo.edu.ucb.encuentra.core.data.RoomNotificationRepository
 import bo.edu.ucb.encuentra.core.data.RoomTransactionRunner
 import bo.edu.ucb.encuentra.core.data.SessionRepositoryImpl
@@ -144,7 +141,6 @@ val coreModule = module {
     }
 
     // Perfil y Ajustes (S07): preferencias en la DataStore de la sesión; el token push lo reemplaza N02.
-    single<PreferencesRepository> { DataStorePreferencesRepository(get()) }
     // N02: token FCM por usuario y tópicos (PushMessaging viene de platformModule).
     single {
         FcmPushTokenRegistry(
@@ -159,8 +155,6 @@ val coreModule = module {
     single<PushTokenRegistry> { get<FcmPushTokenRegistry>() }
 
     // S02: Firebase Auth + users/{uid} en Firestore.
-    single<RemoteAuth> { FirebaseRemoteAuth() }
-    single<RemoteUserStore> { FirestoreUserStore() }
 
     // L06: reportes y objetos encontrados offline-first (Room + listeners de Firestore).
     // L06b: reclamos, coincidencias, auditoría y respuestas esperadas (staff).
@@ -229,7 +223,6 @@ val coreModule = module {
     singleOf(::GetContactPhoneUseCase)
 
     // Fotos del objeto que se está registrando (H01 → H03).
-    singleOf(::CapturedPhotosStore)
 
     // Reloj y zona horaria inyectables: los tests usan un reloj fijo.
     single<Clock> { Clock.System }

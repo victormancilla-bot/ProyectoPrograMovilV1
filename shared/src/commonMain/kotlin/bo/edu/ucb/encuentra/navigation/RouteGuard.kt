@@ -44,8 +44,7 @@ object RouteGuard {
         NavRoute.FoundCatalog,
         NavRoute.HowItWorks,
         NavRoute.MatchList,
-        is NavRoute.MatchDetail,
-        is NavRoute.Verify -> Access.STUDENT
+        is NavRoute.MatchDetail -> Access.STUDENT
 
         NavRoute.Dashboard,
         NavRoute.FoundCapture,

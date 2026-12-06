@@ -42,6 +42,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.days
+import bo.edu.ucb.encuentra.feature.delivery.data.ClaimDeliveryRepository
 
 /** Un registro completo: qué pasó, QUIÉN lo hizo y SOBRE QUÉ (lo que se necesita ante un reclamo falso). */
 private data class Entry(val action: AuditAction, val actorId: String, val targetId: String)
@@ -73,7 +74,7 @@ class AuditTrailTest {
         val store = SeedClaimStore()
         val change = ChangeClaimStatusUseCase(store, ItemsOf(store), trail, Direct, user, FixedClock)
         val create = CreateClaimUseCase(store, ItemsOf(store), trail, Direct, FixedClock)
-        val schedule = ScheduleDeliveryUseCase(store, ItemsOf(store), trail, Direct, user, FixedClock, BoliviaTime, DeliveryNotifier())
+        val schedule = ScheduleDeliveryUseCase(ClaimDeliveryRepository(store, ItemsOf(store)), trail, Direct, user, FixedClock, BoliviaTime, DeliveryNotifier())
 
         val claim = store.claim(create.requestClaim(ItemId("m-llavero"), mateo.id))
         SubmitClaimAnswersUseCase(change)(claim.id, listOf("Un colgante de la UCB")).getOrThrow()

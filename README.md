@@ -723,6 +723,26 @@ Room exporta el esquema de cada versión en `shared/schemas/bo.edu.ucb.encuentra
 
 No necesita secretos: sin `google-services.json` ni `local.properties` la app compila igual (Firebase, Maps y Sentry quedan apagados).
 
+## Reglas de arquitectura (Clean Architecture)
+
+Cada feature (`shared/.../feature/<x>/`) tiene sus **3 capas** más su módulo de Koin:
+
+```
+presentation  ──▶  domain  ◀──  data          di/ y App.kt arman todo (pueden ver todas las capas)
+(screen, ViewModel)   (modelos, casos de uso,     (Room, Firestore, DataStore,
+                       interfaces de repositorio)   implementaciones de repositorio)
+```
+
+| Regla | Qué se revisa |
+|---|---|
+| Toda feature tiene `data/`, `domain/` y `presentation/` con código | ninguna capa vacía |
+| `domain` no depende de nada más | sin imports de `data`, `presentation`, `di`, Android, Compose, Koin, Ktor ni Firebase |
+| `data` no conoce la UI | sin imports de `presentation` ni Compose |
+| `presentation` no conoce los datos | habla con casos de uso del dominio, nunca con `data` |
+| Los ViewModels están en `presentation` | — |
+
+`LayeredArchitectureTest` (androidHostTest) revisa estas reglas en cada build: si alguien rompe una, el test dice el archivo y el import. Las piezas compartidas (sesión, Room, sincronización) viven en `core/` con las mismas capas.
+
 ## Tests y calidad
 
 ```bash

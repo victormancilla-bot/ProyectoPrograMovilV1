@@ -1,4 +1,4 @@
-package bo.edu.ucb.encuentra.feature.designsystem.presentation.screen
+package bo.edu.ucb.encuentra.core.presentation.designsystem
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

@@ -32,6 +32,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import bo.edu.ucb.encuentra.feature.foundcapture.data.InMemoryCapturedPhotosStore
 
 /** Analizador de prueba: devuelve las etiquetas y el color (un píxel repetido) que se le den. */
 private class FakeAnalyzer(private val labels: List<ImageLabel>, private val argb: Int? = 0xFF2563EB.toInt()) : ImageAnalyzer {
@@ -103,7 +104,7 @@ class AttributeExtractionTest {
             validate, repository, FakeMatchingTrigger(), GetCurrentUserUseCase(FakeSession(demoUser(Role.STAFF))), FixedClock,
             GetAppConfigUseCase(FixedAppConfig())
         )
-        val photos = CapturedPhotosStore().apply { add("file:///data/found_photos/1.jpg") }
+        val photos = InMemoryCapturedPhotosStore().apply { add("file:///data/found_photos/1.jpg") }
         val suggest = SuggestAttributesUseCase(FakeAnalyzer(listOf(ImageLabel("Calculator", 0.87f))), FixedAppConfig())
         val vm = FoundFormViewModel(validate, register, FixedClock, BoliviaTime, photos, suggest)
         advanceUntilIdle()
