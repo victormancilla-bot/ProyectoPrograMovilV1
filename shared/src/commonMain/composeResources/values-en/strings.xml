@@ -795,4 +795,12 @@
     <string name="mes_corto_nov">Nov</string>
     <string name="mes_diciembre">December</string>
     <string name="mes_corto_dic">Dec</string>
+    <string name="feriados_titulo">Days without service</string>
+    <string name="feriados_subtitulo">Lost and Found is closed on national holidays.</string>
+    <string name="feriados_cargando">Loading holidays...</string>
+    <string name="feriados_error">Holidays could not be loaded (no connection).</string>
+    <string name="feriados_vacio">No upcoming holidays.</string>
+    <string name="feriados_fuente">Source: Nager.Date public API</string>
+    <string name="feriado_aviso_entrega">%1$s is a holiday (%2$s): Lost and Found is closed. Pick another day.</string>
+    <string name="paso_n">STEP %1$s</string>
 </resources>

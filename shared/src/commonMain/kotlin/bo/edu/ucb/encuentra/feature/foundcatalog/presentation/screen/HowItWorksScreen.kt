@@ -46,6 +46,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.jetbrains.compose.resources.stringResource
 import bo.edu.ucb.encuentra.resources.*
 import bo.edu.ucb.encuentra.core.presentation.tr
+import bo.edu.ucb.encuentra.feature.holidays.presentation.screen.UpcomingHolidaysCard
 
 /** Un ícono por paso (mismo orden que GetHowItWorksUseCase). */
 private val STEP_ICONS: List<ImageVector> = listOf(
@@ -90,6 +91,8 @@ fun HowItWorksScreen(
                     verticalArrangement = Arrangement.spacedBy(spacing.itemGap)
                 ) {
                     state.steps.forEachIndexed { index, step -> StepCard(index + 1, step, STEP_ICONS.getOrElse(index) { STEP_ICONS.last() }) }
+                    // Ktor REST: días en que Objetos Perdidos no atiende (feriados nacionales).
+                    UpcomingHolidaysCard()
                 }
             }
 
@@ -120,7 +123,7 @@ private fun StepCard(number: Int, step: HowItWorksStep, icon: ImageVector) {
                 Icon(icon, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(22.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.small)) {
-                AppLabel("PASO $number", color = colors.tertiary)
+                AppLabel(stringResource(Res.string.paso_n, number), color = colors.tertiary)
                 AppTitle(step.title.tr())
                 AppBody(step.body.tr())
             }

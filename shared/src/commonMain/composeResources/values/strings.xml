@@ -795,4 +795,12 @@
     <string name="mes_corto_nov">nov</string>
     <string name="mes_diciembre">diciembre</string>
     <string name="mes_corto_dic">dic</string>
+    <string name="feriados_titulo">Días sin atención</string>
+    <string name="feriados_subtitulo">Objetos Perdidos cierra en los feriados nacionales.</string>
+    <string name="feriados_cargando">Cargando feriados...</string>
+    <string name="feriados_error">No se pudieron cargar los feriados (sin conexión).</string>
+    <string name="feriados_vacio">No hay feriados próximos.</string>
+    <string name="feriados_fuente">Fuente: API pública Nager.Date</string>
+    <string name="feriado_aviso_entrega">El %1$s es feriado (%2$s): Objetos Perdidos está cerrado. Elige otro día.</string>
+    <string name="paso_n">PASO %1$s</string>
 </resources>
