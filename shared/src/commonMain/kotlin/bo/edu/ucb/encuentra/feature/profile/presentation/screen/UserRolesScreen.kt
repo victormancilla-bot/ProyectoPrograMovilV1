@@ -60,6 +60,7 @@ import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import kotlinx.coroutines.delay
 import org.koin.compose.viewmodel.koinViewModel
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /** S03 · Roles y permisos (solo ADMIN): asignar staff por correo y quitarlo. No hay mockup en Figma: usa el DS. */
 @Composable
@@ -94,7 +95,7 @@ private fun UserRolesContent(state: UserRolesState, onEvent: (UserRolesEvent) ->
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     state.loading -> LoadingState(message = stringResource(Res.string.cargando_cuentas))
-                    state.error != null -> ErrorState(message = state.error, onRetry = null)
+                    state.error != null -> ErrorState(message = state.error.tr(), onRetry = null)
                     else -> UserRolesBody(state, onEvent)
                 }
             }
@@ -106,8 +107,8 @@ private fun UserRolesContent(state: UserRolesState, onEvent: (UserRolesEvent) ->
             title = { AppTitle(stringResource(Res.string.quitar_staff)) },
             text = {
                 AppBody(
-                    "${pending.user.fullName} pasará a ${pending.newRole.label} y ya no verá el Panel, el Inventario " +
-                        "ni los Reclamos. Se registra en la auditoría."
+                    stringResource(Res.string.pasara_a_y_ya_no_vera, pending.user.fullName, pending.newRole.label.tr()) + " " +
+                        stringResource(Res.string.ni_los_reclamos_se_registra_en)
                 )
             },
             confirmButton = {
@@ -137,11 +138,12 @@ private fun UserRolesBody(state: UserRolesState, onEvent: (UserRolesEvent) -> Un
             AppOverline(stringResource(Res.string.cuentas), modifier = Modifier.padding(top = spacing.medium))
         }
         item {
+            val labels = RoleFilter.entries.associateWith { filterLabel(it, state) }
             AppChipGroup(
                 options = RoleFilter.entries.map { filterLabel(it, state) },
                 selected = filterLabel(state.filter, state),
                 onSelect = { label ->
-                    RoleFilter.entries.firstOrNull { filterLabel(it, state) == label }
+                    RoleFilter.entries.firstOrNull { labels[it] == label }
                         ?.let { onEvent(UserRolesEvent.OnFilterChanged(it)) }
                 }
             )
@@ -153,8 +155,9 @@ private fun UserRolesBody(state: UserRolesState, onEvent: (UserRolesEvent) -> Un
     }
 }
 
+@Composable
 private fun filterLabel(filter: RoleFilter, state: UserRolesState): String =
-    filter.role?.let { "${filter.label} (${state.countOf(it)})" } ?: "${filter.label} (${state.users.size})"
+    filter.role?.let { "${filter.label.tr()} (${state.countOf(it)})" } ?: "${filter.label.tr()} (${state.users.size})"
 
 @Composable
 private fun AssignStaffCard(state: UserRolesState, onEvent: (UserRolesEvent) -> Unit) {
@@ -196,11 +199,11 @@ private fun UserRow(user: UserModel, state: UserRolesState, onEvent: (UserRolesE
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
                 Initials(user)
                 Column(Modifier.weight(1f)) {
-                    AppTitle(if (isMe) "${user.fullName} (tú)" else user.fullName)
+                    AppTitle(if (isMe) stringResource(Res.string.tu, user.fullName) else user.fullName)
                     AppLabel(user.email.value, color = colors.onSurfaceVariant)
                     user.faculty?.let { AppLabel(it, color = colors.onSurfaceVariant) }
                 }
-                StatusChip(text = user.role.label, tone = user.role.tone())
+                StatusChip(text = user.role.label.tr(), tone = user.role.tone())
             }
             when {
                 state.canRemoveStaff(user) -> SecondaryButton(
@@ -217,7 +220,7 @@ private fun UserRow(user: UserModel, state: UserRolesState, onEvent: (UserRolesE
                     modifier = Modifier.fillMaxWidth()
                 )
                 isMe || user.role == Role.ADMIN -> AppLabel(
-                    if (isMe) "No puedes cambiar tu propio rol." else "Las cuentas de administrador no se cambian aquí.",
+                    if (isMe) stringResource(Res.string.no_puedes_cambiar_tu_propio_rol) else stringResource(Res.string.las_cuentas_de_administrador_no_se),
                     color = colors.onSurfaceVariant
                 )
             }

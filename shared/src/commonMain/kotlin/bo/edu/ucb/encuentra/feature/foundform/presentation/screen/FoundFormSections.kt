@@ -58,6 +58,7 @@ import edu.ucb.ds.components.selection.DefaultItemColors
 import edu.ucb.ds.components.textfields.AppTextField
 import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 private enum class DetectedEditor { CATEGORY, COLOR }
 
@@ -79,13 +80,13 @@ internal fun DetectedDataCard(state: FoundFormState, onEvent: (FoundFormEvent) -
         ) {
             AppOverline(stringResource(Res.string.datos_detectados), color = UcbEncuentraTheme.colors.onSurface)
             if (draft.suggestedByAi && draft.aiCorrected) {
-                StatusChip("Corregido por el staff", StatusTone.Neutral)
+                StatusChip(stringResource(Res.string.corregido_por_el_staff), StatusTone.Neutral)
             } else if (draft.suggestedByAi) {
                 val confidence = draft.aiSuggestion?.confidence?.takeIf { it > 0f }?.let { " · ${(it * 100).toInt()} %" }.orEmpty()
-                StatusChip("Sugerido por IA$confidence", StatusTone.Warning)
+                StatusChip(stringResource(Res.string.sugerido_por_ia, confidence), StatusTone.Warning)
 
             } else {
-                StatusChip("Ingreso manual", StatusTone.Neutral)
+                StatusChip(stringResource(Res.string.ingreso_manual), StatusTone.Neutral)
             }
         }
 
@@ -93,9 +94,9 @@ internal fun DetectedDataCard(state: FoundFormState, onEvent: (FoundFormEvent) -
         DetectedRow(
             label = stringResource(Res.string.categoria),
             value = when {
-                category == null -> "Elegir categoría"
-                draft.subcategory == null -> category.label
-                else -> "${category.label} / ${draft.subcategory.label}"
+                category == null -> stringResource(Res.string.elegir_categoria)
+                draft.subcategory == null -> category.label.tr()
+                else -> "${category.label.tr()} / ${draft.subcategory.label.tr()}"
             },
             icon = category?.icon() ?: Icons.Filled.Category,
             expanded = editing == DetectedEditor.CATEGORY,
@@ -103,19 +104,19 @@ internal fun DetectedDataCard(state: FoundFormState, onEvent: (FoundFormEvent) -
         )
         if (editing == DetectedEditor.CATEGORY) {
             AppChipGroup(
-                options = Category.entries.map { it.label },
+                options = Category.entries.map { it.label.tr() },
                 selected = category?.label.orEmpty(),
                 onSelect = { label ->
-                    Category.entries.firstOrNull { it.label == label }?.let { onEvent(FoundFormEvent.OnCategorySelected(it)) }
+                    Category.entries.firstOrNull { it.label.tr() == label }?.let { onEvent(FoundFormEvent.OnCategorySelected(it)) }
                 }
             )
             if (category != null) {
-                AppOverline("¿Qué tipo de ${category.label.lowercase()}?")
+                AppOverline(stringResource(Res.string.que_tipo_de, category.label.tr().lowercase()))
                 AppChipGroup(
-                    options = category.subcategories.map { it.label },
+                    options = category.subcategories.map { it.label.tr() },
                     selected = draft.subcategory?.label.orEmpty(),
                     onSelect = { label ->
-                        category.subcategories.firstOrNull { it.label == label }?.let {
+                        category.subcategories.firstOrNull { it.label.tr() == label }?.let {
                             onEvent(FoundFormEvent.OnSubcategorySelected(it))
                             editing = null
                         }
@@ -128,7 +129,7 @@ internal fun DetectedDataCard(state: FoundFormState, onEvent: (FoundFormEvent) -
         val swatch = swatchFor(draft.color)
         DetectedRow(
             label = stringResource(Res.string.color_predominante),
-            value = draft.color ?: "Elegir color",
+            value = draft.color ?: stringResource(Res.string.elegir_color),
             icon = Icons.Filled.Palette,
             iconBackground = swatch?.color,
             expanded = editing == DetectedEditor.COLOR,
@@ -186,7 +187,7 @@ private fun DetectedRow(
         }
         Icon(
             if (expanded) DsIcons.ChevronDown else DsIcons.ChevronRight,
-            contentDescription = if (expanded) "Cerrar" else "Editar $label",
+            contentDescription = if (expanded) stringResource(Res.string.cerrar) else stringResource(Res.string.editar, label),
             tint = colors.onSurfaceVariant
         )
     }
@@ -238,8 +239,8 @@ internal fun ControlQuestions(state: FoundFormState, onEvent: (FoundFormEvent) -
     Column(verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.medium)) {
         AppOverline(stringResource(Res.string.preguntas_de_control), color = UcbEncuentraTheme.colors.onSurface)
         AppBody(
-            stringResource(Res.string.algo_que_solo_el_dueno_sabria) +
-                "comparará su respuesta con la que escribas aquí. La respuesta esperada solo la ve el staff."
+            stringResource(Res.string.algo_que_solo_el_dueno_sabria) + " " +
+                stringResource(Res.string.comparara_su_respuesta_con_la_que)
         )
         questions.forEachIndexed { index, question ->
             Column(verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.small)) {
@@ -252,7 +253,7 @@ internal fun ControlQuestions(state: FoundFormState, onEvent: (FoundFormEvent) -
                     )
                     if (questions.size > 1) {
                         IconButton(onClick = { onEvent(FoundFormEvent.OnRemoveQuestion(index)) }) {
-                            Icon(Icons.Filled.Close, contentDescription = "Quitar pregunta ${index + 1}")
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(Res.string.quitar_pregunta, index + 1))
                         }
                     }
                 }
@@ -287,11 +288,12 @@ internal fun ControlQuestions(state: FoundFormState, onEvent: (FoundFormEvent) -
 
 @Composable
 internal fun FieldError(message: String?) {
-    if (message != null) AppLabel(message, color = UcbEncuentraTheme.colors.error)
+    if (message != null) AppLabel(message.tr(), color = UcbEncuentraTheme.colors.error)
 }
 
-private val QUESTION_EXAMPLES = listOf(
-    "Ej. ¿Qué fondo de pantalla tiene?",
-    "Ej. ¿Qué hay escrito en la funda?",
-    "Ej. ¿Qué otro objeto estaba junto?"
+private val QUESTION_EXAMPLES: List<String>
+    @Composable get() = listOf(
+    stringResource(Res.string.ej_que_fondo_de_pantalla_tiene),
+    stringResource(Res.string.ej_que_hay_escrito_en_la),
+    stringResource(Res.string.ej_que_otro_objeto_estaba_junto)
 )

@@ -50,6 +50,7 @@ import edu.ucb.ds.components.states.LoadingState
 import edu.ucb.ds.components.surfaces.AppSurface
 import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /** Detalle de un reporte (L05): sus datos, sus coincidencias con su % y "Cerrar reporte" si sigue buscando. */
 @Composable
@@ -80,7 +81,7 @@ internal fun ReportDetailContent(state: MyReportsState, onEvent: (MyReportsEvent
                     ReportMatches(detail, onEvent)
                     if (state.canClose) {
                         SecondaryButton(
-                            text = if (state.closing) "Cerrando..." else "Cerrar reporte",
+                            text = if (state.closing) stringResource(Res.string.cerrando) else stringResource(Res.string.cerrar_reporte),
                             onClick = { onEvent(MyReportsEvent.OnCloseReportClicked) },
                             enabled = !state.closing,
                             color = UcbEncuentraTheme.colors.error,
@@ -102,7 +103,7 @@ private fun ReportSummary(detail: ReportDetail) {
     AppCard {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.small)) {
-                AppOverline("${report.category.label} / ${report.subcategory.label}")
+                AppOverline("${report.category.label.tr()} / ${report.subcategory.label.tr()}")
                 AppTitle(report.title)
             }
             report.status.statusChip()?.invoke()
@@ -110,16 +111,16 @@ private fun ReportSummary(detail: ReportDetail) {
         DetailRow(
             icon = Icons.Filled.Palette,
             label = stringResource(Res.string.color_y_marca),
-            value = listOfNotNull(report.color, report.brand).joinToString(" · ").ifEmpty { "Sin datos" }
+            value = listOfNotNull(report.color, report.brand).joinToString(" · ").ifEmpty { stringResource(Res.string.sin_datos) }
         )
-        if (report.description.isNotBlank()) DetailRow(Icons.Filled.Description, "Características", report.description)
+        if (report.description.isNotBlank()) DetailRow(Icons.Filled.Description, stringResource(Res.string.caracteristicas), report.description)
         DetailRow(
             icon = DsIcons.Calendar,
             label = stringResource(Res.string.cuando),
             value = formatDateRange(report.lostFrom.toLocalDate(), report.lostTo.toLocalDate())
         )
-        DetailRow(DsIcons.Location, "Dónde", report.locationText)
-        report.contactPhone?.let { DetailRow(Icons.Filled.Phone, "Teléfono de contacto", it) }
+        DetailRow(DsIcons.Location, stringResource(Res.string.donde), report.locationText)
+        report.contactPhone?.let { DetailRow(Icons.Filled.Phone, stringResource(Res.string.telefono_de_contacto), it) }
         report.photoUrl?.let { url ->
             AsyncImage(
                 model = url,
@@ -128,7 +129,7 @@ private fun ReportSummary(detail: ReportDetail) {
                 modifier = Modifier.fillMaxWidth().height(160.dp).clip(UcbEncuentraTheme.shapes.medium)
             )
         }
-        AppLabel("Reportado el ${report.createdAt.toLocalDate().formatShort()}")
+        AppLabel(stringResource(Res.string.reportado_el, report.createdAt.toLocalDate().formatShort()))
     }
 }
 
@@ -147,16 +148,16 @@ private fun DetailRow(icon: ImageVector, label: String, value: String) {
 private fun ReportMatches(detail: ReportDetail, onEvent: (MyReportsEvent) -> Unit) {
     val matches = detail.matches
     Column(verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.large)) {
-        AppOverline("Coincidencias (${matches.size})", color = UcbEncuentraTheme.colors.onSurface)
+        AppOverline(stringResource(Res.string.coincidencias, matches.size), color = UcbEncuentraTheme.colors.onSurface)
         if (matches.isEmpty()) {
             AppBody(stringResource(Res.string.todavia_no_hay_objetos_parecidos_te))
         }
         matches.forEachIndexed { index, match ->
             ItemCard(
-                category = "#${index + 1} · ${match.itemCategory.label}",
+                category = "#${index + 1} · ${match.itemCategory.label.tr()}",
                 title = match.itemTitle,
-                date = "Encontrado: ${match.foundAt.toLocalDate().formatShort()}" +
-                    if (match.status == MatchStatus.CONFIRMADO) " · Confirmado" else "",
+                date = stringResource(Res.string.encontrado_2, match.foundAt.toLocalDate().formatShort()) +
+                    if (match.status == MatchStatus.CONFIRMADO) " " + stringResource(Res.string.confirmado) else "",
                 score = match.score,
                 variant = AppCardVariant.Filled,
                 onClick = { onEvent(MyReportsEvent.OnMatchClicked(match.matchId)) }
@@ -185,7 +186,7 @@ private fun CloseReportDialog(onEvent: (MyReportsEvent) -> Unit) {
                 CloseReason.entries.forEach { reason ->
                     Box(Modifier.fillMaxWidth()) {
                         TextButton(onClick = { onEvent(MyReportsEvent.OnConfirmClose(reason)) }) {
-                            AppLabel(reason.label, color = if (reason == CloseReason.FOUND_IT) colors.success else colors.error)
+                            AppLabel(reason.label.tr(), color = if (reason == CloseReason.FOUND_IT) colors.success else colors.error)
                         }
                     }
                 }

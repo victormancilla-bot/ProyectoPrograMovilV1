@@ -56,6 +56,8 @@ import bo.edu.ucb.encuentra.feature.profile.presentation.screen.UserRolesScreen
 import bo.edu.ucb.encuentra.feature.reportwizard.presentation.screen.ReportWizardScreen
 import bo.edu.ucb.encuentra.feature.verify.presentation.screen.VerifyScreen
 import org.koin.compose.koinInject
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.*
 
 /**
  * Navegación de la app (F05): todas las rutas pasan por [RouteGuard] y la barra inferior depende del rol.

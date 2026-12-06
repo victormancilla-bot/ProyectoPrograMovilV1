@@ -30,6 +30,7 @@ import edu.ucb.ds.components.surfaces.AppSurface
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import bo.edu.ucb.encuentra.core.presentation.LoadTranslations
 
 @Composable
 fun App(
@@ -67,6 +68,7 @@ fun App(
     // F09: idioma elegido en el Perfil (S07); key() recompone todo al cambiarlo.
     CompositionLocalProvider(LocalAppLocale provides devicePrefs.language.tag) {
         key(devicePrefs.language) {
+            LoadTranslations(devicePrefs.language)
             AppContent(darkTheme, config.maintenanceMode, config.supportContact, retrying, ready) {
                 scope.launch {
                     retrying = true

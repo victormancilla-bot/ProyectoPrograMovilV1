@@ -17,6 +17,8 @@ import edu.ucb.ds.components.label.AppLabel
 import edu.ucb.ds.components.surfaces.AppSurface
 import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.*
 
 /** Pantalla temporal de F01 (con el header del Design System). Cada dueño la reemplaza por su pantalla real. */
 @Composable
@@ -26,7 +28,7 @@ fun FeatureStub(
     card: String,
     detail: String? = null,
     actions: @Composable ColumnScope.() -> Unit = {},
-    backLabel: String = "Volver",
+    backLabel: String = stringResource(Res.string.volver),
     onNavigateBack: () -> Unit
 ) {
     AppSurface(Modifier.fillMaxSize()) {

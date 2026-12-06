@@ -62,6 +62,7 @@ import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /**
  * D02 · Estadísticas (staff). Sin mockup en el PDF: cifras destacadas con StatCard y un gráfico de barras simple
@@ -86,18 +87,18 @@ fun MetricsScreen(
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             CurvedHeader(
-                title = "Estadísticas",
-                subtitle = "Objetos encontrados y su destino",
+                title = stringResource(Res.string.estadisticas),
+                subtitle = stringResource(Res.string.objetos_encontrados_y_su_destino),
                 navigationIcon = DsIcons.ArrowBack,
-                navigationContentDescription = "Volver",
+                navigationContentDescription = stringResource(Res.string.volver),
                 onNavigationClick = { viewModel.handleEvent(MetricsEvent.OnBack) },
                 // D03: exportar inventario o auditoría a CSV.
-                actions = { HeaderAction(Icons.Outlined.FileDownload, "Exportar a CSV", onClick = onOpenExport) }
+                actions = { HeaderAction(Icons.Outlined.FileDownload, stringResource(Res.string.exportar_a_csv), onClick = onOpenExport) }
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
-                    state.loading -> LoadingState(message = "Calculando estadísticas...")
-                    state.error != null -> ErrorState(message = state.error!!)
+                    state.loading -> LoadingState(message = stringResource(Res.string.calculando_estadisticas))
+                    state.error != null -> ErrorState(message = state.error!!.tr())
                     else -> MetricsBody(state, viewModel::handleEvent)
                 }
             }
@@ -135,21 +136,21 @@ private fun PeriodFilter(state: MetricsState, onEvent: (MetricsEvent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
         AppOverline(stringResource(Res.string.encontrados_en))
         AppChipGroup(
-            options = MetricsPeriod.entries.map { it.label },
-            selected = state.period.label,
-            onSelect = { label -> MetricsPeriod.entries.firstOrNull { it.label == label }?.let { onEvent(MetricsEvent.OnPeriodSelected(it)) } }
+            options = MetricsPeriod.entries.map { it.label.tr() },
+            selected = state.period.label.tr(),
+            onSelect = { label -> MetricsPeriod.entries.firstOrNull { it.label.tr() == label }?.let { onEvent(MetricsEvent.OnPeriodSelected(it)) } }
         )
         if (state.period == MetricsPeriod.PERSONALIZADO) {
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
                 ClickableField(
-                    value = state.custom.from?.formatShort() ?: "Elegir",
+                    value = state.custom.from?.formatShort() ?: stringResource(Res.string.elegir),
                     label = stringResource(Res.string.desde),
                     onClick = { picking = "from" },
                     icon = Icons.Outlined.CalendarMonth,
                     modifier = Modifier.weight(1f)
                 )
                 ClickableField(
-                    value = state.custom.to?.formatShort() ?: "Elegir",
+                    value = state.custom.to?.formatShort() ?: stringResource(Res.string.elegir),
                     label = stringResource(Res.string.hasta),
                     onClick = { picking = "to" },
                     icon = Icons.Outlined.CalendarMonth,
@@ -159,7 +160,7 @@ private fun PeriodFilter(state: MetricsState, onEvent: (MetricsEvent) -> Unit) {
         } else {
             val range = state.range
             AppLabel(
-                if (range.from == null) "Todos los registros" else "Del ${range.from.formatShort()} al ${range.to?.formatShort()}",
+                if (range.from == null) stringResource(Res.string.todos_los_registros) else stringResource(Res.string.del_al, range.from.formatShort(), range.to?.formatShort().orEmpty()),
                 color = UcbEncuentraTheme.colors.onSurfaceVariant
             )
         }
@@ -181,17 +182,17 @@ private fun Headline(metrics: Metrics) {
             )
             StatCard(
                 value = metrics.recoveryPercent?.let { "$it %" } ?: "—",
-                label = "Volvieron a su dueño (${metrics.returned})", icon = Icons.Outlined.TaskAlt,
+                label = stringResource(Res.string.volvieron_a_su_dueno, metrics.returned), icon = Icons.Outlined.TaskAlt,
                 valueColor = UcbEncuentraTheme.colors.success, modifier = Modifier.weight(1f)
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
             StatCard(
-                value = days(metrics.avgDaysToReturn), label = stringResource(Res.string.promedio_hasta_la_entrega), icon = Icons.Outlined.Timelapse,
+                value = days(metrics.avgDaysToReturn).tr(), label = stringResource(Res.string.promedio_hasta_la_entrega), icon = Icons.Outlined.Timelapse,
                 modifier = Modifier.weight(1f)
             )
             StatCard(
-                value = days(metrics.avgRetentionDays), label = stringResource(Res.string.retencion_promedio_salidos), icon = Icons.Outlined.Schedule,
+                value = days(metrics.avgRetentionDays).tr(), label = stringResource(Res.string.retencion_promedio_salidos), icon = Icons.Outlined.Schedule,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -208,14 +209,15 @@ private fun CategoryChart(rows: List<CategoryRecovery>) {
             AppTitle(stringResource(Res.string.recuperacion_por_categoria))
             AppLabel(stringResource(Res.string.porcentaje_de_objetos_encontrados_que_volvieron), color = colors.onSurfaceVariant)
             rows.forEach { row ->
+                val rowDescription = stringResource(Res.string.por_ciento_de_devueltos, row.category.label.tr(), row.percent, row.returned, row.found)
                 Column(
                     Modifier.semantics {
-                        contentDescription = "${row.category.label}: ${row.percent} por ciento, ${row.returned} de ${row.found} devueltos"
+                        contentDescription = rowDescription
                     },
                     verticalArrangement = Arrangement.spacedBy(spacing.small)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        AppBody(row.category.label, color = colors.onSurface, modifier = Modifier.weight(1f))
+                        AppBody(row.category.label.tr(), color = colors.onSurface, modifier = Modifier.weight(1f))
                         AppLabel("${row.percent} %", color = colors.onSurface)
                     }
                     // Pista recesiva + barra en el color primario; el ancho es el porcentaje.
@@ -224,7 +226,7 @@ private fun CategoryChart(rows: List<CategoryRecovery>) {
                             Box(Modifier.fillMaxWidth(row.rate.toFloat()).height(BAR_HEIGHT).background(colors.primary, BAR_SHAPE))
                         }
                     }
-                    AppLabel("${row.returned} de ${row.found} devueltos", color = colors.onSurfaceVariant)
+                    AppLabel(stringResource(Res.string.de_devueltos, row.returned, row.found), color = colors.onSurfaceVariant)
                 }
             }
         }
@@ -239,10 +241,10 @@ private fun Destinations(metrics: Metrics) {
         Column(Modifier.padding(spacing.large), verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
             AppTitle(stringResource(Res.string.destino_de_los_objetos))
             listOf(
-                "Devueltos a su dueño" to metrics.returned,
-                "Donados" to metrics.donated,
-                "Descartados" to metrics.discarded,
-                "Siguen en custodia" to metrics.inCustody
+                stringResource(Res.string.devueltos_a_su_dueno) to metrics.returned,
+                stringResource(Res.string.donados) to metrics.donated,
+                stringResource(Res.string.descartados) to metrics.discarded,
+                stringResource(Res.string.siguen_en_custodia) to metrics.inCustody
             ).forEach { (label, count) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     AppBody(label, color = colors.onSurface, modifier = Modifier.weight(1f))
@@ -250,17 +252,18 @@ private fun Destinations(metrics: Metrics) {
                 }
             }
             metrics.avgDaysInCustodyNow?.let {
-                AppLabel("Los que siguen en custodia llevan en promedio ${days(it)}.", color = colors.onSurfaceVariant)
+                AppLabel(stringResource(Res.string.los_que_siguen_en_custodia_llevan, days(it).tr()), color = colors.onSurfaceVariant)
             }
         }
     }
 }
 
 /** "3,5 días" (un decimal por debajo de 10; entero desde 10) o "—" si no hay datos. */
+// i18n: devuelve el texto en español (lo prueban los tests); la pantalla lo traduce con tr().
 internal fun days(value: Double?): String {
-    if (value == null) return "—"
-    val text = if (value < 10) ((value * 10).roundToInt() / 10.0).toString().replace('.', ',').removeSuffix(",0") else value.roundToInt().toString()
-    return if (text == "1") "1 día" else "$text días"
+    if (value == null) return "—"  // i18n: tr
+    val text = if (value < 10) ((value * 10).roundToInt() / 10.0).toString().replace('.', ',').removeSuffix(",0") else value.roundToInt().toString()  // i18n: tr
+    return if (text == "1") "1 día" else "$text días"  // i18n: tr
 }
 
 private val BAR_HEIGHT = 12.dp

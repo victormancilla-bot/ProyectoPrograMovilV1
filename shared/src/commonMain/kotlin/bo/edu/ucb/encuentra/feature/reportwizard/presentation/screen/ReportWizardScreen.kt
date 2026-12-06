@@ -80,7 +80,7 @@ private fun ReportWizardContent(state: ReportDraftState, onEvent: (ReportWizardE
             CurvedHeader(
                 title = stringResource(Res.string.reportar_objeto),
                 navigationIcon = DsIcons.ArrowBack,
-                navigationContentDescription = if (state.step == 1) "Cancelar" else "Paso anterior",
+                navigationContentDescription = if (state.step == 1) stringResource(Res.string.cancelar) else stringResource(Res.string.paso_anterior),
                 onNavigationClick = { onEvent(ReportWizardEvent.OnBack) },
                 centerTitle = true,
                 bottomContent = {
@@ -120,7 +120,7 @@ private fun ReportWizardContent(state: ReportDraftState, onEvent: (ReportWizardE
             ) {
                 when {
                     state.isConfirmation -> PrimaryButton(
-                        text = if (state.submitting) "Enviando..." else "Enviar reporte",
+                        text = if (state.submitting) stringResource(Res.string.enviando) else stringResource(Res.string.enviar_reporte),
                         onClick = { onEvent(ReportWizardEvent.OnSubmit) },
                         enabled = !state.submitting,
                         size = AppButtonSize.Large,
@@ -128,7 +128,7 @@ private fun ReportWizardContent(state: ReportDraftState, onEvent: (ReportWizardE
                         modifier = Modifier.fillMaxWidth()
                     )
                     else -> PrimaryButton(
-                        text = if (state.editingFromSummary) "Volver al resumen" else "Siguiente",
+                        text = if (state.editingFromSummary) stringResource(Res.string.volver_al_resumen) else stringResource(Res.string.siguiente),
                         onClick = { onEvent(ReportWizardEvent.OnNext) },
                         enabled = state.canContinue,
                         size = AppButtonSize.Large,

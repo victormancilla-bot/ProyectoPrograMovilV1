@@ -67,6 +67,7 @@ import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import kotlinx.datetime.toLocalDateTime
 import org.koin.compose.viewmodel.koinViewModel
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 private const val ALL = "Todas"
 
@@ -92,16 +93,16 @@ fun AuditScreen(
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             CurvedHeader(
-                title = "Auditoría",
-                subtitle = "Registro inalterable · ${state.entries.size} eventos",
+                title = stringResource(Res.string.auditoria),
+                subtitle = stringResource(Res.string.registro_inalterable_eventos, state.entries.size),
                 navigationIcon = DsIcons.ArrowBack,
-                navigationContentDescription = "Volver",
+                navigationContentDescription = stringResource(Res.string.volver),
                 onNavigationClick = { viewModel.handleEvent(AuditEvent.OnBack) }
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
-                    state.loading -> LoadingState(message = "Cargando auditoría...")
-                    state.error != null -> ErrorState(message = state.error!!)
+                    state.loading -> LoadingState(message = stringResource(Res.string.cargando_auditoria))
+                    state.error != null -> ErrorState(message = state.error!!.tr())
                     else -> AuditList(state, viewModel::handleEvent)
                 }
             }
@@ -125,9 +126,9 @@ private fun AuditList(state: AuditState, onEvent: (AuditEvent) -> Unit) {
             item {
                 EmptyState(
                     title = stringResource(Res.string.sin_eventos),
-                    message = if (state.hasFilters) "No hay eventos con esos filtros." else "Todavía no hay acciones registradas.",
+                    message = if (state.hasFilters) stringResource(Res.string.no_hay_eventos_con_esos_filtros) else stringResource(Res.string.todavia_no_hay_acciones_registradas),
                     icon = Icons.Outlined.History,
-                    actionText = if (state.hasFilters) "Quitar filtros" else null,
+                    actionText = if (state.hasFilters) stringResource(Res.string.quitar_filtros) else null,
                     onAction = { onEvent(AuditEvent.OnClearFilters) }
                 )
             }
@@ -164,12 +165,12 @@ private fun Filters(state: AuditState, onEvent: (AuditEvent) -> Unit) {
         )
         AppOverline(stringResource(Res.string.fecha))
         AppChipGroup(
-            options = AuditPeriod.entries.map { it.label },
-            selected = state.filter.period.label,
-            onSelect = { label -> AuditPeriod.entries.firstOrNull { it.label == label }?.let { onEvent(AuditEvent.OnPeriodSelected(it)) } }
+            options = AuditPeriod.entries.map { it.label.tr() },
+            selected = state.filter.period.label.tr(),
+            onSelect = { label -> AuditPeriod.entries.firstOrNull { it.label.tr() == label }?.let { onEvent(AuditEvent.OnPeriodSelected(it)) } }
         )
         AppLabel(
-            if (state.visible.size == 1) "1 evento" else "${state.visible.size} eventos",
+            if (state.visible.size == 1) stringResource(Res.string.n1_evento) else "${state.visible.size} eventos",
             color = UcbEncuentraTheme.colors.onSurfaceVariant
         )
     }
@@ -191,16 +192,16 @@ private fun AuditRow(entry: AuditEntry, state: AuditState) {
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.small)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    AppTitle(entry.action.label, modifier = Modifier.weight(1f))
+                    AppTitle(entry.action.label.tr(), modifier = Modifier.weight(1f))
                     AppLabel(time, color = colors.onSurfaceVariant)
                 }
                 // "Reclamo #1024 · ..." y "Reporte: ..." ya dicen qué son; el resto lleva el tipo delante.
                 val target = when (entry.targetKind) {
-                    AuditTargetKind.OBJETO, AuditTargetKind.PERSONA -> "${entry.targetKind.label}: ${entry.targetLabel}"
+                    AuditTargetKind.OBJETO, AuditTargetKind.PERSONA -> "${entry.targetKind.label.tr()}: ${entry.targetLabel}"
                     else -> entry.targetLabel
                 }
                 AppLabel(target, color = colors.tertiary)
-                AppBody("Por ${entry.actorName}")
+                AppBody(stringResource(Res.string.por, entry.actorName))
                 if (entry.detail.isNotBlank()) AppLabel(entry.detail, color = colors.onSurfaceVariant)
             }
         }

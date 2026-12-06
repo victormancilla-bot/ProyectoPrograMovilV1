@@ -21,6 +21,7 @@ import edu.ucb.ds.components.label.AppBody
 import edu.ucb.ds.components.label.AppHeading
 import edu.ucb.ds.components.label.AppOverline
 import edu.ucb.ds.theme.UcbEncuentraTheme
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /** Paso 1: grilla de categorías y, al elegir una, sus subcategorías (la confirmación muestra "Electrónica / Laptops"). */
 @Composable
@@ -41,7 +42,7 @@ internal fun CategoryStep(state: ReportDraftState, onEvent: (ReportWizardEvent) 
         }
 
         CategoryGrid(
-            options = Category.entries.map { CategoryOption(it.name, it.label, it.icon()) },
+            options = Category.entries.map { CategoryOption(it.name, it.label.tr(), it.icon()) },
             selectedId = draft.category?.name,
             onSelect = { option -> onEvent(ReportWizardEvent.OnCategorySelected(Category.valueOf(option.id))) }
         )
@@ -49,13 +50,13 @@ internal fun CategoryStep(state: ReportDraftState, onEvent: (ReportWizardEvent) 
         val category = draft.category
         if (category != null) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
-                AppOverline("¿Qué tipo de ${category.label.lowercase()}?")
+                AppOverline(stringResource(Res.string.que_tipo_de, category.label.tr().lowercase()))
                 val subcategories = category.subcategories
                 AppChipGroup(
-                    options = subcategories.map { it.label },
+                    options = subcategories.map { it.label.tr() },
                     selected = draft.subcategory?.label.orEmpty(),
                     onSelect = { label ->
-                        subcategories.firstOrNull { it.label == label }
+                        subcategories.firstOrNull { it.label.tr() == label }
                             ?.let { onEvent(ReportWizardEvent.OnSubcategorySelected(it)) }
                     }
                 )

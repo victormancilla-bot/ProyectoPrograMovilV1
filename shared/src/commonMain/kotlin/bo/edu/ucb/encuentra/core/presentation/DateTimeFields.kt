@@ -127,26 +127,29 @@ fun LocalDate.formatShort() = "$day ${MONTHS[month.number - 1].take(3)} $year"
 fun Instant.toLocalDate(): LocalDate = toLocalDateTime(TimeZone.currentSystemDefault()).date
 
 /** "2 de noviembre de 2026" (resúmenes y detalle). */
-fun LocalDate.formatLong() = "$day de ${MONTHS[month.number - 1]} de $year"
+@Composable
+fun LocalDate.formatLong() = stringResource(Res.string.de_de, day, MONTHS[month.number - 1], year)
 
 /** Rango legible: "2 de noviembre de 2026" si es un día, "30 de octubre al 2 de noviembre de 2026" si son varios. */
+@Composable
 fun formatDateRange(from: LocalDate, to: LocalDate): String = when {
     from == to -> from.formatLong()
-    from.year == to.year -> "${from.day} de ${MONTHS[from.month.number - 1]} al ${to.formatLong()}"
+    from.year == to.year -> stringResource(Res.string.de_al, from.day, MONTHS[from.month.number - 1], to.formatLong())
     else -> "${from.formatLong()} al ${to.formatLong()}"
 }
 
 /** "Hace un momento", "Hace 5 min", "Hace 2 horas", "Hace 3 días" o la fecha corta si pasó más de una semana. */
+// i18n: devuelve el texto en español (lo prueban los tests); la pantalla lo traduce con tr().
 fun formatRelative(then: Instant, now: Instant): String {
     val elapsed = (now - then).coerceAtLeast(kotlin.time.Duration.ZERO)
     val minutes = elapsed.inWholeMinutes
     val hours = elapsed.inWholeHours
     val days = elapsed.inWholeDays
     return when {
-        minutes < 1 -> "Hace un momento"
-        minutes < 60 -> "Hace $minutes min"
-        hours < 24 -> if (hours == 1L) "Hace 1 hora" else "Hace $hours horas"
-        days < 7 -> if (days == 1L) "Hace 1 día" else "Hace $days días"
+        minutes < 1 -> "Hace un momento"  // i18n: tr
+        minutes < 60 -> "Hace $minutes min"  // i18n: tr
+        hours < 24 -> if (hours == 1L) "Hace 1 hora" else "Hace $hours horas"  // i18n: tr
+        days < 7 -> if (days == 1L) "Hace 1 día" else "Hace $days días"  // i18n: tr
         else -> then.toLocalDate().formatShort()
     }
 }

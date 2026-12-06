@@ -88,6 +88,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 private const val NOT_GIVEN = "No indicado"
 
@@ -137,7 +138,7 @@ private fun MatchDetailContent(state: MatchDetailState, onEvent: (MatchDetailEve
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when {
                         state.loading -> LoadingState(message = stringResource(Res.string.cargando_coincidencia))
-                        state.error != null -> ErrorState(message = state.error, onRetry = { onEvent(MatchDetailEvent.OnRetry) })
+                        state.error != null -> ErrorState(message = state.error.tr(), onRetry = { onEvent(MatchDetailEvent.OnRetry) })
                         else -> EmptyState(
                             title = stringResource(Res.string.coincidencia_no_disponible),
                             message = stringResource(Res.string.esta_coincidencia_ya_no_existe_o),
@@ -246,7 +247,7 @@ private fun TitleCard(detail: MatchDetail) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(DsIcons.Calendar, contentDescription = null, tint = UcbEncuentraTheme.colors.onSurfaceVariant, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                AppBody("Encontrado: ${found.date.formatShort()}, ${found.time.formatHm()}")
+                AppBody(stringResource(Res.string.encontrado_3, found.date.formatShort(), found.time.formatHm()))
             }
             if (detail.status == MatchStatus.CONFIRMADO) {
                 AppLabel(stringResource(Res.string.coincidencia_confirmada_por_el_staff), color = UcbEncuentraTheme.colors.success)
@@ -273,16 +274,16 @@ private fun ComparisonCard(detail: MatchDetail) {
     val c = detail.comparison
     val rows = listOf(
         // Etiquetas cortas: en 390 dp de ancho "Marca observada" o "Lugar encontrado" se parten en dos líneas.
-        Row3("Tipo", report.subcategory.label, "Tipo", item.subcategory.label, c.type),
-        Row3("Marca", report.brand ?: NOT_GIVEN, "Marca", item.brand ?: NOT_GIVEN, c.brand),
+        Row3(stringResource(Res.string.tipo), report.subcategory.label.tr(), stringResource(Res.string.tipo), item.subcategory.label.tr(), c.type),
+        Row3(stringResource(Res.string.marca), report.brand ?: NOT_GIVEN, stringResource(Res.string.marca), item.brand ?: NOT_GIVEN, c.brand),
         Row3(
-            "Color", report.color ?: NOT_GIVEN, "Color", item.color ?: NOT_GIVEN, c.color,
+            stringResource(Res.string.color), report.color ?: NOT_GIVEN, stringResource(Res.string.color), item.color ?: NOT_GIVEN, c.color,
             reportedColor = report.color, foundColor = item.color
         ),
-        Row3("Lo perdiste en", report.zone.label, "Se encontró en", item.zone.label, c.zone),
+        Row3(stringResource(Res.string.lo_perdiste_en), report.zone.label.tr(), stringResource(Res.string.se_encontro_en), item.zone.label.tr(), c.zone),
         Row3(
-            "Lo perdiste", formatShortRange(report.lostFrom.toLocalDate(), report.lostTo.toLocalDate()),
-            "Se encontró", item.foundAt.toLocalDate().formatShort(), c.date
+            stringResource(Res.string.lo_perdiste), formatShortRange(report.lostFrom.toLocalDate(), report.lostTo.toLocalDate()),
+            stringResource(Res.string.se_encontro_2), item.foundAt.toLocalDate().formatShort(), c.date
         )
     )
     AppCard(Modifier.fillMaxWidth()) {
@@ -348,8 +349,8 @@ private fun ProtectedInfoNote() {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             AppLabel(stringResource(Res.string.informacion_protegida), color = colors.onSurface)
             AppBody(
-                stringResource(Res.string.para_proteger_al_dueno_la_descripcion) +
-                    "muestran cuando el staff verifica tu reclamo."
+                stringResource(Res.string.para_proteger_al_dueno_la_descripcion) + " " +
+                    stringResource(Res.string.muestran_cuando_el_staff_verifica_tu)
             )
         }
     }
@@ -363,7 +364,7 @@ private fun Actions(detail: MatchDetail, state: MatchDetailState, onEvent: (Matc
         when {
             existing != null -> ClaimProgress(existing, state, onEvent)
             // Recién creado: Room todavía no devolvió el reclamo.
-            state.claimNumber != null -> InfoBox("Reclamo #${state.claimNumber} enviado.")
+            state.claimNumber != null -> InfoBox(stringResource(Res.string.reclamo_enviado, state.claimNumber))
             state.canAct -> {
                 PrimaryButton(
                     text = stringResource(Res.string.esto_es_mio_verificar),
@@ -381,8 +382,8 @@ private fun Actions(detail: MatchDetail, state: MatchDetailState, onEvent: (Matc
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-            detail.status == MatchStatus.CONFIRMADO -> InfoBox("Esta coincidencia ya fue confirmada. Sigue tu reclamo en Mis reportes.")
-            else -> InfoBox("Tu reporte ya no está activo, por eso no puedes reclamar este objeto.")
+            detail.status == MatchStatus.CONFIRMADO -> InfoBox(stringResource(Res.string.esta_coincidencia_ya_fue_confirmada_sigue))
+            else -> InfoBox(stringResource(Res.string.tu_reporte_ya_no_esta_activo))
         }
         state.actionError?.let { AppLabel(it, color = colors.error, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
         Spacer(Modifier.height(UcbEncuentraTheme.spacing.medium))
@@ -395,15 +396,15 @@ private fun ClaimProgress(claim: ExistingClaim, state: MatchDetailState, onEvent
     when (claim.status) {
         ClaimStatus.PENDIENTE -> VerificationForm(claim, state, onEvent)
         ClaimStatus.EN_VERIFICACION -> InfoBox(
-            "Reclamo #${claim.number}: tus respuestas coinciden y el staff está verificando. Te avisaremos cuándo recoger el objeto."
+            stringResource(Res.string.reclamo_tus_respuestas_coinciden_y_el, claim.number)
         )
-        ClaimStatus.APROBADO -> InfoBox("Reclamo #${claim.number} aprobado. Acércate a Objetos Perdidos con tu carnet para recogerlo.")
-        ClaimStatus.ENTREGADO -> InfoBox("Reclamo #${claim.number}: el objeto ya te fue entregado.")
+        ClaimStatus.APROBADO -> InfoBox(stringResource(Res.string.reclamo_aprobado_acercate_a_objetos_perdidos, claim.number))
+        ClaimStatus.ENTREGADO -> InfoBox(stringResource(Res.string.reclamo_el_objeto_ya_te_fue, claim.number))
         ClaimStatus.RECHAZADO -> InfoBox(
             if (claim.blocked) {
-                "Reclamo #${claim.number} bloqueado: se agotaron los ${Claim.MAX_ANSWER_ATTEMPTS} intentos para responder las preguntas."
+                stringResource(Res.string.reclamo_bloqueado_se_agotaron_los_intentos, claim.number, Claim.MAX_ANSWER_ATTEMPTS)
             } else {
-                "Reclamo #${claim.number} rechazado: el staff no pudo confirmar que el objeto sea tuyo."
+                stringResource(Res.string.reclamo_rechazado_el_staff_no_pudo, claim.number)
             }
         )
     }
@@ -419,10 +420,10 @@ private fun VerificationForm(claim: ExistingClaim, state: MatchDetailState, onEv
     val spacing = UcbEncuentraTheme.spacing
     AppCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(spacing.large), verticalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
-            AppOverline("Verifica que es tuyo · Reclamo #${claim.number}", color = colors.primary)
+            AppOverline(stringResource(Res.string.verifica_que_es_tuyo_reclamo, claim.number), color = colors.primary)
             AppBody(
-                stringResource(Res.string.responde_lo_que_solo_el_dueno) +
-                    if (claim.attemptsLeft == 1) "Te queda 1 intento." else "Tienes ${claim.attemptsLeft} intentos."
+                stringResource(Res.string.responde_lo_que_solo_el_dueno) + " " +
+                    if (claim.attemptsLeft == 1) stringResource(Res.string.te_queda_1_intento) else stringResource(Res.string.tienes_intentos, claim.attemptsLeft)
             )
             claim.questions.forEachIndexed { index, question ->
                 AppTextField(

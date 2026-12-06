@@ -12,6 +12,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import bo.edu.ucb.encuentra.core.domain.model.Category
 import edu.ucb.ds.components.selection.DefaultItemColors
 import edu.ucb.ds.components.selection.SwatchOption
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.*
 
 /** Ícono de cada categoría (Figma "Reportar - Categoría"); lo usan el wizard (L02) y el registro de hallazgos (H03). */
 fun Category.icon(): ImageVector = when (this) {

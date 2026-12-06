@@ -14,6 +14,7 @@ import edu.ucb.ds.components.selection.ColorSwatchPicker
 import edu.ucb.ds.components.selection.DefaultItemColors
 import edu.ucb.ds.components.textfields.AppTextArea
 import edu.ucb.ds.components.textfields.AppTextField
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /** Paso 2 (Figma "Reportar - Atributos"): nombre del objeto, color, marca opcional y características. */
 @Composable
@@ -61,5 +62,6 @@ internal fun AttributesStep(state: ReportDraftState, onEvent: (ReportWizardEvent
 }
 
 /** El primer error de [candidates] que el paso tiene ahora, o null. */
+@Composable
 private fun ReportDraftState.visibleError(vararg candidates: ReportFieldError?): String? =
-    candidates.firstOrNull { it != null && it in errors }?.message
+    candidates.firstOrNull { it != null && it in errors }?.message?.tr()

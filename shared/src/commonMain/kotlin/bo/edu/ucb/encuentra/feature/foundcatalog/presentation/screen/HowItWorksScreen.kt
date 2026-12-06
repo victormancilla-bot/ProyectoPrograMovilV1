@@ -43,6 +43,9 @@ import edu.ucb.ds.components.surfaces.AppSurface
 import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import org.koin.compose.viewmodel.koinViewModel
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.*
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /** Un ícono por paso (mismo orden que GetHowItWorksUseCase). */
 private val STEP_ICONS: List<ImageVector> = listOf(
@@ -74,10 +77,10 @@ fun HowItWorksScreen(
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             CurvedHeader(
-                title = "Cómo funciona",
-                subtitle = "De la pérdida a la entrega",
+                title = stringResource(Res.string.como_funciona),
+                subtitle = stringResource(Res.string.de_la_perdida_a_la_entrega),
                 navigationIcon = DsIcons.ArrowBack,
-                navigationContentDescription = "Volver",
+                navigationContentDescription = stringResource(Res.string.volver),
                 onNavigationClick = { viewModel.handleEvent(HowItWorksEvent.OnBack) }
             )
             // Q07: en iOS esta parte es una pantalla nativa SwiftUI embebida (si la app iOS la registró).
@@ -92,7 +95,7 @@ fun HowItWorksScreen(
 
             Box(Modifier.padding(spacing.screenPadding)) {
                 PrimaryButton(
-                    text = "Reportar objeto",
+                    text = stringResource(Res.string.reportar_objeto),
                     onClick = { viewModel.handleEvent(HowItWorksEvent.OnReport) },
                     size = AppButtonSize.Large,
                     leadingIcon = Icons.Outlined.AddCircleOutline,
@@ -118,8 +121,8 @@ private fun StepCard(number: Int, step: HowItWorksStep, icon: ImageVector) {
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.small)) {
                 AppLabel("PASO $number", color = colors.tertiary)
-                AppTitle(step.title)
-                AppBody(step.body)
+                AppTitle(step.title.tr())
+                AppBody(step.body.tr())
             }
         }
     }

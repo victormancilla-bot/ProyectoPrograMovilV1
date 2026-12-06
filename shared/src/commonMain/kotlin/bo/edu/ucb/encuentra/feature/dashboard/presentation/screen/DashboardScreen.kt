@@ -60,6 +60,7 @@ import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Instant
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /** Figma "Dashboard Admin" (D01): contadores en vivo, acción principal y últimos reclamos pendientes. */
 @Composable
@@ -97,7 +98,7 @@ private fun DashboardContent(state: DashboardState, onEvent: (DashboardEvent) ->
     AppSurface(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             CurvedHeader(
-                title = if (state.campus.isEmpty()) "Panel" else "Panel — ${state.campus}",
+                title = if (state.campus.isEmpty()) stringResource(Res.string.panel) else stringResource(Res.string.panel_2, state.campus),
                 subtitle = stringResource(Res.string.administracion),
                 centerTitle = true
             )
@@ -105,7 +106,7 @@ private fun DashboardContent(state: DashboardState, onEvent: (DashboardEvent) ->
                 val stats = state.stats
                 when {
                     stats != null -> DashboardBody(stats, state, onEvent)
-                    state.error != null -> ErrorState(message = state.error, onRetry = { onEvent(DashboardEvent.OnRetry) })
+                    state.error != null -> ErrorState(message = state.error.tr(), onRetry = { onEvent(DashboardEvent.OnRetry) })
                     else -> LoadingState(message = stringResource(Res.string.cargando_panel))
                 }
             }
@@ -194,8 +195,8 @@ private fun LiveIndicator(source: StatsSource) {
         Box(Modifier.size(8.dp).background(colors.success, CircleShape))
         AppLabel(
             when (source) {
-                StatsSource.REALTIME_DATABASE -> "En vivo · Firebase Realtime Database"
-                StatsSource.LOCAL -> "En vivo · datos del dispositivo"
+                StatsSource.REALTIME_DATABASE -> stringResource(Res.string.en_vivo_firebase_realtime_database)
+                StatsSource.LOCAL -> stringResource(Res.string.en_vivo_datos_del_dispositivo)
             }
         )
     }
@@ -218,8 +219,8 @@ private fun ClaimRow(claim: PendingClaim, now: Instant?, onClick: () -> Unit) {
             }
             Column(Modifier.weight(1f)) {
                 AppTitle(claim.itemTitle)
-                val time = now?.let { " • ${formatRelative(claim.createdAt, it)}" }.orEmpty()
-                AppLabel("Reclamo #${claim.number} · Reclamado por: ${claim.claimantName}$time")
+                val time = now?.let { " • ${formatRelative(claim.createdAt, it).tr()}" }.orEmpty()
+                AppLabel(stringResource(Res.string.reclamo_reclamado_por, claim.number, claim.claimantName, time))
             }
         }
     }

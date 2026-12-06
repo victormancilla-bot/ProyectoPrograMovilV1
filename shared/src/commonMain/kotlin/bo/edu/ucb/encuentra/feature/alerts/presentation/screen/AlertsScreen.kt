@@ -59,6 +59,7 @@ import edu.ucb.ds.components.states.LoadingState
 import edu.ucb.ds.components.surfaces.AppSurface
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import org.koin.compose.viewmodel.koinViewModel
+import bo.edu.ucb.encuentra.core.presentation.tr
 
 /**
  * Bandeja de Alertas (N04). El PDF no tiene esta pantalla: se arma con el DS como el resto de listas
@@ -89,23 +90,23 @@ private fun AlertsContent(state: AlertsState, onEvent: (AlertsEvent) -> Unit) {
             CurvedHeader(
                 title = stringResource(Res.string.alertas),
                 subtitle = when (state.unreadCount) {
-                    0 -> "Estás al día"
-                    1 -> "1 sin leer"
-                    else -> "${state.unreadCount} sin leer"
+                    0 -> stringResource(Res.string.estas_al_dia)
+                    1 -> stringResource(Res.string.n1_sin_leer)
+                    else -> stringResource(Res.string.sin_leer, state.unreadCount)
                 },
                 actions = {
                     if (state.unreadCount > 0) {
-                        HeaderAction(Icons.Outlined.DoneAll, "Marcar todas como leídas") { onEvent(AlertsEvent.OnMarkAllRead) }
+                        HeaderAction(Icons.Outlined.DoneAll, stringResource(Res.string.marcar_todas_como_leidas)) { onEvent(AlertsEvent.OnMarkAllRead) }
                     }
                     if (state.readCount > 0) {
-                        HeaderAction(Icons.Outlined.DeleteSweep, "Limpiar leídas") { onEvent(AlertsEvent.OnRequestClear) }
+                        HeaderAction(Icons.Outlined.DeleteSweep, stringResource(Res.string.limpiar_leidas)) { onEvent(AlertsEvent.OnRequestClear) }
                     }
                 }
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     state.loading -> LoadingState(message = stringResource(Res.string.cargando_alertas))
-                    state.error != null -> ErrorState(message = state.error)
+                    state.error != null -> ErrorState(message = state.error.tr())
                     state.alerts.isEmpty() -> EmptyState(
                         title = stringResource(Res.string.no_tienes_alertas),
                         message = stringResource(Res.string.aqui_te_avisamos_de_coincidencias_con),
@@ -120,7 +121,7 @@ private fun AlertsContent(state: AlertsState, onEvent: (AlertsEvent) -> Unit) {
         AlertDialog(
             onDismissRequest = { onEvent(AlertsEvent.OnDismissClear) },
             title = { AppTitle(stringResource(Res.string.limpiar_alertas_leidas)) },
-            text = { AppBody("Se borran las ${state.readCount} alertas que ya leíste. Las no leídas se quedan.") },
+            text = { AppBody(stringResource(Res.string.se_borran_las_alertas_que_ya, state.readCount)) },
             confirmButton = {
                 TextButton(onClick = { onEvent(AlertsEvent.OnConfirmClear) }) {
                     AppLabel(stringResource(Res.string.limpiar), color = UcbEncuentraTheme.colors.error)
@@ -144,11 +145,12 @@ private fun AlertsList(state: AlertsState, onEvent: (AlertsEvent) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(spacing.itemGap)
     ) {
         item {
+            val labels = AlertsFilter.entries.associateWith { chipLabel(it, state) }
             AppChipGroup(
                 options = AlertsFilter.entries.map { chipLabel(it, state) },
                 selected = chipLabel(state.filter, state),
                 onSelect = { label ->
-                    AlertsFilter.entries.firstOrNull { chipLabel(it, state) == label }
+                    AlertsFilter.entries.firstOrNull { labels[it] == label }
                         ?.let { onEvent(AlertsEvent.OnFilterChanged(it)) }
                 }
             )
@@ -167,15 +169,17 @@ private fun AlertsList(state: AlertsState, onEvent: (AlertsEvent) -> Unit) {
     }
 }
 
-private fun chipLabel(filter: AlertsFilter, state: AlertsState) = "${filter.label} (${state.countFor(filter)})"
+@Composable
+private fun chipLabel(filter: AlertsFilter, state: AlertsState) = "${filter.label.tr()} (${state.countFor(filter)})"
 
 @Composable
 private fun AlertCard(alert: AppNotification, state: AlertsState, onEvent: (AlertsEvent) -> Unit) {
     val spacing = UcbEncuentraTheme.spacing
     val colors = UcbEncuentraTheme.colors
+    val unreadPrefix = if (alert.read) "" else stringResource(Res.string.no_leida) + " "
     AppCard(
         modifier = Modifier.fillMaxWidth().semantics {
-            contentDescription = (if (alert.read) "" else "No leída. ") + "${alert.title}. ${alert.body}"
+            contentDescription = unreadPrefix + "${alert.title}. ${alert.body}"
         },
         // Las no leídas resaltan (fondo de tarjeta del Figma); las leídas quedan en blanco.
         variant = if (alert.read) AppCardVariant.Elevated else AppCardVariant.Filled,
@@ -194,8 +198,8 @@ private fun AlertCard(alert: AppNotification, state: AlertsState, onEvent: (Aler
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.small)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    AppLabel(alert.type.label, color = colors.tertiary, modifier = Modifier.weight(1f))
-                    AppLabel(formatRelative(alert.createdAt, state.now), color = colors.onSurfaceVariant)
+                    AppLabel(alert.type.label.tr(), color = colors.tertiary, modifier = Modifier.weight(1f))
+                    AppLabel(formatRelative(alert.createdAt, state.now).tr(), color = colors.onSurfaceVariant)
                 }
                 AppTitle(alert.title)
                 AppBody(alert.body)

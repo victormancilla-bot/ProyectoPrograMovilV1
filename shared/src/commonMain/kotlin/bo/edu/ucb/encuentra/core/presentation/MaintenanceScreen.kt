@@ -42,9 +42,9 @@ fun MaintenanceScreen(supportContact: String, retrying: Boolean, onRetry: () -> 
                 stringResource(Res.string.ucb_encuentra_vuelve_en_un_momento),
                 textAlign = TextAlign.Center
             )
-            AppLabel("¿Es urgente? Escribe a $supportContact", textAlign = TextAlign.Center)
+            AppLabel(stringResource(Res.string.es_urgente_escribe_a, supportContact), textAlign = TextAlign.Center)
             PrimaryButton(
-                text = if (retrying) "Verificando..." else "Reintentar",
+                text = if (retrying) stringResource(Res.string.verificando) else stringResource(Res.string.reintentar),
                 onClick = onRetry,
                 enabled = !retrying,
                 size = AppButtonSize.Large,

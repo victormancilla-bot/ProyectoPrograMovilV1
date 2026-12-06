@@ -12,9 +12,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import edu.ucb.ds.components.label.AppLabel
 import edu.ucb.ds.theme.UcbEncuentraTheme
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.*
 
 /** Pasos del registro de un objeto encontrado (mockup "Registrar – Captura de Foto"). */
-val REGISTER_STEPS = listOf("Captura", "Detalles", "Ubicación")
+val REGISTER_STEPS: List<String>
+    @Composable get() = listOf(stringResource(Res.string.captura), stringResource(Res.string.detalles), stringResource(Res.string.ubicacion))
 
 /**
  * "1. Captura —— 2. Detalles —— 3. Ubicación". [activeSteps] marca los pasos de la pantalla actual: la captura es el
