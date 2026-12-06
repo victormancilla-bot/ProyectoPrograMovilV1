@@ -199,6 +199,9 @@ tasks.register("downloadTranslations") {
             URI("https://localise.biz/api/export/locale/$locale.xml?format=android&key=$key").toURL().readText()
                 .replace(Regex("<!--.*?-->\\s*", RegexOption.DOT_MATCHES_ALL), "")
                 .replace(" xmlns:xliff=\"urn:oasis:names:tc:xliff:document:1.2\"", "")
+                // Compose Multiplatform muestra \' y \" tal cual: se dejan como ' y " (válidos en el texto de un XML).
+                .replace("\\'", "'")
+                .replace("\\\"", "\"")
         }
         downloads.forEach { (locale, xml) ->
             val dir = if (locale == "es") "values" else "values-en"
