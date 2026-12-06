@@ -21,9 +21,14 @@ import kotlinx.serialization.Serializable
 class FirebaseRemoteAuth : RemoteAuth {
 
     override suspend fun signInWithGoogle(idToken: String): RemoteAccount {
-        val user = Firebase.auth.signInWithCredential(GoogleAuthProvider.credential(idToken, null)).user
-            ?: error("Firebase no devolvió el usuario")
-        return RemoteAccount(user.uid, user.email.orEmpty(), user.displayName)
+        return try {
+            val user = Firebase.auth.signInWithCredential(GoogleAuthProvider.credential(idToken, null)).user
+                ?: error("Firebase no devolvió el usuario")
+            RemoteAccount(user.uid, user.email.orEmpty(), user.displayName)
+        } catch (e: Exception) {
+            println("FirebaseRemoteAuth: Error en signInWithCredential: ${e.message}")
+            throw e
+        }
     }
 
     override fun currentUid(): String? = runCatching { Firebase.auth.currentUser?.uid }.getOrNull()

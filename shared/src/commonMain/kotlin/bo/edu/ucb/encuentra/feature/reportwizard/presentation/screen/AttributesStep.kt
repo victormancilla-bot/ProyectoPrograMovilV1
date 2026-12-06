@@ -11,7 +11,6 @@ import bo.edu.ucb.encuentra.feature.reportwizard.presentation.viewmodel.ReportWi
 import edu.ucb.ds.components.cards.AppCard
 import edu.ucb.ds.components.label.AppHeading
 import edu.ucb.ds.components.selection.ColorSwatchPicker
-import edu.ucb.ds.components.selection.DefaultItemColors
 import edu.ucb.ds.components.textfields.AppTextArea
 import edu.ucb.ds.components.textfields.AppTextField
 import bo.edu.ucb.encuentra.core.presentation.tr
@@ -39,9 +38,8 @@ internal fun AttributesStep(state: ReportDraftState, onEvent: (ReportWizardEvent
             addColorDescription = stringResource(Res.string.agregar_color),
             selected = draft.color,
             onSelect = { onEvent(ReportWizardEvent.OnColorSelected(it.name)) },
-            options = if (state.showAllColors) AllItemColors else DefaultItemColors,
-            label = stringResource(Res.string.color_principal),
-            onAddClick = if (state.showAllColors) null else ({ onEvent(ReportWizardEvent.OnShowAllColors) })
+            options = AllItemColors,
+            label = stringResource(Res.string.color_principal)
         )
 
         AppTextField(

@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.QuestionAnswer
 import bo.edu.ucb.encuentra.feature.foundcatalog.domain.usecase.HowItWorksStep
 import bo.edu.ucb.encuentra.feature.foundcatalog.presentation.viewmodel.HowItWorksEffect
 import bo.edu.ucb.encuentra.feature.foundcatalog.presentation.viewmodel.HowItWorksEvent
@@ -48,15 +47,18 @@ import bo.edu.ucb.encuentra.resources.*
 import bo.edu.ucb.encuentra.core.presentation.tr
 import bo.edu.ucb.encuentra.feature.holidays.presentation.screen.UpcomingHolidaysCard
 
+import org.jetbrains.compose.resources.stringResource
+import bo.edu.ucb.encuentra.resources.Res
+import bo.edu.ucb.encuentra.resources.*
+
 /** Un ícono por paso (mismo orden que GetHowItWorksUseCase). */
 private val STEP_ICONS: List<ImageVector> = listOf(
     Icons.Outlined.EditNote,
     Icons.Outlined.NotificationsActive,
-    Icons.Outlined.QuestionAnswer,
     Icons.Outlined.Badge
 )
 
-/** L07 · "Cómo funciona" en 4 pasos (sin pantalla en el PDF: tarjetas numeradas del DS). */
+/** L07 · "Cómo funciona" en pasos (tarjetas numeradas del DS). */
 @Composable
 fun HowItWorksScreen(
     viewModel: HowItWorksViewModel = koinViewModel(),

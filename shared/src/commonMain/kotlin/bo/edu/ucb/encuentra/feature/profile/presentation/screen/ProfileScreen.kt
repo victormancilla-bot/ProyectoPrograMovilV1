@@ -242,11 +242,22 @@ private fun NotificationsSection(state: ProfileState, onEvent: (ProfileEvent) ->
     Section(stringResource(Res.string.notificaciones)) {
         AppBody(stringResource(Res.string.elige_que_avisos_ver_en_la))
         state.notificationTypes.forEach { type ->
-            CheckRow(
-                text = type.description(),
-                checked = state.prefs.notifies(type),
-                onCheckedChange = { onEvent(ProfileEvent.OnNotificationToggled(type, it)) }
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = UcbEncuentraTheme.spacing.small),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                AppBody(
+                    text = type.description(),
+                    modifier = Modifier.weight(1f).padding(end = UcbEncuentraTheme.spacing.medium)
+                )
+                androidx.compose.material3.Switch(
+                    checked = state.prefs.notifies(type),
+                    onCheckedChange = { onEvent(ProfileEvent.OnNotificationToggled(type, it)) }
+                )
+            }
         }
     }
 }

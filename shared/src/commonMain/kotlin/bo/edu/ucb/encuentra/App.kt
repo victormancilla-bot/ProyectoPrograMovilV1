@@ -68,9 +68,9 @@ fun App(
         ready = true
     }
 
-    // F09: idioma elegido en el Perfil (S07); key() recompone todo al cambiarlo.
+    // F09: idioma elegido en el Perfil (S07) o del sistema; key() recompone todo al cambiarlo.
     CompositionLocalProvider(LocalAppLocale provides devicePrefs.language.tag) {
-        key(devicePrefs.language) {
+        key(devicePrefs.language, LocalAppLocale.current) {
             LoadTranslations()
             AppContent(darkTheme, config.maintenanceMode, config.supportContact, retrying, ready) {
                 scope.launch {

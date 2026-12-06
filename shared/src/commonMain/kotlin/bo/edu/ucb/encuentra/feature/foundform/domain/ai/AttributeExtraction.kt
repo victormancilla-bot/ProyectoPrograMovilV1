@@ -83,7 +83,8 @@ object DominantColor {
     val PALETTE: Map<String, Int> = mapOf(
         "Negro" to 0x000000, "Blanco" to 0xFFFFFF, "Rojo" to 0xDC2626, "Azul" to 0x2563EB, "Gris" to 0x9CA3AF,
         "Plateado" to 0xC0C0C0, "Dorado" to 0xD4AF37, "Verde" to 0x16A34A, "Amarillo" to 0xEAB308,
-        "Naranja" to 0xEA580C, "Rosado" to 0xEC4899, "Morado" to 0x7C3AED, "Café" to 0x78350F
+        "Naranja" to 0xEA580C, "Rosado" to 0xEC4899, "Morado" to 0x7C3AED, "Café" to 0x78350F,
+        "Celeste" to 0x38BDF8, "Beige" to 0xF59E0B, "Vino" to 0x881337
     )
 
     fun of(pixels: IntArray): String? {
