@@ -1,0 +1,31 @@
+// G01 · Logs remotos de la app (errores y eventos) hacia el servicio LogService por gRPC.
+syntax = "proto3";
+
+package ucb.logs;
+
+option java_package = "bo.edu.ucb.encuentra.core.logs.proto";
+
+message ApiLog {
+  string level = 1;        // ERROR, WARN, INFO
+  string tag = 2;          // dónde pasó (sync:claims, worker:retention, ...)
+  string message = 3;
+  string stacktrace = 4;
+  string user_id = 5;      // uid de Firebase o id de cuenta de prueba ("" sin sesión)
+  int64 version_code = 6;
+  string version_name = 7;
+  string flavor = 8;       // dev / prod
+  string platform = 9;     // android / ios
+  int64 timestamp = 10;    // epoch millis del teléfono
+}
+
+message LogBatch {
+  repeated ApiLog logs = 1;
+}
+
+message LogAck {
+  int32 received = 1;
+}
+
+service LogService {
+  rpc SendLogs(LogBatch) returns (LogAck);
+}

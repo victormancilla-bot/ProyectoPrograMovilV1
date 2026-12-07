@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- F11: banner "sin conexión". -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- F11/H04: ubicación para marcar en el mapa (se justifica antes de pedirla; sin ella, lista de zonas). -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- H01: fotos de los objetos encontrados. La cámara es opcional (sin cámara se usa la galería). -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- N01: notificaciones locales (Android 13+ pide permiso en tiempo de ejecución). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false" />
+
     <application
         android:name=".MainApplication"
         android:allowBackup="true"
@@ -8,7 +22,16 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:theme="@style/Theme.UcbEncuentra">
+        <!-- F07: Sentry se inicia a mano en MainApplication con el DSN del flavor. -->
+        <meta-data
+            android:name="io.sentry.auto-init"
+            android:value="false" />
+        <!-- Valor desde local.properties (MAPS_API_KEY), ver androidApp/build.gradle.kts -->
+
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${MAPS_API_KEY}" />
         <activity
             android:exported="true"
             android:name=".MainActivity">
@@ -17,7 +40,41 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Deep link de notificaciones: ucbencuentra://match/{matchId} (ver navigation/DeepLinks.kt) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:scheme="ucbencuentra"
+                    android:host="match" />
+                <!-- D04: aviso diario de retención al staff (ucbencuentra://retention) -->
+                <data
+                    android:scheme="ucbencuentra"
+                    android:host="retention" />
+            </intent-filter>
         </activity>
+        <!-- N02: push de Firebase Cloud Messaging (token, tópicos y deep link en el dato "link"). -->
+        <service
+            android:name="bo.edu.ucb.encuentra.core.push.UcbMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <!-- H01: comparte con la cámara del sistema el archivo temporal donde escribe la foto. -->
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

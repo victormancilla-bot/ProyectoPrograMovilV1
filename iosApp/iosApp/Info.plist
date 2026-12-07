@@ -2,7 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Se usa solo para fotografiar los objetos encontrados, así su dueño puede reconocerlo.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Para elegir una foto de referencia del objeto que perdiste.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Sirve para marcar en el mapa dónde perdiste o encontraste algo. Solo mientras eliges el lugar.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
+
 	<true/>
 </dict>
 </plist>

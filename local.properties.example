@@ -1,0 +1,15 @@
+# Copia este archivo como local.properties (NUNCA lo subas a git).
+# Android Studio llena sdk.dir automáticamente.
+sdk.dir=C\:\Users\TU_USUARIO\AppData\Local\Android\Sdk
+
+# Claves usadas por Secrets.kt (shared) y el AndroidManifest. Pide los valores al Integrante A.
+MAPS_API_KEY=
+# F07: DSN de Sentry (uno para todo, o uno por flavor)
+SENTRY_DSN=
+SENTRY_DSN_DEV=
+SENTRY_DSN_PROD=
+VISION_API_KEY=
+# G01: servidor LogService (prod). En dev se usa GRPC_LOGS_URL_DEV o el emulador http://10.0.2.2:50051
+GRPC_LOGS_URL=
+GRPC_LOGS_URL_DEV=
+
