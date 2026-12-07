@@ -301,6 +301,11 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 - iOS: guarda los logs pero no los envía (el cliente gRPC de Wire usa OkHttp, que es solo de Android/JVM).
 - Tests: `AppLoggerTest` (5).
 
+## Ícono y nombre de la app
+
+- **Ícono adaptativo** (`androidApp/src/main/res`): fondo azul UCB en degradado (#0B2A6B → #1E4DB7, como el header del Design System) con una lupa blanca y un pin dorado: *encontrar objetos en el campus*. Vectorial (`drawable/ic_launcher_background.xml`, `drawable-v24/ic_launcher_foreground.xml`), con versión **monocromática** para los íconos temáticos de Android 13+ y PNG en `mipmap-*` para Android 7.
+- **Nombre por flavor:** `prod` → **UCB Encuentra**; `dev` → *UCB Encuentra (dev)*, para tener las dos instaladas sin confundirlas. Para la demo y la entrega: `./gradlew :androidApp:assembleProdDebug`.
+
 ## Flavors dev/prod y Sentry (F07)
 
 
