@@ -1,7 +1,6 @@
 package bo.edu.ucb.encuentra.feature.matching.presentation.screen
 
 import edu.ucb.ds.theme.primaryDark
-import edu.ucb.ds.components.header.HeaderContent
 import edu.ucb.ds.components.header.headerGradient
 import org.jetbrains.compose.resources.stringResource
 import bo.edu.ucb.encuentra.resources.Res
@@ -210,7 +209,7 @@ private fun Hero(detail: MatchDetail, onBack: () -> Unit) {
             Icon(
                 detail.item.subcategory.category.icon(),
                 contentDescription = stringResource(Res.string.sin_foto),
-                tint = HeaderContent.copy(alpha = 0.25f),
+                tint = colors.onPrimary.copy(alpha = 0.25f),
                 modifier = Modifier.align(Alignment.Center).size(120.dp)
             )
         }
@@ -224,16 +223,16 @@ private fun Hero(detail: MatchDetail, onBack: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(DsIcons.ArrowBack, contentDescription = stringResource(Res.string.volver), tint = HeaderContent)
+                Icon(DsIcons.ArrowBack, contentDescription = stringResource(Res.string.volver), tint = colors.onPrimary)
             }
-            AppTitle(stringResource(Res.string.detalle_de_hallazgo), color = HeaderContent)
+            AppTitle(stringResource(Res.string.detalle_de_hallazgo), color = colors.onPrimary)
         }
         Column(
             Modifier.align(Alignment.BottomEnd).padding(end = 24.dp, bottom = 44.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             ScoreBadge(score = detail.score, size = 72.dp, contentDescription = stringResource(Res.string.coincidencia_por_ciento, detail.score))
-            AppOverline(stringResource(Res.string.parecido), color = HeaderContent)
+            AppOverline(stringResource(Res.string.parecido), color = colors.onPrimary)
         }
     }
 }

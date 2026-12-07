@@ -1,7 +1,6 @@
 package bo.edu.ucb.encuentra.core.presentation
 
 import edu.ucb.ds.theme.primaryDark
-import edu.ucb.ds.components.header.HeaderContent
 import edu.ucb.ds.components.header.headerGradient
 import org.jetbrains.compose.resources.stringResource
 import bo.edu.ucb.encuentra.resources.*
@@ -44,10 +43,10 @@ fun SplashScreen() {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.medium)) {
             Image(painter = painterResource(Res.drawable.ucb_escudo), contentDescription = null, modifier = Modifier.size(120.dp))
             Spacer(Modifier.height(UcbEncuentraTheme.spacing.medium))
-            AppHeading(stringResource(Res.string.ucb_encuentra), color = HeaderContent)
-            AppBody(stringResource(Res.string.objetos_perdidos_y_encontrados), color = HeaderContent)
+            AppHeading(stringResource(Res.string.ucb_encuentra), color = UcbEncuentraTheme.colors.onPrimary)
+            AppBody(stringResource(Res.string.objetos_perdidos_y_encontrados), color = UcbEncuentraTheme.colors.onPrimary)
             Spacer(Modifier.height(UcbEncuentraTheme.spacing.large))
-            CircularProgressIndicator(color = HeaderContent, strokeWidth = 3.dp, modifier = Modifier.size(28.dp))
+            CircularProgressIndicator(color = UcbEncuentraTheme.colors.onPrimary, strokeWidth = 3.dp, modifier = Modifier.size(28.dp))
         }
     }
 }

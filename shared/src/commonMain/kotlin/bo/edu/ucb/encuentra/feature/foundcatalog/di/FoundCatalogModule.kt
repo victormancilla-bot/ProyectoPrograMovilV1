@@ -1,4 +1,4 @@
-package bo.edu.ucb.encuentra.feature.foundcatalog.di
+        package bo.edu.ucb.encuentra.feature.foundcatalog.di
 
 import bo.edu.ucb.encuentra.feature.foundcatalog.data.FoundCatalogRepositoryImpl
 import bo.edu.ucb.encuentra.feature.foundcatalog.domain.repository.FoundCatalogRepository
