@@ -57,7 +57,7 @@ object LabelMapper {
         Subcategory.GORRA to setOf("cap", "hat", "beanie"),
         Subcategory.CARNET_UNIVERSITARIO to setOf("id card", "badge", "card"),
         Subcategory.LIBRO to setOf("book", "novel", "publication"),
-        Subcategory.CUADERNO to setOf("notebook", "paper", "notepad", "diary"),
+        Subcategory.CUADERNO to setOf("notebook", "paper", "notepad", "diary", "spiral notebook", "binder", "folder", "stationery"),
         Subcategory.LLAVES_CASA to setOf("key", "keys", "keychain", "lock")
     )
 

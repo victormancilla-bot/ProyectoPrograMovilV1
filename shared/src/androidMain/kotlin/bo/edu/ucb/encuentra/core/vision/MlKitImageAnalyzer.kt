@@ -26,9 +26,9 @@ class MlKitImageAnalyzer(private val context: Context) : ImageAnalyzer {
         ImageLabeling.getClient(ImageLabelerOptions.Builder().setConfidenceThreshold(MIN_CONFIDENCE).build())
     }
 
-    override suspend fun labels(photoUri: String): List<ImageLabel> {
+    override suspend fun labels(photoUri: String): List<ImageLabel> = withContext(Dispatchers.IO) {
         val image = InputImage.fromFilePath(context, Uri.parse(photoUri))
-        return labeler.process(image).await().map { ImageLabel(it.text, it.confidence) }
+        labeler.process(image).await().map { ImageLabel(it.text, it.confidence) }
     }
 
     override suspend fun pixels(photoUri: String, size: Int): IntArray? = withContext(Dispatchers.IO) {

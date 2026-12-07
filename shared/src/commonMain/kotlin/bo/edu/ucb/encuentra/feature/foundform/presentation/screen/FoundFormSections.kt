@@ -86,11 +86,7 @@ internal fun DetectedDataCard(state: FoundFormState, onEvent: (FoundFormEvent) -
         val category = draft.category
         DetectedRow(
             label = stringResource(Res.string.categoria),
-            value = when {
-                category == null -> stringResource(Res.string.elegir_categoria)
-                category == Category.OTROS || draft.subcategory == null -> category.label.tr()
-                else -> "${category.label.tr()} / ${draft.subcategory.label.tr()}"
-            },
+            value = category?.label?.tr() ?: stringResource(Res.string.elegir_categoria),
             icon = category?.icon() ?: Icons.Filled.Category,
             expanded = editing == DetectedEditor.CATEGORY,
             onClick = { editing = if (editing == DetectedEditor.CATEGORY) null else DetectedEditor.CATEGORY }
@@ -100,22 +96,12 @@ internal fun DetectedDataCard(state: FoundFormState, onEvent: (FoundFormEvent) -
                 options = Category.entries.map { it.label.tr() },
                 selected = category?.label.orEmpty(),
                 onSelect = { label ->
-                    Category.entries.firstOrNull { it.label.tr() == label }?.let { onEvent(FoundFormEvent.OnCategorySelected(it)) }
+                    Category.entries.firstOrNull { it.label.tr() == label }?.let { 
+                        onEvent(FoundFormEvent.OnCategorySelected(it)) 
+                        editing = null
+                    }
                 }
             )
-            if (category != null && category != Category.OTROS) {
-                AppOverline(stringResource(Res.string.que_tipo_de, category.label.tr().lowercase()))
-                AppChipGroup(
-                    options = category.subcategories.map { it.label.tr() },
-                    selected = draft.subcategory?.label.orEmpty(),
-                    onSelect = { label ->
-                        category.subcategories.firstOrNull { it.label.tr() == label }?.let {
-                            onEvent(FoundFormEvent.OnSubcategorySelected(it))
-                            editing = null
-                        }
-                    }
-                )
-            }
         }
         FieldError(state.errorFor(FoundFieldError.CATEGORY_REQUIRED, FoundFieldError.SUBCATEGORY_REQUIRED))
 

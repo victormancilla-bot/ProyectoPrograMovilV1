@@ -35,8 +35,8 @@ class MyReportsRepositoryImpl(
         matches.mapNotNull { match ->
             itemsById[match.foundItemId]?.let { itemEntity ->
                 val itemModel = itemEntity.toModel()
-                // M01: Solo incluir coincidencias que pertenezcan a la misma categoría y tipo de objeto
-                val matchesType = report == null || (report.category == itemModel.category && report.subcategory == itemModel.subcategory)
+                // M01: Solo incluir coincidencias que pertenezcan a la misma categoría
+                val matchesType = report == null || report.category == itemModel.category
                 if (!matchesType) {
                     null
                 } else {

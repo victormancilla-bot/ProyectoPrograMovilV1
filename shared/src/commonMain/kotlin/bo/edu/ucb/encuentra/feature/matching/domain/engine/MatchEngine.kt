@@ -28,7 +28,6 @@ object MatchEngine {
             item.status == ItemStatus.DISPONIBLE &&
             report.campus == item.campus &&
             report.category == item.category &&
-            report.subcategory == item.subcategory &&
             item.foundAt >= report.lostFrom &&
             item.foundAt <= report.lostTo + config.maxDaysToFind.days
 

@@ -1,8 +1,6 @@
 package bo.edu.ucb.encuentra.feature.foundform.presentation.viewmodel
 
 import bo.edu.ucb.encuentra.core.domain.model.CampusMap
-import bo.edu.ucb.encuentra.core.domain.model.Category
-import bo.edu.ucb.encuentra.core.domain.model.Subcategory
 import bo.edu.ucb.encuentra.feature.foundform.domain.ai.SuggestAttributesUseCase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -56,7 +54,7 @@ class FoundFormViewModel(
                 updateDraft(
                     draft.copy(
                         category = suggestion.category,
-                        subcategory = suggestion.subcategory,
+                        subcategory = suggestion.subcategory ?: suggestion.category?.subcategories?.firstOrNull(),
                         color = suggestion.color,
                         suggestedByAi = true,
                         aiSuggestion = suggestion
@@ -77,14 +75,10 @@ class FoundFormViewModel(
         val answers = draft.expectedAnswers.let { it + List((questions.size - it.size).coerceAtLeast(0)) { "" } }
         when (event) {
             is FoundFormEvent.OnCategorySelected -> updateDraft(
-                // Al cambiar de categoría, la subcategoría anterior ya no corresponde.
                 draft.copy(
                     category = event.category,
-                    subcategory = if (event.category == Category.OTROS) {
-                        Subcategory.OTRO
-                    } else {
-                        draft.subcategory?.takeIf { it.category == event.category }
-                    }
+                    subcategory = draft.subcategory?.takeIf { it.category == event.category }
+                        ?: event.category.subcategories.first()
                 )
             )
             is FoundFormEvent.OnSubcategorySelected -> updateDraft(draft.copy(subcategory = event.subcategory))

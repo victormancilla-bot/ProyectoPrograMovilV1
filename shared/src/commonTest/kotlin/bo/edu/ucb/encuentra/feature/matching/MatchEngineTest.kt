@@ -75,7 +75,8 @@ class MatchEngineTest {
     @Test
     fun hardFilterDropsOtherCategoryCampusOrStatus() {
         val report = lostReport()
-        assertFalse(MatchEngine.isCandidate(report, foundItem(subcategory = Subcategory.LAPTOP), PHASE1))
+        assertFalse(MatchEngine.isCandidate(report, foundItem(subcategory = Subcategory.MOCHILA), PHASE1))
+        assertTrue(MatchEngine.isCandidate(report, foundItem(subcategory = Subcategory.LAPTOP), PHASE1))
         assertFalse(MatchEngine.isCandidate(report, foundItem(campus = Campus.COCHABAMBA), PHASE1))
         assertFalse(MatchEngine.isCandidate(report, foundItem(status = ItemStatus.RECLAMADO), PHASE1))
         assertFalse(MatchEngine.isCandidate(lostReport(status = ReportStatus.CERRADO), foundItem(), PHASE1))
@@ -123,7 +124,7 @@ class MatchEngineTest {
             foundItem(id = "otro-color", color = "Rojo"),
             foundItem(id = "igual"),
             foundItem(id = "nada-coincide", color = "Rojo", brand = "HP", zone = CampusZone.PARQUEO, foundAt = LOST_TO + 30.days),
-            foundItem(id = "otra-cosa", subcategory = Subcategory.LAPTOP)
+            foundItem(id = "otra-cosa", subcategory = Subcategory.MOCHILA)
         )
         val ranked = MatchEngine.rank(lostReport(), items, PHASE1)
         assertEquals(listOf("igual" to 100, "otro-color" to 60), ranked.map { (item, score) -> item.id.value to score })
