@@ -1,0 +1,172 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../shared/1.0.0-SNAPSHOT/shared-1.0.0-SNAPSHOT.module",
+    "group": "edu.ucb.ds",
+    "module": "shared",
+    "version": "1.0.0-SNAPSHOT",
+    "attributes": {
+      "org.gradle.status": "integration"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.6.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "androidApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.compose.runtime",
+          "module": "runtime",
+          "version": {
+            "requires": "1.12.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.foundation",
+          "module": "foundation",
+          "version": {
+            "requires": "1.12.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.material3",
+          "module": "material3",
+          "version": {
+            "requires": "1.12.0-alpha03"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.ui",
+          "module": "ui",
+          "version": {
+            "requires": "1.12.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "shared.aar",
+          "url": "shared-android-1.0.0-SNAPSHOT.aar",
+          "size": 549410,
+          "sha512": "efa6ffd5ad0fea0bdb61e843ba64c4fffe455015aea3640935eb4039bc18eb60dbc05e24dc55760cdddeb1a3d180a533d2b4b7b476414da81db408a8d058130b",
+          "sha256": "7a31a3f89fc128689e7a8634ffba511e26cd6615b463e245a1ccc5262771da83",
+          "sha1": "2fb5c4a03f105fd8b136c93f24feb00cef9b2b76",
+          "md5": "a08671ac8f77c502f007955502cb2526"
+        }
+      ]
+    },
+    {
+      "name": "androidRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.compose.runtime",
+          "module": "runtime",
+          "version": {
+            "requires": "1.12.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.foundation",
+          "module": "foundation",
+          "version": {
+            "requires": "1.12.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.material3",
+          "module": "material3",
+          "version": {
+            "requires": "1.12.0-alpha03"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.ui",
+          "module": "ui",
+          "version": {
+            "requires": "1.12.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.4.21"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.components",
+          "module": "components-resources",
+          "version": {
+            "requires": "1.12.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.compose.ui",
+          "module": "ui-tooling-preview",
+          "version": {
+            "requires": "1.12.2"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "shared.aar",
+          "url": "shared-android-1.0.0-SNAPSHOT.aar",
+          "size": 549410,
+          "sha512": "efa6ffd5ad0fea0bdb61e843ba64c4fffe455015aea3640935eb4039bc18eb60dbc05e24dc55760cdddeb1a3d180a533d2b4b7b476414da81db408a8d058130b",
+          "sha256": "7a31a3f89fc128689e7a8634ffba511e26cd6615b463e245a1ccc5262771da83",
+          "sha1": "2fb5c4a03f105fd8b136c93f24feb00cef9b2b76",
+          "md5": "a08671ac8f77c502f007955502cb2526"
+        }
+      ]
+    },
+    {
+      "name": "androidSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "files": [
+        {
+          "name": "shared-android-1.0.0-SNAPSHOT-sources.jar",
+          "url": "shared-android-1.0.0-SNAPSHOT-sources.jar",
+          "size": 42023,
+          "sha512": "78085ec9aae4b262e465293460724ad33a062b198517f4b8dd13dc8639442df90b7002fea0b709591a3671296f64e755d9ee35863735983a0ac8b9addac55f2f",
+          "sha256": "747a1ce2bb497f13b982917bebc7055dfa3e8ee486d6eaa83f90d28fc60407e3",
+          "sha1": "b43b638d9b0226dce3a2690ac5a18a0bae7c738c",
+          "md5": "aa8f9a3be44ee5cc7fc6fb44b6dedd59"
+        }
+      ]
+    }
+  ]
+}

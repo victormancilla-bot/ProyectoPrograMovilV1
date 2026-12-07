@@ -1,0 +1,228 @@
+rules_version = '2';
+
+// S03 · Roles ESTUDIANTE / STAFF / ADMIN · S05 · Auditoría append-only.
+// El campo `role` de users/{uid} solo lo cambia un ADMIN, y nadie cambia su propio rol.
+// Se despliegan cuando exista el proyecto de Firebase (S02): `firebase deploy --only firestore:rules`.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function roleOf(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data.role;
+    }
+
+    function isAdmin() {
+      return signedIn() && roleOf(request.auth.uid) == 'ADMIN';
+    }
+
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    match /users/{uid} {
+      // Cada quien lee su cuenta; el admin lee todas (panel de roles).
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+
+      // Al primer ingreso la cuenta se crea siempre como ESTUDIANTE: nadie se registra como staff.
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.role == 'ESTUDIANTE';
+
+      // El dueño puede editar sus datos, pero no su rol.
+      allow update: if signedIn() && request.auth.uid == uid
+                    && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']);
+
+      // El admin solo cambia el rol de OTRAS cuentas, entre ESTUDIANTE y STAFF, y nunca el de otro admin.
+      allow update: if isAdmin() && request.auth.uid != uid
+                    && onlyChanges(['role'])
+                    && resource.data.role != 'ADMIN'
+                    && request.resource.data.role in ['ESTUDIANTE', 'STAFF'];
+
+      allow delete: if false;
+    }
+
+    function isStaff() {
+      return signedIn() && roleOf(request.auth.uid) in ['STAFF', 'ADMIN'];
+    }
+
+    // S05 · Auditoría append-only: se agrega, nunca se cambia ni se borra (ni siquiera un admin).
+    match /audit_logs/{logId} {
+      // Solo el staff la consulta (visor de auditoría).
+      allow read: if isStaff();
+
+      // Cada quien registra SUS acciones: el actor es quien está autenticado. L06b: la hora es la del teléfono
+      // (epoch millis, para reconocer la misma acción en Room); se rechaza una hora en el futuro. Una acción hecha
+      // sin conexión se sube más tarde con su hora real.
+      allow create: if signedIn()
+                    && request.resource.data.actorId == request.auth.uid
+                    && request.resource.data.at is int
+                    && request.resource.data.at <= request.time.toMillis() + 300000
+                    && request.resource.data.keys().hasOnly(['action', 'actorId', 'targetId', 'detail', 'at']);
+
+      // W01: volver a subir la MISMA acción (reintento del worker) no cambia nada y se acepta.
+      allow update: if signedIn() && request.resource.data == resource.data;
+      allow delete: if false;
+    }
+
+
+    function isUcb() {
+      return signedIn() && request.auth.token.email.matches('.*@ucb[.]edu[.]bo$');
+    }
+
+    // S04 · Validación de escrituras: texto con largo máximo y listas cortas.
+    function text(v, max) {
+      return v is string && v.size() <= max;
+    }
+
+    function optText(v, max) {
+      return v == null || text(v, max);
+    }
+
+    function shortList(v, maxItems) {
+      return v is list && v.size() <= maxItems;
+    }
+
+    // Reporte de pérdida completo y con tamaños razonables (wizard L02-L04).
+    function validLostReport(d) {
+      return d.keys().hasAll(['ownerId', 'title', 'category', 'subcategory', 'description', 'campus', 'zone',
+                              'lostFrom', 'lostTo', 'status', 'createdAt'])
+          && text(d.title, 80) && d.title.size() > 0
+          && text(d.description, 1000)
+          && text(d.category, 40) && text(d.subcategory, 40) && text(d.campus, 40) && text(d.zone, 40)
+          && optText(d.get('color', null), 40) && optText(d.get('brand', null), 60)
+          && optText(d.get('locationDetail', null), 200) && optText(d.get('contactPhone', null), 20)
+          && optText(d.get('photoUrl', null), 1000)
+          && d.lostFrom is int && d.lostTo is int && d.lostFrom <= d.lostTo
+          && text(d.status, 30);
+    }
+
+    // Objeto encontrado completo (H03).
+    function validFoundItem(d) {
+      return d.keys().hasAll(['title', 'category', 'subcategory', 'description', 'campus', 'foundZone', 'foundAt',
+                              'custodyPlace', 'status', 'registeredBy', 'createdAt'])
+          && text(d.title, 80) && d.title.size() > 0
+          && text(d.description, 1000)
+          && text(d.custodyPlace, 30) && text(d.get('custodyDetail', ''), 200)
+          && optText(d.get('foundDetail', null), 200)
+          && shortList(d.get('photoUrls', []), 6)
+          && shortList(d.get('controlQuestions', []), 5)
+          && d.foundAt is int && text(d.status, 30);
+    }
+
+    // L06 · Reportes de pérdida (S04: NO son públicos): cada estudiante ve y escribe los suyos; el staff ve todos
+    // (matching, reclamos) y actualiza su estado. El dueño de un reporte no se cambia nunca. No se borran.
+    match /lost_reports/{reportId} {
+      allow read: if isUcb() && (resource.data.ownerId == request.auth.uid || isStaff());
+      allow create: if isUcb() && request.resource.data.ownerId == request.auth.uid
+                    && validLostReport(request.resource.data);
+      allow update: if isUcb() && request.resource.data.ownerId == resource.data.ownerId
+                    && (resource.data.ownerId == request.auth.uid || isStaff())
+                    && validLostReport(request.resource.data);
+      allow delete: if false;
+    }
+
+    // L06 · Objetos encontrados con TODOS los datos (descripción, color, marca, custodia): S04, solo el staff.
+    // El estudiante ve found_items_public. Las respuestas esperadas tampoco están aquí (found_item_secrets).
+    match /found_items/{itemId} {
+      allow read: if isStaff();
+      allow create: if isStaff() && request.resource.data.registeredBy == request.auth.uid
+                    && validFoundItem(request.resource.data);
+      allow update: if isStaff() && request.resource.data.registeredBy == resource.data.registeredBy
+                    && validFoundItem(request.resource.data);
+      allow delete: if false;
+    }
+
+    // S04 · Copia pública con campos limitados (categoría, zona, fecha, estado y preguntas de control): evita
+    // reclamos falsos armados copiando la descripción. La escribe solo el teléfono del staff.
+    match /found_items_public/{itemId} {
+      allow read: if isUcb();
+      allow write: if isStaff()
+                   && request.resource.data.keys().hasOnly(['title', 'category', 'subcategory', 'campus',
+                        'foundZone', 'foundAt', 'status', 'controlQuestions', 'retentionUntil', 'createdAt',
+                        'thumbnail'])
+                   && text(request.resource.data.title, 80)
+                   && shortList(request.resource.data.get('controlQuestions', []), 5)
+                   && (!('thumbnail' in request.resource.data) || text(request.resource.data.thumbnail, 200000));
+      allow delete: if false;
+    }
+
+    // L06b · Reclamos: los ve el reclamante y el staff. El estudiante crea los suyos en PENDIENTE y solo cambia sus
+    // respuestas (V01); aprobar, rechazar, programar y entregar es del staff. El reclamante no se cambia nunca.
+    match /claims/{claimId} {
+      allow read: if isUcb() && (resource.data.claimantId == request.auth.uid || isStaff());
+      allow create: if isUcb() && request.resource.data.claimantId == request.auth.uid
+                    && request.resource.data.status == 'PENDIENTE'
+                    && shortList(request.resource.data.controlAnswers, 5);
+      allow update: if isStaff() && request.resource.data.claimantId == resource.data.claimantId;
+      allow update: if isUcb() && resource.data.claimantId == request.auth.uid
+                    && shortList(request.resource.data.controlAnswers, 5)
+                    && onlyChanges(['status', 'controlAnswers', 'failedAttempts', 'reviewedAt'])
+
+                    && request.resource.data.status in ['PENDIENTE', 'EN_VERIFICACION', 'RECHAZADO'];
+      allow delete: if false;
+    }
+
+    // L06b · Coincidencias: llevan el dueño del reporte. Las ve y calcula su dueño o el staff.
+    match /matches/{matchId} {
+      allow read: if isUcb() && (resource.data.ownerId == request.auth.uid || isStaff());
+      allow create: if isUcb() && (request.resource.data.ownerId == request.auth.uid || isStaff());
+      allow update: if isUcb() && request.resource.data.ownerId == resource.data.ownerId
+                    && (resource.data.ownerId == request.auth.uid || isStaff());
+      allow delete: if false;
+    }
+
+    // H06 · Fotos (Plan B sin Storage): JPEG reducido en base64, menos de ~650 KB por documento.
+    function validPhoto(d) {
+      return d.keys().hasOnly(['data', 'ownerId', 'itemId']) && d.data is string
+          && d.data.size() > 0 && d.data.size() < 900000;
+    }
+
+    // Originales de los objetos encontrados: solo staff (S04/S06).
+    match /found_item_photos/{photoId} {
+      allow read: if isStaff();
+      allow write: if isStaff() && validPhoto(request.resource.data);
+    }
+
+    // Miniatura (primera foto, 320 px) para el catálogo: la ve toda cuenta UCB.
+    match /found_item_thumbs/{itemId} {
+      allow read: if isUcb();
+      allow write: if isStaff() && validPhoto(request.resource.data);
+    }
+
+    // Foto de referencia del reporte: el dueño y el staff.
+    match /report_photos/{reportId} {
+      allow read: if isUcb() && (resource.data.ownerId == request.auth.uid || isStaff());
+      allow write: if isUcb() && request.resource.data.ownerId == request.auth.uid
+                   && validPhoto(request.resource.data);
+    }
+
+    // N03 · Avisos entre teléfonos (Plan B del push): los lee solo el destinatario. Cualquier cuenta UCB puede
+    // enviar uno nuevo (el staff avisa a un estudiante y al revés), siempre sin leer y con texto corto. El
+    // destinatario solo cambia "leída".
+    match /notifications/{notificationId} {
+      allow read: if isUcb() && resource.data.userId == request.auth.uid;
+      allow create: if isUcb() && request.resource.data.read == false
+                    && request.resource.data.keys().hasOnly(['userId', 'type', 'title', 'body', 'deepLink', 'read', 'createdAt'])
+                    && text(request.resource.data.title, 120) && text(request.resource.data.body, 500);
+      allow update: if isUcb() && resource.data.userId == request.auth.uid && onlyChanges(['read']);
+      allow delete: if false;
+    }
+
+    // N02 · Token FCM de cada teléfono: solo su dueño lo escribe, lo lee o lo borra.
+    match /push_tokens/{token} {
+      allow read, delete: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create, update: if signedIn() && request.resource.data.userId == request.auth.uid
+                            && request.resource.data.keys().hasOnly(['userId', 'platform', 'updatedAt']);
+    }
+
+    // L06b · Respuestas esperadas de las preguntas de control: solo el staff (el estudiante nunca las ve).
+
+
+
+    match /found_item_secrets/{itemId} {
+      allow read, write: if isStaff();
+    }
+  }
+}
+

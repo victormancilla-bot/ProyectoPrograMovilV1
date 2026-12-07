@@ -17,3 +17,21 @@ captures
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
+
+# Secretos (ver local.properties.example)
+*.jks
+*.keystore
+# Generado desde local.properties por :shared:generateSecrets
+Secrets.kt
+
+# Contexto local de Claude Code
+CLAUDE.md
+.claude/
+
+# Firebase (S02): configuración del proyecto, fuera de git. Cada integrante la descarga de la consola.
+androidApp/google-services.json
+firebase-debug.log
+
+# Emulador de Firebase (S04)
+firestore-debug.log
+*-debug.log
