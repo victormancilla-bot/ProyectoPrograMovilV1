@@ -1,6 +1,8 @@
 package bo.edu.ucb.encuentra.feature.foundform.presentation.viewmodel
 
 import bo.edu.ucb.encuentra.core.domain.model.CampusMap
+import bo.edu.ucb.encuentra.core.domain.model.Category
+import bo.edu.ucb.encuentra.core.domain.model.Subcategory
 import bo.edu.ucb.encuentra.feature.foundform.domain.ai.SuggestAttributesUseCase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -78,7 +80,11 @@ class FoundFormViewModel(
                 // Al cambiar de categoría, la subcategoría anterior ya no corresponde.
                 draft.copy(
                     category = event.category,
-                    subcategory = draft.subcategory?.takeIf { it.category == event.category }
+                    subcategory = if (event.category == Category.OTROS) {
+                        Subcategory.OTRO
+                    } else {
+                        draft.subcategory?.takeIf { it.category == event.category }
+                    }
                 )
             )
             is FoundFormEvent.OnSubcategorySelected -> updateDraft(draft.copy(subcategory = event.subcategory))

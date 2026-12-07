@@ -94,7 +94,7 @@ internal fun DetectedDataCard(state: FoundFormState, onEvent: (FoundFormEvent) -
             label = stringResource(Res.string.categoria),
             value = when {
                 category == null -> stringResource(Res.string.elegir_categoria)
-                draft.subcategory == null -> category.label.tr()
+                category == Category.OTROS || draft.subcategory == null -> category.label.tr()
                 else -> "${category.label.tr()} / ${draft.subcategory.label.tr()}"
             },
             icon = category?.icon() ?: Icons.Filled.Category,
@@ -109,7 +109,7 @@ internal fun DetectedDataCard(state: FoundFormState, onEvent: (FoundFormEvent) -
                     Category.entries.firstOrNull { it.label.tr() == label }?.let { onEvent(FoundFormEvent.OnCategorySelected(it)) }
                 }
             )
-            if (category != null) {
+            if (category != null && category != Category.OTROS) {
                 AppOverline(stringResource(Res.string.que_tipo_de, category.label.tr().lowercase()))
                 AppChipGroup(
                     options = category.subcategories.map { it.label.tr() },
