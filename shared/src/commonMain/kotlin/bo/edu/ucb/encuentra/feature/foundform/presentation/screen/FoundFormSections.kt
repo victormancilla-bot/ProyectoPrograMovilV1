@@ -16,11 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,16 +42,13 @@ import bo.edu.ucb.encuentra.feature.foundform.presentation.viewmodel.FoundFormEv
 import bo.edu.ucb.encuentra.feature.foundform.presentation.viewmodel.FoundFormState
 import edu.ucb.ds.components.badges.StatusChip
 import edu.ucb.ds.components.badges.StatusTone
-import edu.ucb.ds.components.buttons.SecondaryButton
 import edu.ucb.ds.components.cards.AppCard
 import edu.ucb.ds.components.cards.AppCardVariant
 import edu.ucb.ds.components.chips.AppChipGroup
-import edu.ucb.ds.components.label.AppBody
 import edu.ucb.ds.components.label.AppLabel
 import edu.ucb.ds.components.label.AppOverline
 import edu.ucb.ds.components.label.AppTitle
 import edu.ucb.ds.components.selection.ColorSwatchPicker
-import edu.ucb.ds.components.textfields.AppTextField
 import edu.ucb.ds.icons.DsIcons
 import edu.ucb.ds.theme.UcbEncuentraTheme
 import bo.edu.ucb.encuentra.core.presentation.tr
@@ -231,68 +225,10 @@ internal fun FoundDateTimeFields(state: FoundFormState, onEvent: (FoundFormEvent
     }
 }
 
-/** 1-3 preguntas que solo el dueño sabría responder; las usa la verificación del reclamo (V01). */
-@Composable
-internal fun ControlQuestions(state: FoundFormState, onEvent: (FoundFormEvent) -> Unit) {
-    val questions = state.draft.controlQuestions
-    Column(verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.medium)) {
-        AppOverline(stringResource(Res.string.preguntas_de_control), color = UcbEncuentraTheme.colors.onSurface)
-        AppBody(
-            stringResource(Res.string.algo_que_solo_el_dueno_sabria) + " " +
-                stringResource(Res.string.comparara_su_respuesta_con_la_que)
-        )
-        questions.forEachIndexed { index, question ->
-            Column(verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.small)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    AppTextField(
-                        value = question,
-                        onValueChange = { onEvent(FoundFormEvent.OnQuestionChanged(index, it)) },
-                        placeholder = QUESTION_EXAMPLES.getOrElse(index) { QUESTION_EXAMPLES.first() },
-                        modifier = Modifier.weight(1f)
-                    )
-                    if (questions.size > 1) {
-                        IconButton(onClick = { onEvent(FoundFormEvent.OnRemoveQuestion(index)) }) {
-                            Icon(Icons.Filled.Close, contentDescription = stringResource(Res.string.quitar_pregunta, index + 1))
-                        }
-                    }
-                }
-                AppTextField(
-                    value = state.draft.expectedAnswers.getOrElse(index) { "" },
-                    onValueChange = { onEvent(FoundFormEvent.OnExpectedAnswerChanged(index, it)) },
-                    placeholder = stringResource(Res.string.respuesta_esperada_privada),
-                    leadingIcon = Icons.Outlined.Lock,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        }
-        FieldError(
-            state.errorFor(
-                FoundFieldError.QUESTION_REQUIRED,
-                FoundFieldError.QUESTION_TOO_LONG,
-                FoundFieldError.TOO_MANY_QUESTIONS,
-                FoundFieldError.ANSWER_REQUIRED,
-                FoundFieldError.ANSWER_TOO_LONG
-            )
-        )
-        if (state.canAddQuestion) {
-            SecondaryButton(
-                text = stringResource(Res.string.agregar_pregunta),
-                onClick = { onEvent(FoundFormEvent.OnAddQuestion) },
-                leadingIcon = DsIcons.Add,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-    }
-}
 
 @Composable
 internal fun FieldError(message: String?) {
     if (message != null) AppLabel(message.tr(), color = UcbEncuentraTheme.colors.error)
 }
 
-private val QUESTION_EXAMPLES: List<String>
-    @Composable get() = listOf(
-    stringResource(Res.string.ej_que_fondo_de_pantalla_tiene),
-    stringResource(Res.string.ej_que_hay_escrito_en_la),
-    stringResource(Res.string.ej_que_otro_objeto_estaba_junto)
-)
+

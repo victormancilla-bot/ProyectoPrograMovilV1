@@ -55,7 +55,6 @@ class ValidateFoundItemUseCase(
         }
 
         val questions = draft.controlQuestions.map { it.trim() }.filter { it.isNotEmpty() }
-        if (questions.isEmpty()) add(FoundFieldError.QUESTION_REQUIRED)
         if (draft.controlQuestions.size > MAX_QUESTIONS) add(FoundFieldError.TOO_MANY_QUESTIONS)
         if (questions.any { it.length > QUESTION_MAX }) add(FoundFieldError.QUESTION_TOO_LONG)
         // V01: sin respuesta esperada no hay contra qué comparar lo que conteste el estudiante.
