@@ -52,7 +52,7 @@ class ValidateFoundItemUseCaseTest {
             setOf(
                 FoundFieldError.PHOTO_REQUIRED, FoundFieldError.CATEGORY_REQUIRED, FoundFieldError.SUBCATEGORY_REQUIRED, FoundFieldError.COLOR_REQUIRED,
                 FoundFieldError.TITLE_TOO_SHORT, FoundFieldError.FOUND_ZONE_REQUIRED, FoundFieldError.CUSTODY_REQUIRED,
-                FoundFieldError.FOUND_DATE_REQUIRED, FoundFieldError.QUESTION_REQUIRED
+                FoundFieldError.FOUND_DATE_REQUIRED
             ),
             validate(FoundItemDraft())
         )
@@ -72,7 +72,7 @@ class ValidateFoundItemUseCaseTest {
 
     @Test
     fun controlQuestionsNeedOneToThree() {
-        assertEquals(setOf(FoundFieldError.QUESTION_REQUIRED), validate(validFoundDraft.copy(controlQuestions = listOf(" ", ""))))
+        assertEquals(emptySet(), validate(validFoundDraft.copy(controlQuestions = listOf(" ", ""))))
         assertEquals(
             setOf(FoundFieldError.TOO_MANY_QUESTIONS),
             validate(validFoundDraft.copy(controlQuestions = listOf("a?", "b?", "c?", "d?"), expectedAnswers = listOf("A", "B", "C", "D")))

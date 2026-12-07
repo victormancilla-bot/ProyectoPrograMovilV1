@@ -40,8 +40,8 @@ class MatchRepositoryImpl(
                 candidates = matchesByReport[report.id.value].orEmpty().mapNotNull { match ->
                     itemsById[match.foundItemId]?.let { itemEntity ->
                         val item = itemEntity.toModel()
-                        // Solo la misma categoría y la misma subcategoría
-                        if (report.category != item.category || report.subcategory != item.subcategory) {
+                        // Solo la misma categoría
+                        if (report.category != item.category) {
                             null
                         } else {
                             MatchCandidate(match.toModel(), item)

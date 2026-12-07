@@ -159,8 +159,6 @@ private fun FoundFormContent(
                 }
 
                 FoundDateTimeFields(state = state, onEvent = onEvent)
-
-                ControlQuestions(state = state, onEvent = onEvent)
             }
 
             Column(

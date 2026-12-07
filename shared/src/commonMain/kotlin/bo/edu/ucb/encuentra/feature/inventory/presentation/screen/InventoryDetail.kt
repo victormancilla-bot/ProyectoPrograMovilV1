@@ -177,7 +177,7 @@ private fun DataCard(detail: InventoryItemDetail) {
     AppCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(UcbEncuentraTheme.spacing.large), verticalArrangement = Arrangement.spacedBy(UcbEncuentraTheme.spacing.medium)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                AppOverline("${item.category.label.tr()} · ${item.subcategory.label.tr()}", modifier = Modifier.weight(1f))
+                AppOverline(item.category.label.tr(), modifier = Modifier.weight(1f))
                 EntryChip(detail.entry)
             }
             AppTitle(item.title)

@@ -85,9 +85,9 @@
     <string name="confirmacion_de_entrega">Confirmación de Entrega</string>
     <string name="cargando_entrega">Cargando entrega...</string>
     <string name="fecha_y_hora_programada">Fecha y hora programada</string>
-    <string name="programar_entrega">Programar entrega</string>
+    <string name="programar_entrega">Fecha de entrega</string>
     <string name="hora">Hora</string>
-    <string name="guardar_fecha_y_avisar_al_estudiante">Guardar fecha y avisar al estudiante</string>
+    <string name="guardar_fecha_y_avisar_al_estudiante">Guardar fecha de entrega</string>
     <string name="verificacion_fisica">Verificación física</string>
     <string name="confirmo_que_he_verificado_la_identidad">Confirmo que he verificado la identidad del estudiante usando su Carnet Universitario físico y coincide con los datos del sistema.</string>
     <string name="el_estudiante_ha_recibido_el_objeto">El estudiante ha recibido el objeto listado arriba en las condiciones descritas originalmente.</string>
@@ -398,7 +398,7 @@
     <string name="sin_programar">Sin programar</string>
     <string name="objeto_entregado">Objeto entregado</string>
     <string name="el_a_las">el %1$s a las %2$s</string>
-    <string name="quedo_registrado_en_la_auditoria_y">. Quedó registrado en la auditoría y avisamos al estudiante.</string>
+    <string name="quedo_registrado_en_la_auditoria_y">. Quedó registrado en la auditoría.</string>
     <string name="este_reclamo_esta_solo_se_entregan">Este reclamo está %1$s: solo se entregan reclamos aprobados.</string>
     <string name="tomar_nfoto">Tomar\nFoto</string>
     <string name="subir_ngaleria">Subir\nGalería</string>

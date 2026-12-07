@@ -58,6 +58,8 @@ class AttributeExtractionTest {
         assertEquals(Subcategory.CELULAR to 0.91f, LabelMapper.map(listOf(ImageLabel("Mobile phone", 0.91f))))
         assertEquals(Subcategory.LENTES, LabelMapper.map(listOf(ImageLabel("Sunglasses", 0.8f)))?.first)
         assertEquals(Subcategory.MOCHILA, LabelMapper.map(listOf(ImageLabel("Backpack", 0.75f)))?.first)
+        assertEquals(Subcategory.CUADERNO, LabelMapper.map(listOf(ImageLabel("spiral notebook", 0.8f)))?.first)
+        assertEquals(Subcategory.CUADERNO, LabelMapper.map(listOf(ImageLabel("folder", 0.85f)))?.first)
     }
 
     @Test
