@@ -165,22 +165,26 @@ private fun ExpiredCard(item: FoundItem, state: RetentionState, onEvent: (Retent
     AppCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(spacing.large), verticalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
             ItemSummary(item, stringResource(Res.string.vencido), StatusTone.Error, stringResource(Res.string.vencio, daysText(item.retentionUntil, state.now, past = true)))
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
-                SecondaryButton(
-                    text = RetentionAction.DONATE.label.tr(),
-                    onClick = { onEvent(RetentionEvent.OnRequest(item, RetentionAction.DONATE)) },
-                    enabled = !state.working,
-                    leadingIcon = Icons.Outlined.VolunteerActivism,
-                    modifier = Modifier.weight(1f)
-                )
-                SecondaryButton(
-                    text = RetentionAction.DISCARD.label.tr(),
-                    onClick = { onEvent(RetentionEvent.OnRequest(item, RetentionAction.DISCARD)) },
-                    enabled = !state.working,
-                    color = colors.error,
-                    leadingIcon = Icons.Outlined.DeleteOutline,
-                    modifier = Modifier.weight(1f)
-                )
+            if (!state.isAdmin) {
+                Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
+                    SecondaryButton(
+                        text = RetentionAction.DONATE.label.tr(),
+                        onClick = { onEvent(RetentionEvent.OnRequest(item, RetentionAction.DONATE)) },
+                        enabled = !state.working,
+                        leadingIcon = Icons.Outlined.VolunteerActivism,
+                        modifier = Modifier.weight(1f)
+                    )
+                    SecondaryButton(
+                        text = RetentionAction.DISCARD.label.tr(),
+                        onClick = { onEvent(RetentionEvent.OnRequest(item, RetentionAction.DISCARD)) },
+                        enabled = !state.working,
+                        color = colors.error,
+                        leadingIcon = Icons.Outlined.DeleteOutline,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            } else {
+                AppLabel(stringResource(Res.string.solo_el_staff_puede_decidir_sobre), color = colors.onSurfaceVariant)
             }
         }
     }

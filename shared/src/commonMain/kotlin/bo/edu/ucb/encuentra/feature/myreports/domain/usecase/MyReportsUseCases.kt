@@ -61,7 +61,11 @@ class CloseReportUseCase(
             action = AuditAction.REPORT_CLOSED,
             actorId = user.id,
             targetId = reportId.value,
-            detail = "${report.title} · ${reason.label}"
+            detail = "${report.title} · ${reason.label}",
+            actorRole = user.role.name,
+            campus = report.campus.name,
+            previousState = report.status.name,
+            newState = reason.status.name
         )
     }
 

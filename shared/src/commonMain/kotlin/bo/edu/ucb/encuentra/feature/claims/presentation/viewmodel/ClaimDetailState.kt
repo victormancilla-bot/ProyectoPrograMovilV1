@@ -19,7 +19,8 @@ data class ClaimDetailState(
     val working: Boolean = false,
     val actionError: String? = null,
     /** Para "Hace 2 horas". */
-    val now: Instant? = null
+    val now: Instant? = null,
+    val isAdmin: Boolean = false
 ) {
     val notFound: Boolean get() = !loading && error == null && review == null
     val canConfirm: Boolean get() = note.isNotBlank() && !working

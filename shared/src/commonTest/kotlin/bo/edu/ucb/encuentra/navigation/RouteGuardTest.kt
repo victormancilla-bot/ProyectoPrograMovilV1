@@ -63,4 +63,12 @@ class RouteGuardTest {
         assertEquals(NavRoute.Home, RouteGuard.redirect(NavRoute.Login, student))
         assertEquals(NavRoute.Dashboard, RouteGuard.redirect(NavRoute.Login, admin))
     }
+
+    @Test
+    fun adminCannotAccessOperationalRoutes() {
+        assertEquals(NavRoute.Dashboard, RouteGuard.redirect(NavRoute.FoundForm, admin))
+        assertEquals(NavRoute.Dashboard, RouteGuard.redirect(NavRoute.FoundCapture, admin))
+        assertEquals(NavRoute.Dashboard, RouteGuard.redirect(NavRoute.Delivery("c1"), admin))
+        assertNull(RouteGuard.redirect(NavRoute.FoundForm, staff))
+    }
 }

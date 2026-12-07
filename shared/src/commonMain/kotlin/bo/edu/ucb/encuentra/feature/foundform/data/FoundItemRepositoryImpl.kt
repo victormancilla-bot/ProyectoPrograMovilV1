@@ -28,7 +28,11 @@ class FoundItemRepositoryImpl(private val database: AppDatabase) : FoundItemRepo
             actorId = item.registeredBy,
             targetId = item.id.value,
             detail = "${item.title} · ${item.custodyPlace.label}",
-            at = item.createdAt
+            at = item.createdAt,
+            actorRole = "STAFF",
+            campus = item.campus.name,
+            previousState = null,
+            newState = item.status.name
         )
         database.withWriteTransaction {
             database.foundItemDao().upsert(item.toEntity())

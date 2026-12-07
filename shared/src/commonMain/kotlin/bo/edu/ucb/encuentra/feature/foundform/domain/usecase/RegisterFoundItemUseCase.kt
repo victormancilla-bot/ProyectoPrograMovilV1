@@ -26,7 +26,7 @@ class RegisterFoundItemUseCase(
 ) {
     suspend operator fun invoke(draft: FoundItemDraft): Result<FoundItem> {
         val user = getCurrentUser() ?: return Result.failure(IllegalStateException(NO_SESSION))
-        if (!user.role.isStaff) return Result.failure(IllegalStateException(NOT_STAFF))
+        if (!user.role.isOperational) return Result.failure(IllegalStateException(NOT_STAFF))
         val errors = validate(draft)
         if (errors.isNotEmpty()) return Result.failure(IllegalArgumentException(errors.first().message))
 

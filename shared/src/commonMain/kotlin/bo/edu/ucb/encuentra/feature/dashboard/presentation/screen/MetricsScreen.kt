@@ -12,15 +12,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AdminPanelSettings
+import androidx.compose.material.icons.outlined.Assignment
+import androidx.compose.material.icons.outlined.AssignmentReturn
+import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Cancel
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material.icons.outlined.Timelapse
 import androidx.compose.runtime.Composable
@@ -41,6 +49,9 @@ import bo.edu.ucb.encuentra.core.presentation.formatShort
 import bo.edu.ucb.encuentra.feature.dashboard.domain.model.CategoryRecovery
 import bo.edu.ucb.encuentra.feature.dashboard.domain.model.Metrics
 import bo.edu.ucb.encuentra.feature.dashboard.domain.model.MetricsPeriod
+import bo.edu.ucb.encuentra.feature.dashboard.domain.model.StaffMetrics
+import bo.edu.ucb.encuentra.feature.dashboard.domain.model.StudentMetrics
+import bo.edu.ucb.encuentra.feature.dashboard.domain.model.UserMetrics
 import bo.edu.ucb.encuentra.feature.dashboard.presentation.viewmodel.MetricsEffect
 import bo.edu.ucb.encuentra.feature.dashboard.presentation.viewmodel.MetricsEvent
 import bo.edu.ucb.encuentra.feature.dashboard.presentation.viewmodel.MetricsState
@@ -65,8 +76,8 @@ import kotlin.math.roundToInt
 import bo.edu.ucb.encuentra.core.presentation.tr
 
 /**
- * D02 · Estadísticas (staff). Sin mockup en el PDF: cifras destacadas con StatCard y un gráfico de barras simple
- * (una sola serie: % devuelto por categoría, en el color primario, con el dato escrito en cada fila).
+ * D02 Â· EstadÃ­sticas (staff/admin). Cifras destacadas por categorÃ­a (Usuarios, Staff, Estudiantes e Inventario)
+ * con StatCard, desglose por funcionario y grÃ¡fico de barras por categorÃ­a.
  */
 @Composable
 fun MetricsScreen(
@@ -92,7 +103,7 @@ fun MetricsScreen(
                 navigationIcon = DsIcons.ArrowBack,
                 navigationContentDescription = stringResource(Res.string.volver),
                 onNavigationClick = { viewModel.handleEvent(MetricsEvent.OnBack) },
-                // D03: exportar inventario o auditoría a CSV.
+                // D03: exportar inventario o auditorÃ­a a CSV.
                 actions = { HeaderAction(Icons.Outlined.FileDownload, stringResource(Res.string.exportar_a_csv), onClick = onOpenExport) }
             )
             Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -122,9 +133,157 @@ private fun MetricsBody(state: MetricsState, onEvent: (MetricsEvent) -> Unit) {
                 icon = Icons.Outlined.CalendarMonth
             )
         } else {
+            // 1. Usuarios
+            UserSection(metrics.userMetrics)
+
+            // 2. Actividad Staff
+            StaffSection(metrics.staffMetrics)
+
+            // 3. Actividad Estudiantes
+            StudentSection(metrics.studentMetrics)
+
+            // 4. Inventario y Destinos
             Headline(metrics)
             CategoryChart(metrics.byCategory)
             Destinations(metrics)
+        }
+    }
+}
+
+@Composable
+private fun UserSection(userMetrics: UserMetrics) {
+    val spacing = UcbEncuentraTheme.spacing
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
+        AppOverline(stringResource(Res.string.usuarios))
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
+            StatCard(
+                value = userMetrics.totalUsers.toString(),
+                label = stringResource(Res.string.total_de_usuarios),
+                icon = Icons.Outlined.People,
+                modifier = Modifier.weight(1f)
+            )
+            StatCard(
+                value = userMetrics.students.toString(),
+                label = stringResource(Res.string.estudiantes),
+                icon = Icons.Outlined.School,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
+            StatCard(
+                value = userMetrics.staff.toString(),
+                label = stringResource(Res.string.staff),
+                icon = Icons.Outlined.Badge,
+                modifier = Modifier.weight(1f)
+            )
+            StatCard(
+                value = userMetrics.admins.toString(),
+                label = stringResource(Res.string.administradores),
+                icon = Icons.Outlined.AdminPanelSettings,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun StaffSection(staffMetrics: StaffMetrics) {
+    val spacing = UcbEncuentraTheme.spacing
+    val colors = UcbEncuentraTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
+        AppOverline(stringResource(Res.string.actividad_del_staff))
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
+            StatCard(
+                value = staffMetrics.itemsRegistered.toString(),
+                label = stringResource(Res.string.objeto_registrado),
+                icon = Icons.Outlined.Inventory2,
+                modifier = Modifier.weight(1f)
+            )
+            StatCard(
+                value = staffMetrics.deliveries.toString(),
+                label = stringResource(Res.string.objetos_entregados),
+                icon = Icons.Outlined.TaskAlt,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
+            StatCard(
+                value = staffMetrics.claimsApproved.toString(),
+                label = stringResource(Res.string.reclamo_aprobado),
+                icon = Icons.Outlined.CheckCircle,
+                valueColor = colors.success,
+                modifier = Modifier.weight(1f)
+            )
+            StatCard(
+                value = staffMetrics.claimsRejected.toString(),
+                label = stringResource(Res.string.reclamo_rechazado),
+                icon = Icons.Outlined.Cancel,
+                valueColor = colors.error,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        if (staffMetrics.byStaffMember.isNotEmpty()) {
+            AppCard(Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(spacing.large), verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
+                    AppTitle(stringResource(Res.string.actividad_por_funcionario))
+                    staffMetrics.byStaffMember.forEach { member ->
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                AppBody(member.staffName, color = colors.onSurface, modifier = Modifier.weight(1f))
+                                AppTitle(member.totalActions.toString())
+                            }
+                            val details = listOfNotNull(
+                                if (member.itemsRegistered > 0) "${member.itemsRegistered} reg." else null,
+                                if (member.claimsApproved > 0) "${member.claimsApproved} aprob." else null,
+                                if (member.claimsRejected > 0) "${member.claimsRejected} rech." else null,
+                                if (member.deliveries > 0) "${member.deliveries} ent." else null,
+                                if (member.custodyChanges > 0) "${member.custodyChanges} cust." else null
+                            ).joinToString(" â€¢ ")
+                            if (details.isNotBlank()) {
+                                AppLabel(details, color = colors.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StudentSection(studentMetrics: StudentMetrics) {
+    val spacing = UcbEncuentraTheme.spacing
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
+        AppOverline(stringResource(Res.string.actividad_de_estudiantes))
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
+            StatCard(
+                value = studentMetrics.reportsCreated.toString(),
+                label = stringResource(Res.string.reportes_registrados),
+                icon = Icons.Outlined.Assignment,
+                modifier = Modifier.weight(1f)
+            )
+            StatCard(
+                value = studentMetrics.claimsCreated.toString(),
+                label = stringResource(Res.string.reclamos_pendientes),
+                icon = Icons.Outlined.Gavel,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
+            StatCard(
+                value = studentMetrics.reportsClosed.toString(),
+                label = stringResource(Res.string.reportes_cerrados),
+                icon = Icons.Outlined.AssignmentReturn,
+                modifier = Modifier.weight(1f)
+            )
+            StatCard(
+                value = studentMetrics.itemsRecovered.toString(),
+                label = stringResource(Res.string.objetos_recuperados),
+                icon = Icons.Outlined.TaskAlt,
+                valueColor = UcbEncuentraTheme.colors.success,
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }
@@ -175,13 +334,14 @@ private fun PeriodFilter(state: MetricsState, onEvent: (MetricsEvent) -> Unit) {
 private fun Headline(metrics: Metrics) {
     val spacing = UcbEncuentraTheme.spacing
     Column(verticalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
+        AppOverline(stringResource(Res.string.inventario))
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
             StatCard(
                 value = metrics.found.toString(), label = stringResource(Res.string.objetos_encontrados), icon = Icons.Outlined.Inventory2,
                 modifier = Modifier.weight(1f)
             )
             StatCard(
-                value = metrics.recoveryPercent?.let { "$it %" } ?: "—",
+                value = metrics.recoveryPercent?.let { "$it %" } ?: "â€”",
                 label = stringResource(Res.string.volvieron_a_su_dueno, metrics.returned), icon = Icons.Outlined.TaskAlt,
                 valueColor = UcbEncuentraTheme.colors.success, modifier = Modifier.weight(1f)
             )
@@ -205,7 +365,7 @@ private fun CategoryChart(rows: List<CategoryRecovery>) {
     val spacing = UcbEncuentraTheme.spacing
     val colors = UcbEncuentraTheme.colors
     AppCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(spacing.large), verticalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
+        Column(modifier = Modifier.padding(spacing.large), verticalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
             AppTitle(stringResource(Res.string.recuperacion_por_categoria))
             AppLabel(stringResource(Res.string.porcentaje_de_objetos_encontrados_que_volvieron), color = colors.onSurfaceVariant)
             rows.forEach { row ->
@@ -238,7 +398,7 @@ private fun Destinations(metrics: Metrics) {
     val spacing = UcbEncuentraTheme.spacing
     val colors = UcbEncuentraTheme.colors
     AppCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(spacing.large), verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
+        Column(modifier = Modifier.padding(spacing.large), verticalArrangement = Arrangement.spacedBy(spacing.medium)) {
             AppTitle(stringResource(Res.string.destino_de_los_objetos))
             listOf(
                 stringResource(Res.string.devueltos_a_su_dueno) to metrics.returned,
@@ -258,12 +418,11 @@ private fun Destinations(metrics: Metrics) {
     }
 }
 
-/** "3,5 días" (un decimal por debajo de 10; entero desde 10) o "—" si no hay datos. */
-// i18n: devuelve el texto en español (lo prueban los tests); la pantalla lo traduce con tr().
+/** "3,5 dÃ­as" (un decimal por debajo de 10; entero desde 10) o "â€”" si no hay datos. */
 internal fun days(value: Double?): String {
-    if (value == null) return "—"  // i18n: tr
+    if (value == null) return "â€”"  // i18n: tr
     val text = if (value < 10) ((value * 10).roundToInt() / 10.0).toString().replace('.', ',').removeSuffix(",0") else value.roundToInt().toString()  // i18n: tr
-    return if (text == "1") "1 día" else "$text días"  // i18n: tr
+    return if (text == "1") "1 dÃ­a" else "$text dÃ­as"  // i18n: tr
 }
 
 private val BAR_HEIGHT = 12.dp

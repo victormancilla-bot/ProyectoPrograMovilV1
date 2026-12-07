@@ -33,7 +33,16 @@ class BuildExportUseCase(
     suspend operator fun invoke(data: ExportData, request: ExportRequest): Result<ExportFile> = runCatching {
         val user = getCurrentUser()?.takeIf { it.role.isStaff } ?: error(NOT_STAFF)
         val file = ExportBuilder.build(data, request, clock.now(), timeZone)
-        audit.record(EXPORT_ACTION, user.id, request.kind.fileName, "${file.name} · ${file.rows} filas")
+        audit.record(
+            action = EXPORT_ACTION,
+            actorId = user.id,
+            targetId = request.kind.fileName,
+            detail = "${file.name} · ${file.rows} filas",
+            actorRole = user.role.name,
+            campus = user.campus.name,
+            previousState = null,
+            newState = null
+        )
         file
     }
 

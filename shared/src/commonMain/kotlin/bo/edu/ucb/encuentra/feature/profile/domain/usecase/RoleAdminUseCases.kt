@@ -70,7 +70,16 @@ class ChangeUserRoleUseCase(
         }
         tx.run {
             users.updateRole(target.id, role)
-            audit.record(AuditAction.ROLE_CHANGED, actor.id, target.id, "${target.role.label} → ${role.label}")
+            audit.record(
+                action = AuditAction.ROLE_CHANGED,
+                actorId = actor.id,
+                targetId = target.id,
+                detail = "${target.role.label} → ${role.label}",
+                actorRole = actor.role.name,
+                campus = null,
+                previousState = target.role.name,
+                newState = role.name
+            )
         }
         target.copy(role = role)
     }

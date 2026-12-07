@@ -11,6 +11,7 @@ import bo.edu.ucb.encuentra.feature.dashboard.data.outcomesOf
 import bo.edu.ucb.encuentra.feature.dashboard.domain.model.DateRange
 import bo.edu.ucb.encuentra.feature.dashboard.domain.model.ItemOutcome
 import bo.edu.ucb.encuentra.feature.dashboard.domain.model.MetricsCalculator
+import bo.edu.ucb.encuentra.feature.dashboard.domain.model.MetricsData
 import bo.edu.ucb.encuentra.feature.dashboard.domain.model.MetricsPeriod
 import bo.edu.ucb.encuentra.feature.dashboard.domain.repository.MetricsRepository
 import bo.edu.ucb.encuentra.feature.dashboard.domain.usecase.ObserveMetricsUseCase
@@ -43,17 +44,17 @@ import kotlin.time.Duration.Companion.days
 
 private val now = FixedClock.now() // 2026-11-02 12:00 (La Paz)
 
-/** Objeto encontrado hace [foundDaysAgo] días que salió [exitDaysAgo] días atrás (null = sigue en custodia). */
+/** Objeto encontrado hace [foundDaysAgo] dÃ­as que saliÃ³ [exitDaysAgo] dÃ­as atrÃ¡s (null = sigue en custodia). */
 private fun outcome(id: String, sub: Subcategory, status: ItemStatus, foundDaysAgo: Int, exitDaysAgo: Int? = null) =
     ItemOutcome(foundItem(id = id, subcategory = sub, status = status, foundAt = now - foundDaysAgo.days), exitDaysAgo?.let { now - it.days })
 
 private val sample = listOf(
-    outcome("fi-calc", Subcategory.CALCULADORA, ItemStatus.ENTREGADO, foundDaysAgo = 10, exitDaysAgo = 6), // 4 días
-    outcome("fi-laptop", Subcategory.LAPTOP, ItemStatus.ENTREGADO, foundDaysAgo = 20, exitDaysAgo = 18), // 2 días
-    outcome("fi-cel", Subcategory.CELULAR, ItemStatus.DISPONIBLE, foundDaysAgo = 5), // en custodia 5 días
-    outcome("fi-termo", Subcategory.TERMO, ItemStatus.DONADO, foundDaysAgo = 100, exitDaysAgo = 9), // 91 días
-    outcome("fi-gorra", Subcategory.GORRA, ItemStatus.RECLAMADO, foundDaysAgo = 1), // en custodia 1 día
-    outcome("fi-llave", Subcategory.LLAVERO, ItemStatus.DESCARTADO, foundDaysAgo = 200, exitDaysAgo = 105) // 95 días
+    outcome("fi-calc", Subcategory.CALCULADORA, ItemStatus.ENTREGADO, foundDaysAgo = 10, exitDaysAgo = 6), // 4 dÃ­as
+    outcome("fi-laptop", Subcategory.LAPTOP, ItemStatus.ENTREGADO, foundDaysAgo = 20, exitDaysAgo = 18), // 2 dÃ­as
+    outcome("fi-cel", Subcategory.CELULAR, ItemStatus.DISPONIBLE, foundDaysAgo = 5), // en custodia 5 dÃ­as
+    outcome("fi-termo", Subcategory.TERMO, ItemStatus.DONADO, foundDaysAgo = 100, exitDaysAgo = 9), // 91 dÃ­as
+    outcome("fi-gorra", Subcategory.GORRA, ItemStatus.RECLAMADO, foundDaysAgo = 1), // en custodia 1 dÃ­a
+    outcome("fi-llave", Subcategory.LLAVERO, ItemStatus.DESCARTADO, foundDaysAgo = 200, exitDaysAgo = 105) // 95 dÃ­as
 )
 
 private val all = DateRange(null, null)
@@ -118,14 +119,15 @@ class MetricsTest {
 
     @Test
     fun daysAreReadable() {
-        assertEquals("—", days(null))
-        assertEquals("1 día", days(1.0))
-        assertEquals("3,5 días", days(3.46))
-        assertEquals("48 días", days(48.2))
+        assertEquals("â€”", days(null))
+        assertEquals("1 dÃ­a", days(1.0))
+        assertEquals("3,5 dÃ­as", days(3.46))
+        assertEquals("48 dÃ­as", days(48.2))
     }
 
     private val repository = object : MetricsRepository {
         override fun observeOutcomes() = flowOf(sample)
+        override fun observeMetricsData() = flowOf(MetricsData(outcomes = sample))
     }
 
     @Test
@@ -140,7 +142,7 @@ class MetricsTest {
 
         vm.handleEvent(MetricsEvent.OnPeriodSelected(MetricsPeriod.PERSONALIZADO))
         assertEquals(LocalDate(2026, 10, 4), vm.state.value.custom.from)
-        // "Desde" después de "hasta": se intercambian.
+        // "Desde" despuÃ©s de "hasta": se intercambian.
         vm.handleEvent(MetricsEvent.OnFromPicked(LocalDate(2026, 11, 1)))
         vm.handleEvent(MetricsEvent.OnToPicked(LocalDate(2026, 10, 20)))
         assertEquals(DateRange(LocalDate(2026, 10, 20), LocalDate(2026, 11, 1)), vm.state.value.custom)

@@ -50,7 +50,7 @@ class ScheduleDeliveryUseCase(
 ) {
     suspend operator fun invoke(claimId: ItemId, at: Instant): Result<Claim> = runCatching {
         val user = getCurrentUser() ?: throw ClaimRequestException(ItemErrors.NO_SESSION)
-        if (!user.role.isStaff) throw ClaimRequestException(ItemErrors.NOT_STAFF)
+        if (!user.role.isOperational) throw ClaimRequestException(ItemErrors.NOT_STAFF)
         // Un minuto de tolerancia: elegir "ahora" en el reloj no debe fallar por los segundos.
         if (at < clock.now() - TOLERANCE) throw ClaimRequestException(DeliveryErrors.PAST_DATE)
         transaction.run {
@@ -59,8 +59,14 @@ class ScheduleDeliveryUseCase(
             val scheduled = deliveries.saveSchedule(claim, at)
             val local = at.toLocalDateTime(timeZone)
             audit.record(
-                AuditAction.DELIVERY_SCHEDULED, user.id, claim.id.value,
-                "Reclamo #${claim.number} · entrega programada para ${local.date} ${local.time}"
+                action = AuditAction.DELIVERY_SCHEDULED,
+                actorId = user.id,
+                targetId = claim.id.value,
+                detail = "Reclamo #${claim.number} · entrega programada para ${local.date} ${local.time}",
+                actorRole = user.role.name,
+                campus = null,
+                previousState = claim.status.name,
+                newState = claim.status.name
             )
             notifier.onDeliveryScheduled(scheduled, deliveries.itemTitle(claim.foundItemId) ?: "tu objeto")
             scheduled

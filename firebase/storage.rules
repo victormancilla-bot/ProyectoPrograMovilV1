@@ -16,13 +16,17 @@ service firebase.storage {
       return isUcb() && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['STAFF', 'ADMIN'];
     }
 
+    function isOperational() {
+      return isUcb() && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'STAFF';
+    }
+
     function smallImage() {
       return request.resource.size < 2 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
     }
 
     match /found_items/{itemId}/{file} {
       allow read: if file.matches('thumb_.*') ? isUcb() : isStaff();
-      allow write: if isStaff() && smallImage();
+      allow write: if isOperational() && smallImage();
     }
 
     match /lost_reports/{uid}/{file} {

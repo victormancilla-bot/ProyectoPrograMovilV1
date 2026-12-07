@@ -2,6 +2,7 @@ package bo.edu.ucb.encuentra.navigation
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Home
@@ -40,7 +41,19 @@ object RoleTabs {
         RoleTab("Perfil", NavRoute.Profile, Icons.Filled.Person)
     )
 
-    fun forRole(role: Role): List<RoleTab> = if (role.isStaff) staff else student
+    val admin = listOf(
+        RoleTab("Panel", NavRoute.Dashboard, Icons.Filled.Dashboard),
+        RoleTab("Inventario", NavRoute.Inventory, Icons.Filled.Inventory2),
+        RoleTab("Reclamos", NavRoute.Claims, Icons.Filled.Assignment),
+        RoleTab("Roles", NavRoute.UserRoles, Icons.Filled.AdminPanelSettings),
+        RoleTab("Perfil", NavRoute.Profile, Icons.Filled.Person)
+    )
+
+    fun forRole(role: Role): List<RoleTab> = when (role) {
+        Role.ADMIN -> admin
+        Role.STAFF -> staff
+        Role.ESTUDIANTE -> student
+    }
 
     fun centerActionFor(role: Role): RoleTab? = if (role.isStaff) null else studentReport
 }

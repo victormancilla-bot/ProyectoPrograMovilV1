@@ -15,7 +15,8 @@ data class DashboardState(
     val source: StatsSource? = null,
     val latestClaims: List<PendingClaim> = emptyList(),
     /** Para "Hace 2 horas"; se actualiza con cada cambio. */
-    val now: Instant? = null
+    val now: Instant? = null,
+    val isAdmin: Boolean = false
 )
 
 /** A qué parte lleva cada tarjeta de contador. */
@@ -26,6 +27,7 @@ sealed class DashboardEvent {
     data object OnSeeAllClaims : DashboardEvent()
     data object OnOpenAudit : DashboardEvent()
     data object OnOpenMetrics : DashboardEvent()
+    data object OnOpenAlerts : DashboardEvent()
     data class OnClaimClicked(val claimId: String) : DashboardEvent()
     data class OnStatClicked(val target: StatTarget) : DashboardEvent()
     data object OnRetry : DashboardEvent()
@@ -38,5 +40,6 @@ sealed class DashboardEffect {
     data object NavigateToRetention : DashboardEffect()
     data object NavigateToAudit : DashboardEffect()
     data object NavigateToMetrics : DashboardEffect()
+    data object NavigateToAlerts : DashboardEffect()
     data class NavigateToClaimDetail(val claimId: String) : DashboardEffect()
 }

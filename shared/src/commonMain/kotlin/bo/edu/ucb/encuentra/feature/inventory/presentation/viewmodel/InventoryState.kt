@@ -24,7 +24,8 @@ data class InventoryState(
     val custodyDraft: CustodyDraft? = null,
     val working: Boolean = false,
     val actionError: String? = null,
-    val info: String? = null
+    val info: String? = null,
+    val isAdmin: Boolean = false
 ) {
     val visible: List<InventoryEntry> get() = InventorySearch.apply(entries, filter, query)
 }

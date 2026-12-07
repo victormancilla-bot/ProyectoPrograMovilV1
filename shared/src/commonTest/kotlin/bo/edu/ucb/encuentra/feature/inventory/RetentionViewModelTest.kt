@@ -55,6 +55,7 @@ class RetentionViewModelTest {
             ObserveRetentionUseCase(repository, getCurrentUser, FixedClock),
             ResolveExpiredItemUseCase(repository, DonateItemUseCase(change), DiscardItemUseCase(change), getCurrentUser, FixedClock),
             CheckRetentionUseCase(repository, NotificationCenter(InMemoryNotifications(), RecordingNotifier(), getCurrentUser), FixedClock, BoliviaTime),
+            getCurrentUser,
             FixedClock,
             messages
         )

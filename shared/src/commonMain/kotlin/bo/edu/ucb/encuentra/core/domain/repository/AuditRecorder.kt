@@ -8,4 +8,17 @@ import bo.edu.ucb.encuentra.core.domain.model.AuditAction
  */
 interface AuditRecorder {
     suspend fun record(action: AuditAction, actorId: String, targetId: String, detail: String)
+
+    suspend fun record(
+        action: AuditAction,
+        actorId: String,
+        targetId: String,
+        detail: String,
+        actorRole: String?,
+        campus: String?,
+        previousState: String?,
+        newState: String?
+    ) {
+        record(action, actorId, targetId, detail)
+    }
 }

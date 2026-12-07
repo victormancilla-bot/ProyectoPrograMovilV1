@@ -53,7 +53,11 @@ data class AuditLogDto(
     val actorId: String = "",
     val targetId: String = "",
     val detail: String = "",
-    val at: Long = 0
+    val at: Long = 0,
+    val actorRole: String? = null,
+    val campus: String? = null,
+    val previousState: String? = null,
+    val newState: String? = null
 )
 
 /** `found_item_secrets/{itemId}`: respuestas esperadas de las preguntas de control. Solo el staff (V01/V03). */
@@ -120,7 +124,11 @@ fun AuditLogEntity.toDto() = AuditLogDto(
     actorId = actorId,
     targetId = targetId,
     detail = detail,
-    at = at
+    at = at,
+    actorRole = actorRole,
+    campus = campus,
+    previousState = previousState,
+    newState = newState
 )
 
 /** El id local (autoincremental) no viaja: cada teléfono numera sus filas. */
@@ -130,7 +138,11 @@ fun AuditLogDto.toEntity(): AuditLogEntity? = parsingEnum {
         actorId = actorId.ifBlank { return null },
         targetId = targetId,
         detail = detail,
-        at = at
+        at = at,
+        actorRole = actorRole,
+        campus = campus,
+        previousState = previousState,
+        newState = newState
     )
 }
 

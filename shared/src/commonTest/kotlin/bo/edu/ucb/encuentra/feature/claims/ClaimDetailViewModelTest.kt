@@ -57,6 +57,7 @@ class ClaimDetailViewModelTest {
             ObserveClaimReviewUseCase(store, current),
             ApproveClaimUseCase(change),
             RejectClaimUseCase(change),
+            current,
             FixedClock
         )
     }

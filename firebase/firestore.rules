@@ -46,6 +46,10 @@ service cloud.firestore {
       return signedIn() && roleOf(request.auth.uid) in ['STAFF', 'ADMIN'];
     }
 
+    function isOperational() {
+      return signedIn() && roleOf(request.auth.uid) == 'STAFF';
+    }
+
     // S05 · Auditoría append-only: se agrega, nunca se cambia ni se borra (ni siquiera un admin).
     match /audit_logs/{logId} {
       // Solo el staff la consulta (visor de auditoría).
@@ -58,7 +62,18 @@ service cloud.firestore {
                     && request.resource.data.actorId == request.auth.uid
                     && request.resource.data.at is int
                     && request.resource.data.at <= request.time.toMillis() + 300000
-                    && request.resource.data.keys().hasOnly(['action', 'actorId', 'targetId', 'detail', 'at']);
+                    && request.resource.data.keys().hasOnly([
+                         'action', 'actorId', 'actorRole', 'targetId', 'campus',
+                         'previousState', 'newState', 'detail', 'at'
+                       ])
+                    && text(request.resource.data.action, 50)
+                    && text(request.resource.data.actorId, 100)
+                    && text(request.resource.data.targetId, 100)
+                    && text(request.resource.data.detail, 1000)
+                    && optText(request.resource.data.get('actorRole', null), 30)
+                    && optText(request.resource.data.get('campus', null), 40)
+                    && optText(request.resource.data.get('previousState', null), 40)
+                    && optText(request.resource.data.get('newState', null), 40);
 
       // W01: volver a subir la MISMA acción (reintento del worker) no cambia nada y se acepta.
       allow update: if signedIn() && request.resource.data == resource.data;
@@ -115,9 +130,10 @@ service cloud.firestore {
     match /lost_reports/{reportId} {
       allow read: if isUcb() && (resource.data.ownerId == request.auth.uid || isStaff());
       allow create: if isUcb() && request.resource.data.ownerId == request.auth.uid
+                    && roleOf(request.auth.uid) != 'ADMIN'
                     && validLostReport(request.resource.data);
       allow update: if isUcb() && request.resource.data.ownerId == resource.data.ownerId
-                    && (resource.data.ownerId == request.auth.uid || isStaff())
+                    && (resource.data.ownerId == request.auth.uid || isOperational())
                     && validLostReport(request.resource.data);
       allow delete: if false;
     }
@@ -126,9 +142,9 @@ service cloud.firestore {
     // El estudiante ve found_items_public. Las respuestas esperadas tampoco están aquí (found_item_secrets).
     match /found_items/{itemId} {
       allow read: if isStaff();
-      allow create: if isStaff() && request.resource.data.registeredBy == request.auth.uid
+      allow create: if isOperational() && request.resource.data.registeredBy == request.auth.uid
                     && validFoundItem(request.resource.data);
-      allow update: if isStaff() && request.resource.data.registeredBy == resource.data.registeredBy
+      allow update: if isOperational() && request.resource.data.registeredBy == resource.data.registeredBy
                     && validFoundItem(request.resource.data);
       allow delete: if false;
     }
@@ -137,7 +153,7 @@ service cloud.firestore {
     // reclamos falsos armados copiando la descripción. La escribe solo el teléfono del staff.
     match /found_items_public/{itemId} {
       allow read: if isUcb();
-      allow write: if isStaff()
+      allow write: if isOperational()
                    && request.resource.data.keys().hasOnly(['title', 'category', 'subcategory', 'campus',
                         'foundZone', 'foundAt', 'status', 'controlQuestions', 'retentionUntil', 'createdAt',
                         'thumbnail'])
@@ -152,9 +168,10 @@ service cloud.firestore {
     match /claims/{claimId} {
       allow read: if isUcb() && (resource.data.claimantId == request.auth.uid || isStaff());
       allow create: if isUcb() && request.resource.data.claimantId == request.auth.uid
+                    && roleOf(request.auth.uid) != 'ADMIN'
                     && request.resource.data.status == 'PENDIENTE'
                     && shortList(request.resource.data.controlAnswers, 5);
-      allow update: if isStaff() && request.resource.data.claimantId == resource.data.claimantId;
+      allow update: if isOperational() && request.resource.data.claimantId == resource.data.claimantId;
       allow update: if isUcb() && resource.data.claimantId == request.auth.uid
                     && shortList(request.resource.data.controlAnswers, 5)
                     && onlyChanges(['status', 'controlAnswers', 'failedAttempts', 'reviewedAt'])
@@ -166,9 +183,9 @@ service cloud.firestore {
     // L06b · Coincidencias: llevan el dueño del reporte. Las ve y calcula su dueño o el staff.
     match /matches/{matchId} {
       allow read: if isUcb() && (resource.data.ownerId == request.auth.uid || isStaff());
-      allow create: if isUcb() && (request.resource.data.ownerId == request.auth.uid || isStaff());
+      allow create: if isUcb() && (request.resource.data.ownerId == request.auth.uid || isOperational());
       allow update: if isUcb() && request.resource.data.ownerId == resource.data.ownerId
-                    && (resource.data.ownerId == request.auth.uid || isStaff());
+                    && (request.resource.data.ownerId == request.auth.uid || isOperational());
       allow delete: if false;
     }
 
@@ -181,19 +198,19 @@ service cloud.firestore {
     // Originales de los objetos encontrados: solo staff (S04/S06).
     match /found_item_photos/{photoId} {
       allow read: if isStaff();
-      allow write: if isStaff() && validPhoto(request.resource.data);
+      allow write: if isOperational() && validPhoto(request.resource.data);
     }
 
     // Miniatura (primera foto, 320 px) para el catálogo: la ve toda cuenta UCB.
     match /found_item_thumbs/{itemId} {
       allow read: if isUcb();
-      allow write: if isStaff() && validPhoto(request.resource.data);
+      allow write: if isOperational() && validPhoto(request.resource.data);
     }
 
     // Foto de referencia del reporte: el dueño y el staff.
     match /report_photos/{reportId} {
       allow read: if isUcb() && (resource.data.ownerId == request.auth.uid || isStaff());
-      allow write: if isUcb() && request.resource.data.ownerId == request.auth.uid
+      allow write: if isUcb() && (request.resource.data.ownerId == request.auth.uid || isOperational())
                    && validPhoto(request.resource.data);
     }
 
@@ -221,7 +238,8 @@ service cloud.firestore {
 
 
     match /found_item_secrets/{itemId} {
-      allow read, write: if isStaff();
+      allow read: if isStaff();
+      allow write: if isOperational();
     }
   }
 }

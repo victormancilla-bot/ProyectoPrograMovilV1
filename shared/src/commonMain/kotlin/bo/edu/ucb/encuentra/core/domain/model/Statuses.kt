@@ -58,6 +58,7 @@ enum class AuditAction(val label: String) {
     ITEM_DISCARDED("Objeto descartado"),
     ITEM_DONATED("Objeto donado"),
     ROLE_CHANGED("Rol cambiado"),
+    REPORT_CREATED("Reporte creado"),
     REPORT_CLOSED("Reporte cerrado"),
     DELIVERY_SCHEDULED("Entrega programada"),
     DATA_EXPORTED("Datos exportados")

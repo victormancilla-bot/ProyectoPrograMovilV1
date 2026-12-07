@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import bo.edu.ucb.encuentra.core.presentation.UserMessages
 import bo.edu.ucb.encuentra.core.domain.model.FoundItem
+import bo.edu.ucb.encuentra.core.domain.model.Role
+import bo.edu.ucb.encuentra.core.domain.usecase.GetCurrentUserUseCase
 import bo.edu.ucb.encuentra.feature.inventory.domain.model.RetentionAction
 import bo.edu.ucb.encuentra.feature.inventory.domain.model.RetentionOverview
 import bo.edu.ucb.encuentra.feature.inventory.domain.usecase.CheckRetentionUseCase
@@ -31,7 +33,8 @@ data class RetentionState(
     val now: Instant,
     val pending: PendingResolution? = null,
     val note: String = "",
-    val working: Boolean = false
+    val working: Boolean = false,
+    val isAdmin: Boolean = false
 )
 
 sealed class RetentionEvent {
@@ -53,12 +56,19 @@ class RetentionViewModel(
     private val observeRetention: ObserveRetentionUseCase,
     private val resolveExpired: ResolveExpiredItemUseCase,
     private val checkRetention: CheckRetentionUseCase,
+    getCurrentUser: GetCurrentUserUseCase,
     private val clock: Clock,
     /** F11: avisos unificados (snackbar). */
     private val messages: UserMessages
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(RetentionState(now = clock.now()))
+    private val user = getCurrentUser()
+    private val _state = MutableStateFlow(
+        RetentionState(
+            now = clock.now(),
+            isAdmin = user?.role == Role.ADMIN
+        )
+    )
     val state: StateFlow<RetentionState> = _state.asStateFlow()
 
     private val _effects = MutableSharedFlow<RetentionEffect>()
@@ -74,7 +84,11 @@ class RetentionViewModel(
 
     fun handleEvent(event: RetentionEvent) {
         when (event) {
-            is RetentionEvent.OnRequest -> _state.update { it.copy(pending = PendingResolution(event.item, event.action), note = "") }
+            is RetentionEvent.OnRequest -> {
+                if (!state.value.isAdmin) {
+                    _state.update { it.copy(pending = PendingResolution(event.item, event.action), note = "") }
+                }
+            }
             is RetentionEvent.OnNoteChanged -> _state.update { it.copy(note = event.value.take(NOTE_MAX)) }
             RetentionEvent.OnDismiss -> _state.update { it.copy(pending = null, note = "") }
             RetentionEvent.OnConfirm -> confirm()

@@ -11,6 +11,7 @@ import bo.edu.ucb.encuentra.feature.foundform.BoliviaTime
 import bo.edu.ucb.encuentra.feature.foundform.FakeSession
 import bo.edu.ucb.encuentra.feature.foundform.FixedClock
 import bo.edu.ucb.encuentra.feature.foundform.demoUser
+import bo.edu.ucb.encuentra.feature.myreports.RecordingAudit
 import bo.edu.ucb.encuentra.feature.reportwizard.domain.model.TimeSlot
 import bo.edu.ucb.encuentra.feature.reportwizard.domain.usecase.ReportFieldError
 import bo.edu.ucb.encuentra.feature.reportwizard.domain.usecase.SubmitLostReportUseCase
@@ -52,7 +53,7 @@ class ReportWizardViewModelTest {
         val session = GetCurrentUserUseCase(FakeSession(demoUser(Role.ESTUDIANTE)))
         viewModel = ReportWizardViewModel(
             validate,
-            SubmitLostReportUseCase(validate, repository, matching, session, FixedClock),
+            SubmitLostReportUseCase(validate, repository, matching, session, RecordingAudit(), FixedClock),
             session,
             GetContactPhoneUseCase(InMemoryPreferences(), session)
         )
@@ -72,7 +73,7 @@ class ReportWizardViewModelTest {
         val validate = ValidateReportStepUseCase(FixedClock, BoliviaTime)
         val vm = ReportWizardViewModel(
             validate,
-            SubmitLostReportUseCase(validate, repository, matching, session, FixedClock),
+            SubmitLostReportUseCase(validate, repository, matching, session, RecordingAudit(), FixedClock),
             session,
             GetContactPhoneUseCase(prefs, session)
         )

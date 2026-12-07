@@ -106,8 +106,10 @@ class RegisterFoundItemUseCaseTest {
 
     @Test
     fun onlyStaffCanRegister() = runTest {
-        val result = register(demoUser(Role.ESTUDIANTE))(validFoundDraft)
-        assertEquals(RegisterFoundItemUseCase.NOT_STAFF, result.exceptionOrNull()?.message)
+        val resultStudent = register(demoUser(Role.ESTUDIANTE))(validFoundDraft)
+        val resultAdmin = register(demoUser(Role.ADMIN))(validFoundDraft)
+        assertEquals(RegisterFoundItemUseCase.NOT_STAFF, resultStudent.exceptionOrNull()?.message)
+        assertEquals(RegisterFoundItemUseCase.NOT_STAFF, resultAdmin.exceptionOrNull()?.message)
         assertEquals(RegisterFoundItemUseCase.NO_SESSION, register(null)(validFoundDraft).exceptionOrNull()?.message)
         assertTrue(repository.saved.isEmpty())
     }

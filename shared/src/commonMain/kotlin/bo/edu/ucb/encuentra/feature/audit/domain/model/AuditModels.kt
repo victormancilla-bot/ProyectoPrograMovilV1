@@ -39,10 +39,14 @@ data class AuditEntry(
     val targetKind: AuditTargetKind,
     val targetLabel: String,
     val itemKey: String?,
-    val detail: String
+    val detail: String,
+    val actorRole: String? = null,
+    val campus: String? = null,
+    val previousState: String? = null,
+    val newState: String? = null
 ) {
     internal val searchText: String =
-        AuditFilter.normalize(listOf(targetLabel, targetId, itemKey.orEmpty(), detail).joinToString(" "))
+        AuditFilter.normalize(listOf(targetLabel, targetId, itemKey.orEmpty(), detail, actorName, actorRole.orEmpty(), campus.orEmpty()).joinToString(" "))
 }
 
 /** Filtro por fecha del visor. */
@@ -53,10 +57,13 @@ enum class AuditPeriod(val label: String) {
     TODO("Todo")
 }
 
-/** Filtros del visor: objeto (texto: nombre, código o reclamo), persona y fecha. */
+/** Filtros del visor: objeto (texto), persona, rol, sede, acción y fecha. */
 data class AuditFilter(
     val query: String = "",
     val actorId: String? = null,
+    val actorRole: String? = null,
+    val campus: String? = null,
+    val action: AuditAction? = null,
     val period: AuditPeriod = AuditPeriod.TODO
 ) {
     fun apply(entries: List<AuditEntry>, now: Instant, timeZone: TimeZone): List<AuditEntry> {
@@ -64,6 +71,9 @@ data class AuditFilter(
         val today = now.toLocalDateTime(timeZone).date
         return entries.filter { entry ->
             (actorId == null || entry.actorId == actorId) &&
+                (actorRole == null || entry.actorRole == actorRole) &&
+                (campus == null || entry.campus == campus) &&
+                (action == null || entry.action == action) &&
                 words.all { it in entry.searchText } &&
                 when (period) {
                     AuditPeriod.HOY -> entry.at.toLocalDateTime(timeZone).date == today

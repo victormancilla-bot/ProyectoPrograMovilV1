@@ -25,6 +25,7 @@ object RouteGuard {
         Access.STAFF -> when {
             user == null -> NavRoute.Login
             !user.role.isStaff -> homeFor(user.role)
+            user.role == Role.ADMIN && (route == NavRoute.FoundForm || route == NavRoute.FoundCapture || route is NavRoute.Delivery) -> NavRoute.Dashboard
             else -> null
         }
         // S03: el staff que no es admin vuelve a su Panel; el estudiante, a su Home.

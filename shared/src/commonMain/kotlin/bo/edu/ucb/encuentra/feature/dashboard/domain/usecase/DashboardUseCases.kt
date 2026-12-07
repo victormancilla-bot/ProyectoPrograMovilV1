@@ -11,6 +11,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -24,14 +25,14 @@ import kotlin.time.Instant
 
 /**
  * Contadores en vivo del Dashboard (D01), sin refrescar:
- * - **Realtime Database** (`stats/`) cuando Firebase está configurado y el nodo existe.
- * - **Room** mientras tanto (primero se muestra lo local, así nunca se queda cargando sin internet) o si
- *   Firebase no está disponible: los COUNT de Room también se actualizan solos.
+ * - **Realtime Database** (`stats/`) cuando Firebase estÃ¡ configurado y el nodo existe.
+ * - **Room** mientras tanto (primero se muestra lo local, asÃ­ nunca se queda cargando sin internet) o si
+ *   Firebase no estÃ¡ disponible: los COUNT de Room tambiÃ©n se actualizan solos.
  * "Por vencer" depende de la hora: se recalcula cada [tick].
  */
 class ObserveDashboardStatsUseCase(
     private val repository: DashboardRepository,
-    /** "Ahora", re-emitido periódicamente. Los tests pasan un instante fijo para no esperar un reloj infinito. */
+    /** "Ahora", re-emitido periÃ³dicamente. Los tests pasan un instante fijo para no esperar un reloj infinito. */
     private val ticks: Flow<Instant>
 ) {
     constructor(repository: DashboardRepository, clock: Clock, tick: Duration = 30.minutes) :
@@ -39,14 +40,28 @@ class ObserveDashboardStatsUseCase(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     operator fun invoke(): Flow<LiveStats> =
-        repository.observeRealtimeStats()
-            .onStart { emit(null) }
-            // Sin google-services.json (o sin permisos) se sigue con Room.
-            .catch { error -> if (error is CancellationException) throw error else emit(null) }
-            .distinctUntilChanged()
-            .flatMapLatest { remote ->
-                if (remote != null) flowOf(LiveStats(remote, StatsSource.REALTIME_DATABASE)) else localStats()
+        combine(
+            repository.observeRealtimeStats()
+                .onStart { emit(null) }
+                .catch { error -> if (error is CancellationException) throw error else emit(null) },
+            localStats()
+        ) { remote, local ->
+            if (remote != null) {
+                LiveStats(
+                    stats = remote.copy(
+                        totalUsers = local.stats.totalUsers,
+                        staffCount = local.stats.staffCount,
+                        studentCount = local.stats.studentCount,
+                        reportsCreated = local.stats.reportsCreated,
+                        deliveredCount = local.stats.deliveredCount,
+                        openClaimsCount = local.stats.openClaimsCount
+                    ),
+                    source = StatsSource.REALTIME_DATABASE
+                )
+            } else {
+                local
             }
+        }.distinctUntilChanged()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun localStats(): Flow<LiveStats> =
@@ -63,7 +78,7 @@ internal fun clockTicks(clock: Clock, tick: Duration): Flow<Instant> = flow {
     }
 }
 
-/** "Últimos reclamos pendientes" del Dashboard: los 3 más recientes; "Ver todos" abre la lista completa. */
+/** "Ãšltimos reclamos pendientes" del Dashboard: los 3 mÃ¡s recientes; "Ver todos" abre la lista completa. */
 class ObserveLatestPendingClaimsUseCase(private val repository: DashboardRepository) {
     operator fun invoke(limit: Int = LIMIT): Flow<List<PendingClaim>> = repository.observeLatestPendingClaims(limit)
 
