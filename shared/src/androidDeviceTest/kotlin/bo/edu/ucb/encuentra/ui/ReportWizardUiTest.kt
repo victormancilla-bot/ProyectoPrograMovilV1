@@ -9,7 +9,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import bo.edu.ucb.encuentra.core.InMemoryPreferences
+import bo.edu.ucb.encuentra.core.domain.model.AuditAction
 import bo.edu.ucb.encuentra.core.domain.model.Role
+import bo.edu.ucb.encuentra.core.domain.repository.AuditRecorder
 import bo.edu.ucb.encuentra.core.domain.usecase.GetContactPhoneUseCase
 import bo.edu.ucb.encuentra.core.domain.usecase.GetCurrentUserUseCase
 import bo.edu.ucb.encuentra.feature.foundform.FakeSession
@@ -37,7 +39,9 @@ class ReportWizardUiTest {
         val user = GetCurrentUserUseCase(FakeSession(demoUser(Role.ESTUDIANTE)))
         val viewModel = ReportWizardViewModel(
             validate,
-            SubmitLostReportUseCase(validate, FakeLostReportRepository(), FakeMatchingTrigger(), user, UiClock),
+            SubmitLostReportUseCase(validate, FakeLostReportRepository(), FakeMatchingTrigger(), user, object : AuditRecorder {
+                override suspend fun record(action: AuditAction, actorId: String, targetId: String, detail: String) = Unit
+            }, UiClock),
             user,
             GetContactPhoneUseCase(InMemoryPreferences(), user)
         )

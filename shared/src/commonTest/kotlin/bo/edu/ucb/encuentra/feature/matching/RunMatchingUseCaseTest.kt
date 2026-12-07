@@ -95,14 +95,14 @@ class RunMatchingUseCaseTest {
 
     @Test
     fun editedReportDropsStaleProposalsAndKeepsConfirmedOnes() = runTest {
-        val store = FakeMatchingStore(items = listOf(foundItem(id = "fi-calc"), foundItem(id = "fi-laptop", subcategory = Subcategory.LAPTOP)))
+        val store = FakeMatchingStore(items = listOf(foundItem(id = "fi-calc"), foundItem(id = "fi-mochila", subcategory = Subcategory.MOCHILA)))
         val matching = RunMatchingUseCase(store, FixedConfig(), FixedClock)
         matching.onReportCreated(lostReport())
         assertEquals(listOf("fi-calc"), store.matches.values.map { it.foundItemId.value })
 
         // El dueño corrige: no era una calculadora sino una laptop.
-        matching.onReportUpdated(lostReport(subcategory = Subcategory.LAPTOP))
-        assertEquals(listOf("fi-laptop"), store.matches.values.map { it.foundItemId.value })
+        matching.onReportUpdated(lostReport(subcategory = Subcategory.MOCHILA))
+        assertEquals(listOf("fi-mochila"), store.matches.values.map { it.foundItemId.value })
     }
 
     @Test
@@ -144,7 +144,7 @@ class RunMatchingUseCaseTest {
 
     @Test
     fun noCandidatesMeansNoMatchesAndNoNotification() = runTest {
-        val store = FakeMatchingStore(items = listOf(foundItem(subcategory = Subcategory.LAPTOP)))
+        val store = FakeMatchingStore(items = listOf(foundItem(subcategory = Subcategory.MOCHILA)))
         RunMatchingUseCase(store, FixedConfig(), FixedClock).onReportCreated(lostReport())
         assertTrue(store.matches.isEmpty())
         assertTrue(store.notifications.isEmpty())
