@@ -18,6 +18,7 @@ enum class AppLanguage(val tag: String, val label: String) {
 data class DevicePreferences(
     val theme: ThemeMode = ThemeMode.SISTEMA,
     val language: AppLanguage = AppLanguage.ES,
+    val isLanguageManual: Boolean = false,
     /** F11: ya se explicó en este teléfono para qué son los avisos (no se insiste en cada ingreso). */
     val notificationsRationaleShown: Boolean = false
 )
