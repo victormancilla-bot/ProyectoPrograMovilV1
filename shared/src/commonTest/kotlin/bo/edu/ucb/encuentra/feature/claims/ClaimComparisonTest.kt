@@ -17,7 +17,7 @@ class ClaimComparisonTest {
 
         assertEquals(listOf(true, true, true, true, true), listOf("Tipo", "Marca", "Color", "Lugar", "Fecha").map { lines.getValue(it).matches })
         // El staff ve el detalle exacto y la descripción privada (el estudiante no, M05).
-        assertEquals("Bloque C · Aula 201", lines.getValue("Lugar").found)
+        assertEquals("Tupuraya 1 - Bloque C · Aula 201", lines.getValue("Lugar").found)
         assertEquals("Calculadora Casio fx-991 con un nombre escrito en la tapa.", lines.getValue("Descripción").found)
         assertNull(lines.getValue("Descripción").matches)
     }

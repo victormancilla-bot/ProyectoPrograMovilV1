@@ -21,7 +21,8 @@ data class FoundCatalogState(
     val loading: Boolean = true,
     val error: String? = null,
     val items: List<CatalogItem> = emptyList(),
-    val filter: CatalogFilter = CatalogFilter()
+    val filter: CatalogFilter = CatalogFilter(),
+    val selectedItem: CatalogItem? = null
 ) {
     val visible: List<CatalogItem> get() = items.filter(filter::matches)
 
@@ -36,7 +37,8 @@ sealed class FoundCatalogEvent {
     data class OnCategorySelected(val category: Category?) : FoundCatalogEvent()
     data class OnZoneSelected(val zone: CampusZone?) : FoundCatalogEvent()
     data object OnClearFilters : FoundCatalogEvent()
-    /** "¿Es tuyo?": se reporta y el matching lo conecta con este objeto. */
+    data class OnItemClicked(val item: CatalogItem) : FoundCatalogEvent()
+    data object OnDismissDetail : FoundCatalogEvent()
     data object OnReport : FoundCatalogEvent()
 }
 
@@ -44,7 +46,7 @@ sealed class FoundCatalogEffect {
     data object NavigateToReport : FoundCatalogEffect()
 }
 
-/** L07 · Catálogo de objetos encontrados (vista limitada) con filtros por categoría y zona. */
+/** L07 · Catálogo de objetos encontrados con mapa y vista detallada. */
 class FoundCatalogViewModel(observeCatalog: ObserveFoundCatalogUseCase) : ViewModel() {
 
     private val _state = MutableStateFlow(FoundCatalogState())
@@ -66,6 +68,8 @@ class FoundCatalogViewModel(observeCatalog: ObserveFoundCatalogUseCase) : ViewMo
             is FoundCatalogEvent.OnCategorySelected -> _state.update { it.copy(filter = it.filter.copy(category = event.category)) }
             is FoundCatalogEvent.OnZoneSelected -> _state.update { it.copy(filter = it.filter.copy(zone = event.zone)) }
             FoundCatalogEvent.OnClearFilters -> _state.update { it.copy(filter = CatalogFilter()) }
+            is FoundCatalogEvent.OnItemClicked -> _state.update { it.copy(selectedItem = event.item) }
+            FoundCatalogEvent.OnDismissDetail -> _state.update { it.copy(selectedItem = null) }
             FoundCatalogEvent.OnReport -> viewModelScope.launch { _effects.emit(FoundCatalogEffect.NavigateToReport) }
         }
     }

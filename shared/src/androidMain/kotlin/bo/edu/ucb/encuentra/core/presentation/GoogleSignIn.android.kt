@@ -55,13 +55,21 @@ private suspend fun requestGoogleToken(context: Context): GoogleSignInResult {
         GoogleSignInResult.Failed("No hay cuentas @$UCB_GOOGLE_DOMAIN en este teléfono. Agrega tu cuenta de la UCB en Ajustes > Cuentas.")
     } catch (e: Exception) {
         Log.w(GOOGLE_TAG, "Credential Manager falló", e)
-        GoogleSignInResult.Failed("No se pudo abrir el inicio de sesión con Google.")
+        GoogleSignInResult.Failed("No se pudo abrir el inicio de sesión con Google: ${e.localizedMessage ?: e.message}")
     }
 }
 
 /** `default_web_client_id` del módulo de la app (el shared no tiene su R). */
 private fun Context.webClientId(): String? {
-    val id = resources.getIdentifier("default_web_client_id", "string", packageName)
+    val pkg = packageName
+    var id = resources.getIdentifier("default_web_client_id", "string", pkg)
+    if (id == 0) {
+        val basePkg = pkg.substringBeforeLast(".")
+        id = resources.getIdentifier("default_web_client_id", "string", basePkg)
+    }
+    if (id == 0) {
+        id = resources.getIdentifier("default_web_client_id", "string", "bo.edu.ucb.encuentra")
+    }
     return if (id == 0) null else getString(id)
 }
 

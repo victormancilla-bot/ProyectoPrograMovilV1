@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import bo.edu.ucb.encuentra.core.data.local.seed.DatabaseSeeder
+import bo.edu.ucb.encuentra.core.domain.model.AppLanguage
 import bo.edu.ucb.encuentra.core.domain.model.DevicePreferences
 import bo.edu.ucb.encuentra.core.domain.model.ThemeMode
 import bo.edu.ucb.encuentra.core.domain.usecase.ObserveAppConfigUseCase
@@ -68,9 +69,16 @@ fun App(
         ready = true
     }
 
-    // F09: idioma elegido en el Perfil (S07); key() recompone todo al cambiarlo.
-    CompositionLocalProvider(LocalAppLocale provides devicePrefs.language.tag) {
-        key(devicePrefs.language) {
+    val systemLanguage = LocalAppLocale.current
+    val effectiveLanguage = if (devicePrefs.isLanguageManual) {
+        devicePrefs.language
+    } else {
+        if (systemLanguage.startsWith("en", ignoreCase = true)) AppLanguage.EN else AppLanguage.ES
+    }
+
+    // F09: idioma elegido en el Perfil (S07) o del sistema; key() recompone todo al cambiarlo.
+    CompositionLocalProvider(LocalAppLocale provides effectiveLanguage.tag) {
+        key(effectiveLanguage, systemLanguage) {
             LoadTranslations()
             AppContent(darkTheme, config.maintenanceMode, config.supportContact, retrying, ready) {
                 scope.launch {

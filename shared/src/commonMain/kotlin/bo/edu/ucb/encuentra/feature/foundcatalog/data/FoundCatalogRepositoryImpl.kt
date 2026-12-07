@@ -14,12 +14,18 @@ class FoundCatalogRepositoryImpl(private val dao: FoundItemDao) : FoundCatalogRe
         dao.observeByStatus(ItemStatus.DISPONIBLE).map { list -> list.map { it.toModel().toCatalogItem() } }
 }
 
-/** El recorte se hace aquí: lo que no está en CatalogItem nunca llega a la pantalla. */
+/** Mapea el objeto encontrado al modelo del catálogo público con sus detalles y ubicación en mapa. */
 internal fun FoundItem.toCatalogItem() = CatalogItem(
     id = id.value,
+    title = title,
     category = category,
     subcategory = subcategory,
+    description = description,
     zone = foundZone,
+    locationDetail = foundDetail,
     foundAt = foundAt,
-    photoUrl = photoUrls.firstOrNull()
+    custodyPlace = custodyPlace,
+    custodyDetail = custodyDetail,
+    photoUrl = photoUrls.firstOrNull(),
+    location = location
 )

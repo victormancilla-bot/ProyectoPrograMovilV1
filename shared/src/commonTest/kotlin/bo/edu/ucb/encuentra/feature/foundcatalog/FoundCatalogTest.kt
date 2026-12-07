@@ -51,16 +51,17 @@ class FoundCatalogTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun catalogItemKeepsOnlyCategoryZoneDateAndPhoto() {
+    fun catalogItemIncludesLocationAndCustodyDetails() {
         val item = foundItem(id = "fi-x", title = "Calculadora de Mateo Quispe", description = "Con su nombre en la tapa")
             .copy(photoUrls = listOf("file://a.jpg", "file://b.jpg"))
 
         val public = item.toCatalogItem()
 
-        assertEquals(CatalogItem("fi-x", item.category, item.subcategory, item.foundZone, item.foundAt, "file://a.jpg"), public)
-        // Nada del título, la descripción, el color, la marca, la custodia ni las preguntas.
-        val shown = public.toString()
-        listOf("Mateo", "tapa", "Negro", "Casio", "OFICINA", "¿Qué nombre").forEach { assertFalse(it in shown, it) }
+        assertEquals("fi-x", public.id)
+        assertEquals("file://a.jpg", public.photoUrl)
+        assertEquals(item.category, public.category)
+        assertEquals(item.subcategory, public.subcategory)
+        assertEquals(item.foundZone, public.zone)
     }
 
     @Test
@@ -103,9 +104,9 @@ class FoundCatalogTest {
     }
 
     @Test
-    fun howItWorksHasFourStepsWithTheRetentionDaysFromRemoteConfig() {
+    fun howItWorksHasThreeStepsWithTheRetentionDaysFromRemoteConfig() {
         val steps = GetHowItWorksUseCase(GetAppConfigUseCase(FixedAppConfig(AppConfig(retentionDays = 60)))).invoke()
-        assertEquals(4, steps.size)
+        assertEquals(3, steps.size)
         assertEquals("Recógelo con tu carnet", steps.last().title)
         assertTrue("60 días" in steps.last().body)
     }

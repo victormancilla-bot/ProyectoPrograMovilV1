@@ -25,7 +25,7 @@ fun Category.icon(): ImageVector = when (this) {
     Category.OTROS -> Icons.Filled.MoreHoriz
 }
 
-/** Colores extra que aparecen con el "+" del selector (los 5 de [DefaultItemColors] son los del Figma). */
+/** Colores extra que amplían la paleta del selector de colores. */
 val ExtraItemColors = listOf(
     SwatchOption("Plateado", Color(0xFFC0C0C0)),
     SwatchOption("Dorado", Color(0xFFD4AF37)),
@@ -34,10 +34,13 @@ val ExtraItemColors = listOf(
     SwatchOption("Naranja", Color(0xFFEA580C)),
     SwatchOption("Rosado", Color(0xFFEC4899)),
     SwatchOption("Morado", Color(0xFF7C3AED)),
-    SwatchOption("Café", Color(0xFF78350F))
+    SwatchOption("Café", Color(0xFF78350F)),
+    SwatchOption("Celeste", Color(0xFF38BDF8)),
+    SwatchOption("Beige", Color(0xFFF59E0B)),
+    SwatchOption("Vino", Color(0xFF881337))
 )
 
-/** Paleta completa: los nombres son los que se guardan en `color` y compara el matching (M01). */
+/** Paleta completa de colores: la paleta ampliada con todas las opciones directas. */
 val AllItemColors = DefaultItemColors + ExtraItemColors
 
 fun swatchFor(colorName: String?): SwatchOption? = AllItemColors.firstOrNull { it.name == colorName }

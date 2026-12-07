@@ -155,6 +155,15 @@ kotlin {
             // Ktor: probar los servicios REST sin red (MockEngine).
             implementation(libs.ktor.client.mock)
         }
+        // Q01: tests de UI de Compose en el emulador (./gradlew :shared:connectedAndroidDeviceTest).
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.compose.uiTest.junit4)
+            implementation(libs.compose.uiTest.manifest)
+            implementation(libs.androidx.testExt.junit)
+            implementation(libs.androidx.test.runner)
+            // Espresso nuevo: el que trae ui-test-junit4 no funciona en Android 16 (InputManager.getInstance).
+            implementation(libs.androidx.espresso.core)
+        }
     }
 }
 

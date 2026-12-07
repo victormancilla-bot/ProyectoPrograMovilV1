@@ -27,19 +27,28 @@ class MyReportsRepositoryImpl(
 
     override fun observeMatches(reportId: ItemId): Flow<List<ReportMatchSummary>> = combine(
         matchDao.observeActiveByLostReport(reportId.value),
+        lostReportDao.observeById(reportId.value),
         foundItemDao.observeAll()
-    ) { matches, items ->
+    ) { matches, reportEntity, items ->
+        val report = reportEntity?.toModel()
         val itemsById = items.associateBy { it.id }
         matches.mapNotNull { match ->
-            itemsById[match.foundItemId]?.let { item ->
-                ReportMatchSummary(
-                    matchId = ItemId(match.id),
-                    itemTitle = item.title,
-                    itemCategory = item.category,
-                    foundAt = item.toModel().foundAt,
-                    score = match.score,
-                    status = match.status
-                )
+            itemsById[match.foundItemId]?.let { itemEntity ->
+                val itemModel = itemEntity.toModel()
+                // M01: Solo incluir coincidencias que pertenezcan a la misma categoría y tipo de objeto
+                val matchesType = report == null || (report.category == itemModel.category && report.subcategory == itemModel.subcategory)
+                if (!matchesType) {
+                    null
+                } else {
+                    ReportMatchSummary(
+                        matchId = ItemId(match.id),
+                        itemTitle = itemEntity.title,
+                        itemCategory = itemEntity.category,
+                        foundAt = itemModel.foundAt,
+                        score = match.score,
+                        status = match.status
+                    )
+                }
             }
         }
     }

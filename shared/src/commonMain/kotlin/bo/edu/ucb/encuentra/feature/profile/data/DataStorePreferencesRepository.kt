@@ -12,6 +12,7 @@ import bo.edu.ucb.encuentra.core.domain.model.NotificationType
 import bo.edu.ucb.encuentra.core.domain.model.ThemeMode
 import bo.edu.ucb.encuentra.core.domain.model.UserPreferences
 import bo.edu.ucb.encuentra.core.domain.repository.PreferencesRepository
+import bo.edu.ucb.encuentra.core.util.currentSystemLanguage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -23,9 +24,12 @@ import kotlinx.coroutines.flow.map
 class DataStorePreferencesRepository(private val dataStore: DataStore<Preferences>) : PreferencesRepository {
 
     override fun observeDevice(): Flow<DevicePreferences> = dataStore.data.map { prefs ->
+        val savedTag = prefs[LANGUAGE]
         DevicePreferences(
             theme = prefs[THEME]?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } } ?: ThemeMode.SISTEMA,
-            language = prefs[LANGUAGE]?.let { tag -> AppLanguage.entries.firstOrNull { it.tag == tag } } ?: AppLanguage.ES,
+            language = savedTag?.let { tag -> AppLanguage.entries.firstOrNull { it.tag == tag } }
+                ?: if (currentSystemLanguage().startsWith("en", ignoreCase = true)) AppLanguage.EN else AppLanguage.ES,
+            isLanguageManual = savedTag != null,
             notificationsRationaleShown = prefs[RATIONALE_SHOWN] == true
         )
     }.distinctUntilChanged()

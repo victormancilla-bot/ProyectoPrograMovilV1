@@ -301,6 +301,11 @@ Nodo a crear en la consola (F08), con números enteros; lo puede mantener N03 de
 - iOS: guarda los logs pero no los envía (el cliente gRPC de Wire usa OkHttp, que es solo de Android/JVM).
 - Tests: `AppLoggerTest` (5).
 
+## Ícono y nombre de la app
+
+- **Ícono adaptativo** (`androidApp/src/main/res`): fondo dorado UCB en degradado (#F7C948 → #F2A900) con una lupa azul UCB que contiene objetos típicos de un universitario (cuaderno y llave): *encontrar lo que se perdió en el campus*. Vectorial (`drawable/ic_launcher_background.xml`, `drawable-v24/ic_launcher_foreground.xml`), con versión **monocromática** para los íconos temáticos de Android 13+ y PNG en `mipmap-*` para Android 7.
+- **Nombre por flavor:** `prod` → **UCB Encuentra**; `dev` → *UCB Encuentra (dev)*, para tener las dos instaladas sin confundirlas. Para la demo y la entrega: `./gradlew :androidApp:assembleProdDebug`.
+
 ## Flavors dev/prod y Sentry (F07)
 
 
@@ -722,6 +727,27 @@ Room exporta el esquema de cada versión en `shared/schemas/bo.edu.ucb.encuentra
 | Reglas de Firestore | Levanta el emulador de Firestore y corre `firebase/rules-test`. |
 
 No necesita secretos: sin `google-services.json` ni `local.properties` la app compila igual (Firebase, Maps y Sentry quedan apagados).
+
+## Pruebas de UI (Compose, Q01)
+
+Tests de interfaz con `createComposeRule` que corren en el emulador o en un teléfono. Cada pantalla recibe su ViewModel armado con los mismos fakes de los tests de unidad (`commonTest`), así no dependen de Firebase ni de la red.
+
+```bash
+# con el emulador encendido
+./gradlew :shared:connectedAndroidDeviceTest
+```
+
+| Test (`shared/src/androidDeviceTest/.../ui`) | Qué prueba |
+|---|---|
+| `LoginScreenUiTest` (4) | pantalla de ingreso; correo que no es @ucb.edu.bo muestra el error; cuenta demo + contraseña entra al inicio y guarda la sesión; textos en inglés |
+| `HomeScreenUiTest` (4) | saludo y actividad del estudiante; la actividad se actualiza en vivo; "Reportar objeto" abre el wizard; textos del dominio traducidos al inglés |
+| `ReportWizardUiTest` (2) | empieza en "Paso 1 de 4" con Siguiente deshabilitado; Cancelar sale del wizard |
+| `HolidaysUiTest` (3) | tarjeta de feriados (Ktor REST): lista, nombre en inglés, error sin conexión con Reintentar |
+| `BottomNavBarUiTest` (1) | barra del Design System: pestañas, badge y navegación |
+| `MatchDetailUiTest` (1) | detalle de coincidencia: puntaje y botones "Esto es mío — verificar" / "No es lo mío" |
+| `StaffScreensUiTest` (4) | **staff**: Panel (contadores, últimos reclamos, registrar objeto); Verificación de reclamos (lista y resumen); Entrega (no se confirma sin la verificación física; aviso de feriado de la API REST) |
+
+El mismo comando también corre en el dispositivo todos los tests de `commonTest`: **401 tests (19 de UI), 0 fallas**. Los tests de unidad en la JVM siguen siendo `./gradlew :shared:testAndroidHostTest`.
 
 ## Conectividad REST con Ktor: feriados (Nager.Date)
 
