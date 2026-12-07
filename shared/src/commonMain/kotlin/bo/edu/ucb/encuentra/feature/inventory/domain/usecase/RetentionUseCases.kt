@@ -118,7 +118,7 @@ class ResolveExpiredItemUseCase(
     private val clock: Clock
 ) {
     suspend operator fun invoke(itemId: String, action: RetentionAction, note: String? = null): Result<FoundItem> {
-        if (getCurrentUser()?.role?.isStaff != true) return Result.failure(IllegalStateException(RetentionErrors.NOT_STAFF))
+        if (getCurrentUser()?.role?.isOperational != true) return Result.failure(IllegalStateException(RetentionErrors.NOT_STAFF))
         val item = repository.findItem(itemId) ?: return Result.failure(NoSuchElementException(RetentionErrors.NOT_FOUND))
         if (item.retentionState(clock.now()) != RetentionState.VENCIDO) {
             return Result.failure(IllegalStateException(RetentionErrors.NOT_EXPIRED))

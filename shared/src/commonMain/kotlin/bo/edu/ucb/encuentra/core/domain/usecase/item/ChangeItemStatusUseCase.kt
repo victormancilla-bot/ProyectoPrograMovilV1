@@ -23,7 +23,7 @@ class ChangeItemStatusUseCase(
         runCatching {
             val user = getCurrentUser() ?: throw IllegalStateException(ItemErrors.NO_SESSION)
             // Reclamar lo hace el estudiante (V01); el resto solo el staff.
-            if (transition != ItemTransition.CLAIM && !user.role.isStaff) throw IllegalStateException(ItemErrors.NOT_STAFF)
+            if (transition != ItemTransition.CLAIM && !user.role.isOperational) throw IllegalStateException(ItemErrors.NOT_STAFF)
 
             transaction.run {
                 // Se lee dentro de la transacción: nadie cambia el estado entre la validación y el update.
@@ -35,7 +35,11 @@ class ChangeItemStatusUseCase(
                     actorId = user.id,
                     targetId = itemId.value,
                     detail = listOfNotNull("${item.status.label} → ${newStatus.label}", note?.trim()?.ifEmpty { null })
-                        .joinToString(" · ")
+                        .joinToString(" · "),
+                    actorRole = user.role.name,
+                    campus = item.campus.name,
+                    previousState = item.status.name,
+                    newState = newStatus.name
                 )
                 item.copy(status = newStatus)
             }

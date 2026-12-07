@@ -45,7 +45,7 @@ import bo.edu.ucb.encuentra.core.data.local.entity.UserEntity
         PendingWriteEntity::class,
         AppLogEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
     autoMigrations = [
         // v2 (V01): found_items.expected_answers y claims.failed_attempts, columnas nuevas con valor por defecto.
@@ -57,9 +57,9 @@ import bo.edu.ucb.encuentra.core.data.local.entity.UserEntity
         // v5 (H02): found_items.ai_suggested, ai_confidence y ai_corrected (columnas nuevas con valor por defecto).
         AutoMigration(from = 4, to = 5),
         // v6 (H04): latitude/longitude en lost_reports y found_items.
-        AutoMigration(from = 5, to = 6)
-
-
+        AutoMigration(from = 5, to = 6),
+        // v7 (Etapa 3): actor_role, campus, previous_state, new_state en audit_logs.
+        AutoMigration(from = 6, to = 7)
     ]
 )
 @ColumnTypeConverters(ListConverters::class)

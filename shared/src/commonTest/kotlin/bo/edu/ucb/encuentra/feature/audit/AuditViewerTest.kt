@@ -118,8 +118,10 @@ class AuditViewerTest {
 
     @Test
     fun viewModelOffersOnlyPeopleWhoActedAndClearsFilters() = runTest(dispatcher) {
+        val session = FakeSession(demoUser(Role.ADMIN))
         val vm = AuditViewModel(
-            ObserveAuditTrailUseCase(repository, GetCurrentUserUseCase(FakeSession(demoUser(Role.ADMIN)))),
+            ObserveAuditTrailUseCase(repository, GetCurrentUserUseCase(session)),
+            GetCurrentUserUseCase(session),
             FixedClock,
             BoliviaTime
         )

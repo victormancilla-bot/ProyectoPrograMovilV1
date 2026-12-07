@@ -2,6 +2,7 @@ package bo.edu.ucb.encuentra.feature.inventory.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import bo.edu.ucb.encuentra.core.domain.model.Role
 import bo.edu.ucb.encuentra.core.domain.usecase.GetCurrentUserUseCase
 import bo.edu.ucb.encuentra.core.domain.usecase.item.MoveCustodyUseCase
 import bo.edu.ucb.encuentra.core.domain.vo.ItemId
@@ -25,7 +26,13 @@ class InventoryViewModel(
     getCurrentUser: GetCurrentUserUseCase
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(InventoryState(campus = getCurrentUser()?.campus?.label.orEmpty()))
+    private val user = getCurrentUser()
+    private val _state = MutableStateFlow(
+        InventoryState(
+            campus = user?.campus?.label.orEmpty(),
+            isAdmin = user?.role == Role.ADMIN
+        )
+    )
     val state: StateFlow<InventoryState> = _state.asStateFlow()
 
     private val _effects = MutableSharedFlow<InventoryEffect>()
@@ -46,7 +53,11 @@ class InventoryViewModel(
             is InventoryEvent.OnItemClicked -> openDetail(event.itemId)
             InventoryEvent.OnCloseDetail -> closeDetail()
             InventoryEvent.OnRetry -> load()
-            InventoryEvent.OnRegisterFound -> viewModelScope.launch { _effects.emit(InventoryEffect.NavigateToFoundForm) }
+            InventoryEvent.OnRegisterFound -> {
+                if (!current.isAdmin) {
+                    viewModelScope.launch { _effects.emit(InventoryEffect.NavigateToFoundForm) }
+                }
+            }
             InventoryEvent.OnEditCustody -> current.detail?.takeIf { it.canEditCustody }?.let { detail ->
                 val item = detail.entry.item
                 _state.value = current.copy(

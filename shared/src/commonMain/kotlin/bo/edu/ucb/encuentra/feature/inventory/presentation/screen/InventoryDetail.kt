@@ -211,7 +211,7 @@ private fun CustodyCard(detail: InventoryItemDetail, state: InventoryState, onEv
             item.custodyPlace.label.tr() + item.custodyDetail.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
             color = UcbEncuentraTheme.colors.onSurface
         )
-        if (detail.canEditCustody) {
+        if (detail.canEditCustody && !state.isAdmin) {
             PrimaryButton(
                 text = stringResource(Res.string.editar_custodia),
                 onClick = { onEvent(InventoryEvent.OnEditCustody) },
@@ -219,7 +219,7 @@ private fun CustodyCard(detail: InventoryItemDetail, state: InventoryState, onEv
                 modifier = Modifier.fillMaxWidth()
             )
         } else {
-            AppLabel(stringResource(Res.string.el_objeto_ya_salio_de_custodia, item.status.label.tr().lowercase()))
+            AppLabel(if (state.isAdmin) stringResource(Res.string.solo_el_staff_puede_registrar_objetos) else stringResource(Res.string.el_objeto_ya_salio_de_custodia, item.status.label.tr().lowercase()))
         }
         state.info?.let { AppLabel(it, color = UcbEncuentraTheme.colors.success) }
     }

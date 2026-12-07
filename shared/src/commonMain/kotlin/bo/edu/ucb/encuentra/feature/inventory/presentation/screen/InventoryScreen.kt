@@ -115,13 +115,15 @@ private fun InventoryList(state: InventoryState, onEvent: (InventoryEvent) -> Un
                                 }
                             )
                         }
-                        item {
-                            SecondaryButton(
-                                text = stringResource(Res.string.registrar_objeto_encontrado),
-                                onClick = { onEvent(InventoryEvent.OnRegisterFound) },
-                                leadingIcon = DsIcons.Add,
-                                modifier = Modifier.fillMaxWidth()
-                            )
+                        if (!state.isAdmin) {
+                            item {
+                                SecondaryButton(
+                                    text = stringResource(Res.string.registrar_objeto_encontrado),
+                                    onClick = { onEvent(InventoryEvent.OnRegisterFound) },
+                                    leadingIcon = DsIcons.Add,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
                         }
                         val visible = state.visible
                         item { AppOverline(stringResource(Res.string.inventario_reciente, visible.size)) }

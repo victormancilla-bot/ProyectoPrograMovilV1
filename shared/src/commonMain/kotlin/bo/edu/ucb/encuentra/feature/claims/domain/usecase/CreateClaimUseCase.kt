@@ -75,7 +75,16 @@ class CreateClaimUseCase(
         }
         if (report.status == ReportStatus.BUSCANDO) claims.updateReportStatus(report.id, ReportStatus.EN_VERIFICACION)
 
-        audit.record(AuditAction.CLAIM_CREATED, claimantId, claim.id.value, "Reclamo #$number · ${item.title}$itemChange")
+        audit.record(
+            action = AuditAction.CLAIM_CREATED,
+            actorId = claimantId,
+            targetId = claim.id.value,
+            detail = "Reclamo #$number · ${item.title}$itemChange",
+            actorRole = "ESTUDIANTE",
+            campus = item.campus.name,
+            previousState = null,
+            newState = ClaimStatus.PENDIENTE.name
+        )
         number
     }
 

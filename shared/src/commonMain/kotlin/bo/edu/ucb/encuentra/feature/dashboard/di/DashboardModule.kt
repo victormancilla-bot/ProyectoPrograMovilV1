@@ -23,13 +23,13 @@ import bo.edu.ucb.encuentra.feature.dashboard.presentation.viewmodel.MetricsView
 val dashboardModule = module {
     // D01: contadores desde Realtime Database (stats/) con Room como respaldo en vivo.
     singleOf(::RealtimeStatsDataSource)
-    single<DashboardRepository> { DashboardRepositoryImpl(get(), get(), get(), get()) }
+    single<DashboardRepository> { DashboardRepositoryImpl(get(), get(), get(), get(), get()) }
     single { ObserveDashboardStatsUseCase(get(), get<kotlin.time.Clock>()) }
     singleOf(::ObserveLatestPendingClaimsUseCase)
     viewModelOf(::DashboardViewModel)
 
     // D02: estadísticas (retención y recuperación por categoría).
-    single<MetricsRepository> { MetricsRepositoryImpl(get(), get(), get()) }
+    single<MetricsRepository> { MetricsRepositoryImpl(get(), get(), get(), get(), get()) }
     singleOf(::ObserveMetricsUseCase)
     viewModelOf(::MetricsViewModel)
 

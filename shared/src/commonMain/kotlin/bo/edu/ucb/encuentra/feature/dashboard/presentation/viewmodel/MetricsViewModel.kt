@@ -6,6 +6,7 @@ import bo.edu.ucb.encuentra.feature.dashboard.domain.model.DateRange
 import bo.edu.ucb.encuentra.feature.dashboard.domain.model.ItemOutcome
 import bo.edu.ucb.encuentra.feature.dashboard.domain.model.Metrics
 import bo.edu.ucb.encuentra.feature.dashboard.domain.model.MetricsCalculator
+import bo.edu.ucb.encuentra.feature.dashboard.domain.model.MetricsData
 import bo.edu.ucb.encuentra.feature.dashboard.domain.model.MetricsPeriod
 import bo.edu.ucb.encuentra.feature.dashboard.domain.usecase.ObserveMetricsUseCase
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -26,6 +27,7 @@ data class MetricsState(
     val loading: Boolean = true,
     val error: String? = null,
     val outcomes: List<ItemOutcome> = emptyList(),
+    val data: MetricsData = MetricsData(),
     val period: MetricsPeriod = MetricsPeriod.TODO,
     /** Desde/hasta elegidos a mano (período PERSONALIZADO). */
     val custom: DateRange = DateRange(null, null),
@@ -34,7 +36,7 @@ data class MetricsState(
 ) {
     val today: LocalDate get() = MetricsCalculator.today(now, timeZone)
     val range: DateRange get() = DateRange.of(period, today, custom)
-    val metrics: Metrics get() = MetricsCalculator.compute(outcomes, range, now, timeZone)
+    val metrics: Metrics get() = if (data.outcomes.isNotEmpty() || data.users.isNotEmpty() || data.reports.isNotEmpty()) MetricsCalculator.compute(data, range, now, timeZone) else MetricsCalculator.compute(outcomes, range, now, timeZone)
 }
 
 sealed class MetricsEvent {
@@ -48,7 +50,7 @@ sealed class MetricsEffect {
     data object NavigateBack : MetricsEffect()
 }
 
-/** D02 · Estadísticas de la oficina (staff): retención, recuperación por categoría y destino de los objetos. */
+/** D02 · Estadísticas de la oficina (staff/admin): retención, usuarios, staff, estudiantes, recuperación por categoría y destino. */
 class MetricsViewModel(
     observeMetrics: ObserveMetricsUseCase,
     private val clock: Clock,
@@ -63,16 +65,15 @@ class MetricsViewModel(
 
     init {
         viewModelScope.launch {
-            observeMetrics()
+            observeMetrics.observeData()
                 .catch { e -> _state.update { it.copy(loading = false, error = e.message ?: "No se pudieron calcular las métricas") } }
-                .collect { outcomes -> _state.update { it.copy(loading = false, error = null, outcomes = outcomes, now = clock.now()) } }
+                .collect { metricsData -> _state.update { it.copy(loading = false, error = null, data = metricsData, outcomes = metricsData.outcomes, now = clock.now()) } }
         }
     }
 
     fun handleEvent(event: MetricsEvent) {
         when (event) {
             is MetricsEvent.OnPeriodSelected -> _state.update { state ->
-                // Al elegir "Rango" sin fechas, se arranca con los últimos 30 días para que no quede vacío.
                 val custom = if (event.period == MetricsPeriod.PERSONALIZADO && state.custom.from == null && state.custom.to == null) {
                     DateRange.of(MetricsPeriod.ULTIMOS_30, state.today, state.custom)
                 } else state.custom
@@ -84,7 +85,6 @@ class MetricsViewModel(
         }
     }
 
-    /** Si "desde" queda después de "hasta", se intercambian: nunca un rango vacío por un error de dedo. */
     private fun MetricsState.withCustom(from: LocalDate?, to: LocalDate?): MetricsState {
         val range = if (from != null && to != null && from > to) DateRange(to, from) else DateRange(from, to)
         return copy(period = MetricsPeriod.PERSONALIZADO, custom = range)

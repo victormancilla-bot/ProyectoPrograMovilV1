@@ -58,7 +58,7 @@ class ChangeClaimStatusUseCase(
         transaction.run {
             val claim = claims.getById(claimId) ?: throw ClaimRequestException(ClaimErrors.CLAIM_NOT_FOUND)
             if (transition.byStaff) {
-                if (!user.role.isStaff) throw ClaimRequestException(ItemErrors.NOT_STAFF)
+                if (!user.role.isOperational) throw ClaimRequestException(ItemErrors.NOT_STAFF)
             } else if (claim.claimantId != user.id) {
                 throw ClaimRequestException(ClaimErrors.NOT_YOUR_CLAIM)
             }
@@ -86,13 +86,20 @@ class ChangeClaimStatusUseCase(
                     applyToItem(claim.foundItemId, ItemTransition.DELIVER)
                     setMatchAndReport(claim, matchStatus = null, reportStatus = ReportStatus.RECUPERADO)
                     // El objeto ya salió de custodia: los demás reclamos abiertos quedan rechazados.
+                    val item = items.getById(claim.foundItemId)
                     others.filter { ClaimStateMachine.isOpen(it.status) }.forEach { other ->
                         closeForClaimant(other)
                         val rejected = other.copy(status = ClaimStatus.RECHAZADO, reviewedBy = user.id, reviewedAt = now)
                         claims.update(rejected)
                         audit.record(
-                            AuditAction.CLAIM_REJECTED, user.id, other.id.value,
-                            "Reclamo #${other.number} · el objeto se entregó con el reclamo #${claim.number}"
+                            action = AuditAction.CLAIM_REJECTED,
+                            actorId = user.id,
+                            targetId = other.id.value,
+                            detail = "Reclamo #${other.number} · el objeto se entregó con el reclamo #${claim.number}",
+                            actorRole = user.role.name,
+                            campus = item?.campus?.name,
+                            previousState = other.status.name,
+                            newState = ClaimStatus.RECHAZADO.name
                         )
                         notify(rejected)
                     }
@@ -100,10 +107,17 @@ class ChangeClaimStatusUseCase(
                 }
             }
             claims.update(updated)
+            val item = items.getById(claim.foundItemId)
             audit.record(
-                transition.auditAction, user.id, claim.id.value,
-                listOfNotNull("Reclamo #${claim.number} · ${claim.status.label} → ${newStatus.label}", note?.trim()?.ifEmpty { null })
-                    .joinToString(" · ")
+                action = transition.auditAction,
+                actorId = user.id,
+                targetId = claim.id.value,
+                detail = listOfNotNull("Reclamo #${claim.number} · ${claim.status.label} → ${newStatus.label}", note?.trim()?.ifEmpty { null })
+                    .joinToString(" · "),
+                actorRole = user.role.name,
+                campus = item?.campus?.name,
+                previousState = claim.status.name,
+                newState = newStatus.name
             )
             notify(updated)
             updated
@@ -135,8 +149,14 @@ class ChangeClaimStatusUseCase(
             val answered = claim.copy(status = ClaimStatus.EN_VERIFICACION, controlAnswers = clean)
             claims.update(answered)
             audit.record(
-                AuditAction.CLAIM_ANSWERED, actorId, claim.id.value,
-                "$prefix · ${claim.status.label} → ${answered.status.label} · ${clean.size} respuesta(s)"
+                action = AuditAction.CLAIM_ANSWERED,
+                actorId = actorId,
+                targetId = claim.id.value,
+                detail = "$prefix · ${claim.status.label} → ${answered.status.label} · ${clean.size} respuesta(s)",
+                actorRole = "ESTUDIANTE",
+                campus = item.campus.name,
+                previousState = claim.status.name,
+                newState = answered.status.name
             )
             return answered
         }
@@ -146,8 +166,14 @@ class ChangeClaimStatusUseCase(
             val retry = claim.copy(controlAnswers = clean, failedAttempts = attempts)
             claims.update(retry)
             audit.record(
-                AuditAction.CLAIM_ANSWERED, actorId, claim.id.value,
-                "$prefix · respuestas no coinciden (intento $attempts de ${Claim.MAX_ANSWER_ATTEMPTS})"
+                action = AuditAction.CLAIM_ANSWERED,
+                actorId = actorId,
+                targetId = claim.id.value,
+                detail = "$prefix · respuestas no coinciden (intento $attempts de ${Claim.MAX_ANSWER_ATTEMPTS})",
+                actorRole = "ESTUDIANTE",
+                campus = item.campus.name,
+                previousState = claim.status.name,
+                newState = retry.status.name
             )
             return retry
         }
@@ -159,8 +185,14 @@ class ChangeClaimStatusUseCase(
         )
         claims.update(blocked)
         audit.record(
-            AuditAction.CLAIM_REJECTED, actorId, claim.id.value,
-            "$prefix · bloqueado: ${Claim.MAX_ANSWER_ATTEMPTS} intentos sin coincidir"
+            action = AuditAction.CLAIM_REJECTED,
+            actorId = actorId,
+            targetId = claim.id.value,
+            detail = "$prefix · bloqueado: ${Claim.MAX_ANSWER_ATTEMPTS} intentos sin coincidir",
+            actorRole = "ESTUDIANTE",
+            campus = item.campus.name,
+            previousState = claim.status.name,
+            newState = blocked.status.name
         )
         notify(blocked)
         return blocked

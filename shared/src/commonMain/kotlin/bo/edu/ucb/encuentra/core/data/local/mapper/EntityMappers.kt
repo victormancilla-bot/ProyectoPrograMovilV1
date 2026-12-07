@@ -220,7 +220,11 @@ fun AuditLogEntity.toModel() = AuditLog(
     actorId = actorId,
     targetId = targetId,
     detail = detail,
-    at = at.toInstant()
+    at = at.toInstant(),
+    actorRole = actorRole,
+    campus = campus,
+    previousState = previousState,
+    newState = newState
 )
 
 /** id = 0 deja que Room lo autogenere. */
@@ -230,7 +234,11 @@ fun AuditLog.toEntity() = AuditLogEntity(
     actorId = actorId,
     targetId = targetId,
     detail = detail,
-    at = at.toMillis()
+    at = at.toMillis(),
+    actorRole = actorRole,
+    campus = campus,
+    previousState = previousState,
+    newState = newState
 )
 
 fun AppNotificationEntity.toModel() = AppNotification(

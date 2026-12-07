@@ -13,9 +13,32 @@ class RoomAuditRecorder(
     private val clock: Clock
 ) : AuditRecorder {
     override suspend fun record(action: AuditAction, actorId: String, targetId: String, detail: String) {
+        record(action, actorId, targetId, detail, null, null, null, null)
+    }
+
+    override suspend fun record(
+        action: AuditAction,
+        actorId: String,
+        targetId: String,
+        detail: String,
+        actorRole: String?,
+        campus: String?,
+        previousState: String?,
+        newState: String?
+    ) {
         auditLogDao.insert(
-            AuditLog(id = 0, action = action, actorId = actorId, targetId = targetId, detail = detail, at = clock.now())
-                .toEntity()
+            AuditLog(
+                id = 0,
+                action = action,
+                actorId = actorId,
+                targetId = targetId,
+                detail = detail,
+                at = clock.now(),
+                actorRole = actorRole,
+                campus = campus,
+                previousState = previousState,
+                newState = newState
+            ).toEntity()
         )
     }
 }

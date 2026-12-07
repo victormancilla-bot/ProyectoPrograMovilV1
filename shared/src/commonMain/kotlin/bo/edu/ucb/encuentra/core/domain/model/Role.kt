@@ -7,4 +7,5 @@ enum class Role {
     ADMIN;
 
     val isStaff: Boolean get() = this == STAFF || this == ADMIN
+    val isOperational: Boolean get() = this == STAFF
 }

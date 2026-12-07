@@ -45,6 +45,13 @@ import edu.ucb.ds.components.buttons.AppButtonSize
 import edu.ucb.ds.components.buttons.PrimaryButton
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.People
+import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Assignment
+import androidx.compose.material.icons.outlined.Gavel
+import androidx.compose.material.icons.outlined.TaskAlt
 import edu.ucb.ds.components.buttons.SecondaryButton
 import edu.ucb.ds.components.cards.AppCard
 import edu.ucb.ds.components.cards.StatCard
@@ -72,7 +79,8 @@ fun DashboardScreen(
     onOpenInventory: () -> Unit,
     onOpenRetention: () -> Unit = {},
     onOpenAudit: () -> Unit = {},
-    onOpenMetrics: () -> Unit = {}
+    onOpenMetrics: () -> Unit = {},
+    onOpenAlerts: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
 
@@ -85,6 +93,7 @@ fun DashboardScreen(
                 DashboardEffect.NavigateToRetention -> onOpenRetention()
                 DashboardEffect.NavigateToAudit -> onOpenAudit()
                 DashboardEffect.NavigateToMetrics -> onOpenMetrics()
+                DashboardEffect.NavigateToAlerts -> onOpenAlerts()
                 is DashboardEffect.NavigateToClaimDetail -> onOpenClaim(effect.claimId)
             }
         }
@@ -123,52 +132,146 @@ private fun DashboardBody(stats: DashboardStats, state: DashboardState, onEvent:
         verticalArrangement = Arrangement.spacedBy(spacing.large)
     ) {
         state.source?.let { LiveIndicator(it) }
-        Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
-            StatCard(
-                value = stats.inCustody.toString(), label = stringResource(Res.string.objetos_en_custodia), icon = Icons.Outlined.Inventory2,
-                modifier = Modifier.weight(1f), onClick = { onEvent(DashboardEvent.OnStatClicked(StatTarget.INVENTORY)) }
-            )
-            StatCard(
-                value = stats.pendingDelivery.toString(), label = stringResource(Res.string.pendientes_de_entrega), icon = Icons.Outlined.AssignmentTurnedIn,
-                modifier = Modifier.weight(1f), onClick = { onEvent(DashboardEvent.OnStatClicked(StatTarget.CLAIMS)) }
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
-            StatCard(
-                value = stats.inVerification.toString(), label = stringResource(Res.string.en_verificacion), icon = Icons.Outlined.FactCheck,
-                modifier = Modifier.weight(1f), onClick = { onEvent(DashboardEvent.OnStatClicked(StatTarget.CLAIMS)) }
-            )
-            // Mockup: "Por vencer" en rojo para llamar la atención.
-            StatCard(
-                value = stats.expiringSoon.toString(), label = stringResource(Res.string.por_vencer), icon = Icons.Outlined.EventBusy,
-                valueColor = colors.error, modifier = Modifier.weight(1f),
-                // D04: abre la pantalla de Retención (vencidos y por vencer).
-                onClick = { onEvent(DashboardEvent.OnStatClicked(StatTarget.RETENTION)) }
-            )
-        }
 
-        AppOverline(stringResource(Res.string.acciones))
-        PrimaryButton(
-            text = stringResource(Res.string.registrar_objeto_encontrado),
-            onClick = { onEvent(DashboardEvent.OnRegisterFound) },
-            size = AppButtonSize.Large,
-            leadingIcon = DsIcons.Add,
-            modifier = Modifier.fillMaxWidth()
-        )
-        // S05: quién hizo qué y cuándo (reclamos, entregas, donaciones, roles).
-        SecondaryButton(
-            text = stringResource(Res.string.registro_de_auditoria),
-            onClick = { onEvent(DashboardEvent.OnOpenAudit) },
-            leadingIcon = Icons.Outlined.History,
-            modifier = Modifier.fillMaxWidth()
-        )
-        // D02: retención promedio y recuperación por categoría.
-        SecondaryButton(
-            text = stringResource(Res.string.estadisticas),
-            onClick = { onEvent(DashboardEvent.OnOpenMetrics) },
-            leadingIcon = Icons.Outlined.BarChart,
-            modifier = Modifier.fillMaxWidth()
-        )
+        if (state.isAdmin) {
+            // Sección Usuarios
+            AppOverline(stringResource(Res.string.usuarios))
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
+                StatCard(
+                    value = stats.totalUsers.toString(),
+                    label = stringResource(Res.string.total_de_usuarios),
+                    icon = Icons.Outlined.People,
+                    modifier = Modifier.weight(1f)
+                )
+                StatCard(
+                    value = stats.staffCount.toString(),
+                    label = stringResource(Res.string.staff),
+                    icon = Icons.Outlined.Badge,
+                    modifier = Modifier.weight(1f)
+                )
+                StatCard(
+                    value = stats.studentCount.toString(),
+                    label = stringResource(Res.string.estudiantes),
+                    icon = Icons.Outlined.School,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            // Sección Inventario y reportes
+            AppOverline(stringResource(Res.string.inventario_y_reportes))
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
+                StatCard(
+                    value = stats.reportsCreated.toString(),
+                    label = stringResource(Res.string.reportes_registrados),
+                    icon = Icons.Outlined.Assignment,
+                    modifier = Modifier.weight(1f)
+                )
+                StatCard(
+                    value = stats.inCustody.toString(),
+                    label = stringResource(Res.string.objetos_en_custodia),
+                    icon = Icons.Outlined.Inventory2,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onEvent(DashboardEvent.OnStatClicked(StatTarget.INVENTORY)) }
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
+                StatCard(
+                    value = stats.deliveredCount.toString(),
+                    label = stringResource(Res.string.objetos_entregados),
+                    icon = Icons.Outlined.TaskAlt,
+                    modifier = Modifier.weight(1f)
+                )
+                StatCard(
+                    value = stats.openClaimsCount.toString(),
+                    label = stringResource(Res.string.reclamos_pendientes),
+                    icon = Icons.Outlined.Gavel,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onEvent(DashboardEvent.OnStatClicked(StatTarget.CLAIMS)) }
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
+                StatCard(
+                    value = stats.inVerification.toString(),
+                    label = stringResource(Res.string.en_verificacion),
+                    icon = Icons.Outlined.FactCheck,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onEvent(DashboardEvent.OnStatClicked(StatTarget.CLAIMS)) }
+                )
+                StatCard(
+                    value = stats.expiringSoon.toString(),
+                    label = stringResource(Res.string.por_vencer),
+                    icon = Icons.Outlined.EventBusy,
+                    valueColor = colors.error,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onEvent(DashboardEvent.OnStatClicked(StatTarget.RETENTION)) }
+                )
+            }
+
+            // Accesos
+            AppOverline(stringResource(Res.string.acciones))
+            SecondaryButton(
+                text = stringResource(Res.string.registro_de_auditoria),
+                onClick = { onEvent(DashboardEvent.OnOpenAudit) },
+                leadingIcon = Icons.Outlined.History,
+                modifier = Modifier.fillMaxWidth()
+            )
+            SecondaryButton(
+                text = stringResource(Res.string.estadisticas),
+                onClick = { onEvent(DashboardEvent.OnOpenMetrics) },
+                leadingIcon = Icons.Outlined.BarChart,
+                modifier = Modifier.fillMaxWidth()
+            )
+            SecondaryButton(
+                text = stringResource(Res.string.alertas),
+                onClick = { onEvent(DashboardEvent.OnOpenAlerts) },
+                leadingIcon = Icons.Outlined.Notifications,
+                modifier = Modifier.fillMaxWidth()
+            )
+        } else {
+            // STAFF Dashboard
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
+                StatCard(
+                    value = stats.inCustody.toString(), label = stringResource(Res.string.objetos_en_custodia), icon = Icons.Outlined.Inventory2,
+                    modifier = Modifier.weight(1f), onClick = { onEvent(DashboardEvent.OnStatClicked(StatTarget.INVENTORY)) }
+                )
+                StatCard(
+                    value = stats.pendingDelivery.toString(), label = stringResource(Res.string.pendientes_de_entrega), icon = Icons.Outlined.AssignmentTurnedIn,
+                    modifier = Modifier.weight(1f), onClick = { onEvent(DashboardEvent.OnStatClicked(StatTarget.CLAIMS)) }
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.itemGap)) {
+                StatCard(
+                    value = stats.inVerification.toString(), label = stringResource(Res.string.en_verificacion), icon = Icons.Outlined.FactCheck,
+                    modifier = Modifier.weight(1f), onClick = { onEvent(DashboardEvent.OnStatClicked(StatTarget.CLAIMS)) }
+                )
+                StatCard(
+                    value = stats.expiringSoon.toString(), label = stringResource(Res.string.por_vencer), icon = Icons.Outlined.EventBusy,
+                    valueColor = colors.error, modifier = Modifier.weight(1f),
+                    onClick = { onEvent(DashboardEvent.OnStatClicked(StatTarget.RETENTION)) }
+                )
+            }
+
+            AppOverline(stringResource(Res.string.acciones))
+            PrimaryButton(
+                text = stringResource(Res.string.registrar_objeto_encontrado),
+                onClick = { onEvent(DashboardEvent.OnRegisterFound) },
+                size = AppButtonSize.Large,
+                leadingIcon = DsIcons.Add,
+                modifier = Modifier.fillMaxWidth()
+            )
+            SecondaryButton(
+                text = stringResource(Res.string.registro_de_auditoria),
+                onClick = { onEvent(DashboardEvent.OnOpenAudit) },
+                leadingIcon = Icons.Outlined.History,
+                modifier = Modifier.fillMaxWidth()
+            )
+            SecondaryButton(
+                text = stringResource(Res.string.estadisticas),
+                onClick = { onEvent(DashboardEvent.OnOpenMetrics) },
+                leadingIcon = Icons.Outlined.BarChart,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             AppOverline(stringResource(Res.string.ultimos_reclamos_pendientes), modifier = Modifier.weight(1f))

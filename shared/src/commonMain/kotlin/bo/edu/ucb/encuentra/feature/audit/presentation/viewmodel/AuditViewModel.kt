@@ -2,6 +2,8 @@ package bo.edu.ucb.encuentra.feature.audit.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import bo.edu.ucb.encuentra.core.domain.model.Role
+import bo.edu.ucb.encuentra.core.domain.usecase.GetCurrentUserUseCase
 import bo.edu.ucb.encuentra.feature.audit.domain.model.AuditEntry
 import bo.edu.ucb.encuentra.feature.audit.domain.model.AuditFilter
 import bo.edu.ucb.encuentra.feature.audit.domain.model.AuditPeriod
@@ -28,7 +30,8 @@ data class AuditState(
     val entries: List<AuditEntry> = emptyList(),
     val filter: AuditFilter = AuditFilter(),
     val now: Instant,
-    val timeZone: TimeZone
+    val timeZone: TimeZone,
+    val currentUserRole: Role? = null
 ) {
     val visible: List<AuditEntry> get() = filter.apply(entries, now, timeZone)
 
@@ -36,12 +39,23 @@ data class AuditState(
     val people: List<AuditPerson>
         get() = entries.map { AuditPerson(it.actorId, it.actorName) }.distinctBy { it.id }.sortedBy { it.name }
 
+    val roles: List<String> get() = entries.mapNotNull { it.actorRole }.distinct().sorted()
+    val campuses: List<String> get() = entries.mapNotNull { it.campus }.distinct().sorted()
+
+    val totalActions: Int get() = visible.size
+    val staffActions: Int get() = visible.count { it.actorRole == "STAFF" }
+    val studentActions: Int get() = visible.count { it.actorRole == "ESTUDIANTE" }
+    val adminActions: Int get() = visible.count { it.actorRole == "ADMIN" }
+    val unknownActions: Int get() = visible.count { it.actorRole.isNullOrBlank() }
+
     val hasFilters: Boolean get() = filter != AuditFilter()
 }
 
 sealed class AuditEvent {
     data class OnQueryChanged(val value: String) : AuditEvent()
     data class OnPersonSelected(val actorId: String?) : AuditEvent()
+    data class OnRoleSelected(val role: String?) : AuditEvent()
+    data class OnCampusSelected(val campus: String?) : AuditEvent()
     data class OnPeriodSelected(val period: AuditPeriod) : AuditEvent()
     data object OnClearFilters : AuditEvent()
     data object OnBack : AuditEvent()
@@ -51,14 +65,16 @@ sealed class AuditEffect {
     data object NavigateBack : AuditEffect()
 }
 
-/** S05 · Visor de auditoría para el staff, con filtros por objeto, persona y fecha. Solo lectura. */
+/** S05 · Visor de auditoría para el staff y admin, con filtros avanzados y resumen. Solo lectura. */
 class AuditViewModel(
     observeAuditTrail: ObserveAuditTrailUseCase,
+    getCurrentUser: GetCurrentUserUseCase,
     private val clock: Clock,
     timeZone: TimeZone
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(AuditState(now = clock.now(), timeZone = timeZone))
+    private val user = getCurrentUser()
+    private val _state = MutableStateFlow(AuditState(now = clock.now(), timeZone = timeZone, currentUserRole = user?.role))
     val state: StateFlow<AuditState> = _state.asStateFlow()
 
     private val _effects = MutableSharedFlow<AuditEffect>()
@@ -76,6 +92,8 @@ class AuditViewModel(
         when (event) {
             is AuditEvent.OnQueryChanged -> _state.update { it.copy(filter = it.filter.copy(query = event.value)) }
             is AuditEvent.OnPersonSelected -> _state.update { it.copy(filter = it.filter.copy(actorId = event.actorId)) }
+            is AuditEvent.OnRoleSelected -> _state.update { it.copy(filter = it.filter.copy(actorRole = event.role)) }
+            is AuditEvent.OnCampusSelected -> _state.update { it.copy(filter = it.filter.copy(campus = event.campus)) }
             is AuditEvent.OnPeriodSelected -> _state.update { it.copy(filter = it.filter.copy(period = event.period), now = clock.now()) }
             AuditEvent.OnClearFilters -> _state.update { it.copy(filter = AuditFilter()) }
             AuditEvent.OnBack -> viewModelScope.launch { _effects.emit(AuditEffect.NavigateBack) }

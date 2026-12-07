@@ -168,7 +168,11 @@ data class AuditLogEntity(
     @ColumnInfo(name = "actor_id") val actorId: String,
     @ColumnInfo(name = "target_id") val targetId: String,
     @ColumnInfo(name = "detail") val detail: String,
-    @ColumnInfo(name = "at") val at: Long
+    @ColumnInfo(name = "at") val at: Long,
+    @ColumnInfo(name = "actor_role", defaultValue = "") val actorRole: String? = null,
+    @ColumnInfo(name = "campus", defaultValue = "") val campus: String? = null,
+    @ColumnInfo(name = "previous_state", defaultValue = "") val previousState: String? = null,
+    @ColumnInfo(name = "new_state", defaultValue = "") val newState: String? = null
 )
 
 @Entity(

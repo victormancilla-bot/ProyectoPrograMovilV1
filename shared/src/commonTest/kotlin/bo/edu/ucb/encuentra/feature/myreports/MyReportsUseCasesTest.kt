@@ -2,6 +2,7 @@ package bo.edu.ucb.encuentra.feature.myreports
 
 import bo.edu.ucb.encuentra.core.data.local.seed.SeedData
 import bo.edu.ucb.encuentra.core.domain.model.AuditAction
+import bo.edu.ucb.encuentra.core.domain.model.AuditLog
 import bo.edu.ucb.encuentra.core.domain.model.LostReport
 import bo.edu.ucb.encuentra.core.domain.model.ReportStatus
 import bo.edu.ucb.encuentra.core.domain.model.Role
@@ -26,6 +27,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 /** Reportes y coincidencias del seed 2026 en memoria (lo mismo que ve Mateo en la app). */
 internal class FakeMyReportsRepository : MyReportsRepository {
@@ -53,8 +55,35 @@ internal class FakeMyReportsRepository : MyReportsRepository {
 
 internal class RecordingAudit : AuditRecorder {
     val actions = mutableListOf<AuditAction>()
+    val recordedEntries = mutableListOf<AuditLog>()
+
     override suspend fun record(action: AuditAction, actorId: String, targetId: String, detail: String) {
+        record(action, actorId, targetId, detail, null, null, null, null)
+    }
+
+    override suspend fun record(
+        action: AuditAction,
+        actorId: String,
+        targetId: String,
+        detail: String,
+        actorRole: String?,
+        campus: String?,
+        previousState: String?,
+        newState: String?
+    ) {
         actions += action
+        recordedEntries += AuditLog(
+            id = 0,
+            action = action,
+            actorId = actorId,
+            targetId = targetId,
+            detail = detail,
+            at = Instant.DISTANT_PAST,
+            actorRole = actorRole,
+            campus = campus,
+            previousState = previousState,
+            newState = newState
+        )
     }
 }
 

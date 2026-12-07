@@ -1,5 +1,6 @@
 package bo.edu.ucb.encuentra.feature.reportwizard
 
+import bo.edu.ucb.encuentra.core.domain.model.AuditAction
 import bo.edu.ucb.encuentra.core.domain.model.CampusZone
 import bo.edu.ucb.encuentra.core.domain.model.Category
 import bo.edu.ucb.encuentra.core.domain.model.FoundItem
@@ -13,6 +14,7 @@ import bo.edu.ucb.encuentra.feature.foundform.BoliviaTime
 import bo.edu.ucb.encuentra.feature.foundform.FakeSession
 import bo.edu.ucb.encuentra.feature.foundform.FixedClock
 import bo.edu.ucb.encuentra.feature.foundform.demoUser
+import bo.edu.ucb.encuentra.feature.myreports.RecordingAudit
 import bo.edu.ucb.encuentra.feature.reportwizard.domain.model.ReportDraft
 import bo.edu.ucb.encuentra.feature.reportwizard.domain.model.TimeSlot
 import bo.edu.ucb.encuentra.feature.reportwizard.domain.repository.LostReportRepository
@@ -71,6 +73,7 @@ internal val completeDraft = ReportDraft(
 class SubmitLostReportUseCaseTest {
 
     private val repository = FakeLostReportRepository()
+    private val audit = RecordingAudit()
 
     private fun submit(matching: MatchingTrigger = FakeMatchingTrigger(), loggedIn: Boolean = true) =
         SubmitLostReportUseCase(
@@ -78,6 +81,7 @@ class SubmitLostReportUseCaseTest {
             repository,
             matching,
             GetCurrentUserUseCase(FakeSession(if (loggedIn) demoUser(Role.ESTUDIANTE) else null)),
+            audit,
             FixedClock
         )
 
@@ -88,6 +92,7 @@ class SubmitLostReportUseCaseTest {
 
         assertEquals(listOf(report), repository.saved)
         assertEquals(listOf(report), matching.triggered)
+        assertEquals(listOf(AuditAction.REPORT_CREATED), audit.actions)
         assertEquals(ReportStatus.BUSCANDO, report.status)
         assertEquals("Laptop Dell XPS", report.title)
         assertNull(report.brand)

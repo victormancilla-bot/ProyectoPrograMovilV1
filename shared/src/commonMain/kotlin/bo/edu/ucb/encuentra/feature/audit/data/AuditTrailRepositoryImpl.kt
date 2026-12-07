@@ -50,7 +50,13 @@ internal class AuditLabels(
     private val reports: Map<String, LostReport>
 ) {
     fun entryFor(log: AuditLog): AuditEntry {
-        val kind = AuditTargetKind.of(log.targetId)
+        val kind = when {
+            items.containsKey(log.targetId) -> AuditTargetKind.OBJETO
+            claims.containsKey(log.targetId) -> AuditTargetKind.RECLAMO
+            users.containsKey(log.targetId) -> AuditTargetKind.PERSONA
+            reports.containsKey(log.targetId) -> AuditTargetKind.REPORTE
+            else -> AuditTargetKind.of(log.targetId)
+        }
         val claim = claims[log.targetId]
         val itemId = when (kind) {
             AuditTargetKind.OBJETO -> log.targetId
@@ -72,9 +78,13 @@ internal class AuditLabels(
             at = log.at,
             actorId = log.actorId,
             actorName = users[log.actorId] ?: log.actorId,
+            actorRole = log.actorRole,
             targetId = log.targetId,
             targetKind = kind,
             targetLabel = label,
+            campus = log.campus,
+            previousState = log.previousState,
+            newState = log.newState,
             // El código del objeto también encuentra sus reclamos ("#LLAVERO").
             itemKey = itemId?.let { id -> listOfNotNull(id, items[id]?.code).joinToString(" ") },
             detail = log.detail

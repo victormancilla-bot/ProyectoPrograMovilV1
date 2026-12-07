@@ -27,7 +27,7 @@ class MoveCustodyUseCase(
         note: String? = null
     ): Result<CustodyEvent> = runCatching {
         val user = getCurrentUser() ?: throw IllegalStateException(ItemErrors.NO_SESSION)
-        if (!user.role.isStaff) throw IllegalStateException(ItemErrors.NOT_STAFF)
+        if (!user.role.isOperational) throw IllegalStateException(ItemErrors.NOT_STAFF)
 
         transaction.run {
             val item = repository.getById(itemId) ?: throw NoSuchElementException(ItemErrors.NOT_FOUND)
@@ -51,7 +51,11 @@ class MoveCustodyUseCase(
                 action = AuditAction.CUSTODY_CHANGED,
                 actorId = user.id,
                 targetId = itemId.value,
-                detail = "${item.custodyPlace.label} → ${place.label}"
+                detail = "${item.custodyPlace.label} → ${place.label}",
+                actorRole = user.role.name,
+                campus = item.campus.name,
+                previousState = item.custodyPlace.name,
+                newState = place.name
             )
             event
         }

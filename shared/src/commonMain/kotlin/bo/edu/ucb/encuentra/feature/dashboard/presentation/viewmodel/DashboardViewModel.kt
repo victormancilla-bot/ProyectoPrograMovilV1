@@ -2,6 +2,7 @@ package bo.edu.ucb.encuentra.feature.dashboard.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import bo.edu.ucb.encuentra.core.domain.model.Role
 import bo.edu.ucb.encuentra.core.domain.usecase.GetCurrentUserUseCase
 import bo.edu.ucb.encuentra.feature.dashboard.domain.usecase.ObserveDashboardStatsUseCase
 import bo.edu.ucb.encuentra.feature.dashboard.domain.usecase.ObserveLatestPendingClaimsUseCase
@@ -26,7 +27,13 @@ class DashboardViewModel(
 ) : ViewModel() {
 
     // Mockup: "Panel — La Paz" (sin el "Sede" de la etiqueta).
-    private val _state = MutableStateFlow(DashboardState(campus = getCurrentUser()?.campus?.label?.removePrefix("Sede ").orEmpty()))
+    private val user = getCurrentUser()
+    private val _state = MutableStateFlow(
+        DashboardState(
+            campus = user?.campus?.label?.removePrefix("Sede ").orEmpty(),
+            isAdmin = user?.role == Role.ADMIN
+        )
+    )
     val state: StateFlow<DashboardState> = _state.asStateFlow()
 
     private val _effects = MutableSharedFlow<DashboardEffect>()
@@ -40,10 +47,15 @@ class DashboardViewModel(
 
     fun handleEvent(event: DashboardEvent) {
         when (event) {
-            DashboardEvent.OnRegisterFound -> emit(DashboardEffect.NavigateToFoundForm)
+            DashboardEvent.OnRegisterFound -> {
+                if (getCurrentUser()?.role?.isOperational == true) {
+                    emit(DashboardEffect.NavigateToFoundForm)
+                }
+            }
             DashboardEvent.OnSeeAllClaims -> emit(DashboardEffect.NavigateToClaims)
             DashboardEvent.OnOpenAudit -> emit(DashboardEffect.NavigateToAudit)
             DashboardEvent.OnOpenMetrics -> emit(DashboardEffect.NavigateToMetrics)
+            DashboardEvent.OnOpenAlerts -> emit(DashboardEffect.NavigateToAlerts)
             is DashboardEvent.OnClaimClicked -> emit(DashboardEffect.NavigateToClaimDetail(event.claimId))
             is DashboardEvent.OnStatClicked -> emit(
                 when (event.target) {

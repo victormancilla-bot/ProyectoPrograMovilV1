@@ -2,7 +2,9 @@ package bo.edu.ucb.encuentra.feature.claims.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import bo.edu.ucb.encuentra.core.domain.model.Role
 import bo.edu.ucb.encuentra.core.domain.repository.ClaimRequestException
+import bo.edu.ucb.encuentra.core.domain.usecase.GetCurrentUserUseCase
 import bo.edu.ucb.encuentra.core.domain.vo.ItemId
 import bo.edu.ucb.encuentra.feature.claims.domain.usecase.ApproveClaimUseCase
 import bo.edu.ucb.encuentra.feature.claims.domain.usecase.ObserveClaimReviewUseCase
@@ -27,10 +29,12 @@ class ClaimDetailViewModel(
     private val observeReview: ObserveClaimReviewUseCase,
     private val approve: ApproveClaimUseCase,
     private val reject: RejectClaimUseCase,
+    private val getCurrentUser: GetCurrentUserUseCase,
     private val clock: Clock
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(ClaimDetailState())
+    private val user = getCurrentUser()
+    private val _state = MutableStateFlow(ClaimDetailState(isAdmin = user?.role == Role.ADMIN))
     val state: StateFlow<ClaimDetailState> = _state.asStateFlow()
 
     private val _effects = MutableSharedFlow<ClaimDetailEffect>()

@@ -287,6 +287,10 @@ private fun AnswerRow(position: Int, answer: AnswerReview) {
 
 @Composable
 private fun Decision(review: ClaimReview, state: ClaimDetailState, onEvent: (ClaimDetailEvent) -> Unit) {
+    if (state.isAdmin) {
+        AppBody(stringResource(Res.string.solo_el_staff_puede_decidir_sobre))
+        return
+    }
     if (review.claim.status == ClaimStatus.APROBADO) {
         // V04: verificación física con carnet y entrega programada.
         PrimaryButton(

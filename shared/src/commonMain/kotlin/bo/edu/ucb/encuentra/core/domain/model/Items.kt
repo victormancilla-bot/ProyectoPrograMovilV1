@@ -125,7 +125,11 @@ data class AuditLog(
     val actorId: String,
     val targetId: String,
     val detail: String,
-    val at: Instant
+    val at: Instant,
+    val actorRole: String? = null,
+    val campus: String? = null,
+    val previousState: String? = null,
+    val newState: String? = null
 )
 
 /** Notificación interna guardada en Room (N01). [deepLink] abre la pantalla correcta (F05). */
