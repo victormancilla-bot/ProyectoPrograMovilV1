@@ -85,9 +85,9 @@
     <string name="confirmacion_de_entrega">Delivery confirmation</string>
     <string name="cargando_entrega">Loading delivery...</string>
     <string name="fecha_y_hora_programada">Scheduled date and time</string>
-    <string name="programar_entrega">Schedule delivery</string>
+    <string name="programar_entrega">Delivery date</string>
     <string name="hora">Time</string>
-    <string name="guardar_fecha_y_avisar_al_estudiante">Save date and notify the student</string>
+    <string name="guardar_fecha_y_avisar_al_estudiante">Save delivery date</string>
     <string name="verificacion_fisica">Physical verification</string>
     <string name="confirmo_que_he_verificado_la_identidad">I confirm I checked the student's identity with their physical university ID and it matches the system data.</string>
     <string name="el_estudiante_ha_recibido_el_objeto">The student received the item listed above in the originally described condition.</string>
@@ -398,7 +398,7 @@
     <string name="sin_programar">Not scheduled</string>
     <string name="objeto_entregado">Item delivered</string>
     <string name="el_a_las">on %1$s at %2$s</string>
-    <string name="quedo_registrado_en_la_auditoria_y">. It was logged in the audit and the student was notified.</string>
+    <string name="quedo_registrado_en_la_auditoria_y">. It was logged in the audit.</string>
     <string name="este_reclamo_esta_solo_se_entregan">This claim is %1$s: only approved claims can be delivered.</string>
     <string name="tomar_nfoto">Take\nPhoto</string>
     <string name="subir_ngaleria">Upload\nGallery</string>
